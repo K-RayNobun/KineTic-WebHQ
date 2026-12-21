@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Ini - Design graphique et identités visuelles à Yaoundé</title>
+<meta name="description" content="Studio Ini : création de logos, identités visuelles et affiches à Yaoundé. On donne un visage à votre marque.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo" aria-label="Studio Ini, retour à l'accueil">
+      <span class="logo-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="4"/></svg>
+      </span>
+      Studio&nbsp;<span style="color:var(--violet);">Ini</span>
+    </a>
+    <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-principal">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="nav-principal" aria-label="Navigation principale">
+      <ul class="nav-list">
+        <li><a href="index.html" class="actif" aria-current="page">Accueil</a></li>
+        <li><a href="projets.html">Projets</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <p class="sur-titre">Studio de design graphique - Yaoundé</p>
+      <h1>On donne un <span class="marqueur">visage</span> à votre marque</h1>
+      <p class="lead">Logos, identités visuelles, affiches et supports web :
+      nous concevons des marques qui se remarquent, se retiennent et
+      rassurent vos clients.</p>
+      <div class="hero-actions">
+        <a href="projets.html" class="btn btn-plein">Voir nos projets</a>
+        <a href="services.html#simulateur" class="btn btn-violet">Estimer un devis</a>
+      </div>
+    </div>
+    <div class="formes" aria-hidden="true">
+      <div class="forme-rond"></div>
+      <div class="forme-carre"></div>
+      <svg class="forme-vague" width="90" height="26" viewBox="0 0 90 26" fill="none"><path d="M2 14 Q 13 -6, 24 14 T 46 14 T 68 14 T 88 14" stroke="#6C4DF6" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    </div>
+  </section>
+
+  <!-- MANIFESTE -->
+  <section class="manifeste">
+    <div class="container">
+      <p class="sur-titre">Notre manifeste</p>
+      <p class="manifeste-texte reveal">
+        Une marque sans identité est une boutique sans enseigne.
+        Nous croyons que <span class="lime">le bon design</span> n'est pas un
+        luxe : c'est le raccourci le plus court entre votre travail et la
+        confiance de vos clients. Depuis Yaoundé, nous accompagnons
+        entrepreneurs, associations et PME avec une méthode simple :
+        <span class="violet">écouter, simplifier, oser.</span>
+      </p>
+      <div class="manifeste-grille">
+        <div class="manif-carte reveal">
+          <h3>Ecouter d'abord</h3>
+          <p>Chaque projet démarre par un vrai échange sur votre activité,
+          vos clients et vos ambitions. Pas de template, pas de copier-coller.</p>
+        </div>
+        <div class="manif-carte reveal reveal-delai-1">
+          <h3>Simplifier ensuite</h3>
+          <p>Un logo doit fonctionner sur un panneau, un téléphone et un
+          sac kraft. Nous épuretons jusqu'à l'essentiel.</p>
+        </div>
+        <div class="manif-carte reveal reveal-delai-2">
+          <h3>Oser enfin</h3>
+          <p>Couleurs franches, typographies affirmées, compositions nettes :
+          nos identités se remarquent et restent en tête.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ETUDES DE CAS -->
+  <section class="section">
+    <div class="container">
+      <p class="sur-titre">Etudes de cas</p>
+      <h2 class="titre-section">Six marques <span class="marqueur">transformées</span></h2>
+      <p class="intro-section">Un aperçu des projets récents du studio :
+      cliquez sur une carte pour découvrir le brief et la solution.</p>
+      <div class="etudes">
+        <button class="etude-carte reveal" data-projet="0" type="button">
+          <div class="etude-visuel"><div class="ph g1"></div><span class="monogramme" aria-hidden="true">MB</span></div>
+          <div class="etude-corps">
+            <span class="etude-type">Logo</span>
+            <h3>Mama Benz Traiteur</h3>
+            <span class="etude-annee">Restauration - 2025</span>
+            <div class="etude-tags"><span class="tag">Logotype</span><span class="tag">Packaging</span></div>
+          </div>
+        </button>
+        <button class="etude-carte reveal reveal-delai-1" data-projet="1" type="button">
+          <div class="etude-visuel"><div class="ph g2"></div><span class="monogramme" aria-hidden="true">SF</span></div>
+          <div class="etude-corps">
+            <span class="etude-type">Identité complète</span>
+            <h3>Sawa Fitness</h3>
+            <span class="etude-annee">Sport et bien-être - 2024</span>
+            <div class="etude-tags"><span class="tag">Charte</span><span class="tag">Signalétique</span></div>
+          </div>
+        </button>
+        <button class="etude-carte reveal reveal-delai-2" data-projet="2" type="button">
+          <div class="etude-visuel"><div class="ph g7"></div><span class="monogramme" aria-hidden="true">FD</span></div>
+          <div class="etude-corps">
+            <span class="etude-type">Affiche</span>
+            <h3>Festival Diba</h3>
+            <span class="etude-annee">Culture - 2025</span>
+            <div class="etude-tags"><span class="tag">Campagne</span><span class="tag">Print</span></div>
+          </div>
+        </button>
+        <button class="etude-carte reveal" data-projet="3" type="button">
+          <div class="etude-visuel"><div class="ph g8"></div><span class="monogramme" aria-hidden="true">K+</span></div>
+          <div class="etude-corps">
+            <span class="etude-type">Web</span>
+            <h3>Kiwi Express</h3>
+            <span class="etude-annee">Livraison - 2024</span>
+            <div class="etude-tags"><span class="tag">UI</span><span class="tag">Landing</span></div>
+          </div>
+        </button>
+        <button class="etude-carte reveal reveal-delai-1" data-projet="4" type="button">
+          <div class="etude-visuel"><div class="ph g9"></div><span class="monogramme" aria-hidden="true">NC</span></div>
+          <div class="etude-corps">
+            <span class="etude-type">Logo</span>
+            <h3>Ndu Coffee Coop</h3>
+            <span class="etude-annee">Agro - 2023</span>
+            <div class="etude-tags"><span class="tag">Monogramme</span><span class="tag">Etiquette</span></div>
+          </div>
+        </button>
+        <button class="etude-carte reveal reveal-delai-2" data-projet="5" type="button">
+          <div class="etude-visuel"><div class="ph g5"></div><span class="monogramme" aria-hidden="true">AE</span></div>
+          <div class="etude-corps">
+            <span class="etude-type">Identité complète</span>
+            <h3>Axis Energy</h3>
+            <span class="etude-annee">Energie - 2024</span>
+            <div class="etude-tags"><span class="tag">Branding</span><span class="tag">Tenues</span></div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIENTS -->
+  <section class="clients">
+    <div class="container">
+      <h2>Ils nous font confiance</h2>
+      <div class="clients-bande reveal">
+        <span class="mono">Mama Benz</span>
+        <span class="mono">Sawa Fitness</span>
+        <span class="mono">Diba Fest</span>
+        <span class="mono">Kiwi Express</span>
+        <span class="mono">Ndu Coffee</span>
+        <span class="mono">Axis Energy</span>
+        <span class="mono empreinte">Votre marque ?</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-final">
+    <div class="container reveal">
+      <h2>Pret à <span class="marqueur">démarrer</span> un projet ?</h2>
+      <p>Racontez-nous votre marque en dix minutes : nous revenons vers
+      vous avec une première piste et un devis clair en FCFA.</p>
+      <a href="contact.html" class="btn btn-plein">Démarrer un projet</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-haut">
+      <div>
+        <div class="footer-logo">Studio <span>Ini</span></div>
+        <p>Studio de design graphique à Yaoundé : logos, identités visuelles,
+        affiches et supports web pour marques ambitieuses.</p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul>
+          <li>Rue 1.234, Bastos</li>
+          <li>Yaoundé, Cameroun</li>
+          <li><a href="tel:+237677123456">+237 6 77 12 34 56</a></li>
+          <li><a href="mailto:hello@studioini.cm">hello@studioini.cm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bas">
+      <span>(c) 2025 Studio Ini - Design graphique, Yaoundé</span>
+      <span>Fait avec soin, sans template</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Modale projet -->
+<div class="modale-fond" id="modale-fond" role="dialog" aria-modal="true" aria-label="Détail du projet" aria-hidden="true">
+  <div class="modale">
+    <div class="modale-entete">
+      <div class="ph" id="m-ph"></div>
+      <span class="monogramme" id="m-mono" aria-hidden="true"></span>
+      <button class="modale-fermer" id="m-fermer" aria-label="Fermer la fiche projet">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modale-corps">
+      <span class="etude-type" id="m-type"></span>
+      <h3 id="m-nom"></h3>
+      <div class="modale-meta">
+        <span id="m-secteur"></span>
+        <span id="m-annee"></span>
+      </div>
+      <h4>Le brief</h4>
+      <p id="m-brief"></p>
+      <h4>La solution</h4>
+      <p id="m-solution"></p>
+      <div class="modale-tags" id="m-tags"></div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spécialités et équipes — Santéa</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo" aria-label="Santéa, retour à l'accueil">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="7" width="28" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 12v11M10.5 17.5h11" stroke="#FF8A66" stroke-width="2.8" stroke-linecap="round"/></svg>
+      <span class="logo-text">Santéa</span>
+    </a>
+    <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-nav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="index.html" class="nav-link">Accueil</a>
+      <a href="specialites.html" class="nav-link is-active">Spécialités</a>
+      <a href="rendez-vous.html" class="nav-link">Rendez-vous</a>
+      <a href="contact.html" class="nav-link">Contact</a>
+    </nav>
+    <a href="tel:+237233330040" class="header-phone">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2L21 14.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      +237 233 33 00 40
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="page-head-inner">
+      <h1>Nos spécialités</h1>
+      <p>Six départements, 14 praticiens, des plannings de consultation affichés chaque semaine.</p>
+    </div>
+  </section>
+
+  <!-- FILTRE -->
+  <section class="section">
+    <div class="spec-filter" role="group" aria-label="Filtrer par spécialité">
+      <span class="filters-label">Spécialité :</span>
+      <button class="chip is-active" data-spec="all">Toutes</button>
+      <button class="chip" data-spec="medecine-generale">Médecine générale</button>
+      <button class="chip" data-spec="cardiologie">Cardiologie</button>
+      <button class="chip" data-spec="pediatrie">Pédiatrie</button>
+      <button class="chip" data-spec="gynecologie">Gynécologie</button>
+      <button class="chip" data-spec="dentaire">Dentaire</button>
+      <button class="chip" data-spec="ophtalmologie">Ophtalmologie</button>
+    </div>
+
+    <div class="tarifs-note reveal" aria-label="Note sur les tarifs">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v.01M12 11v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <p><strong>Tarifs des consultations :</strong> de 5 000 FCFA (médecine générale) à 25 000 FCFA (cardiologie et gynécologie). Le tarif exact de chaque spécialité est indiqué dans sa fiche ci-dessous et rappelé avant la validation de tout rendez-vous.</p>
+    </div>
+
+    <div id="departements"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <p class="footer-logo">Santéa</p>
+      <p class="footer-desc">Clinique privée à Douala Bonapriso. Accueil 7j/7, urgences 24h/24, laboratoire d'analyses sur place. Agrément ministériel n° 0235/MSP/DHP/2019.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="specialites.html">Spécialités</a></li>
+        <li><a href="rendez-vous.html">Rendez-vous</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>La clinique</h4>
+      <ul class="footer-plain">
+        <li>Rue Koumassi, Bonapriso</li>
+        <li>Douala, Cameroun</li>
+        <li>+237 233 33 00 40</li>
+        <li>accueil@santea.cm</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Urgences</h4>
+      <ul class="footer-plain">
+        <li>Ligne directe : +237 699 11 22 33</li>
+        <li>Ouvertes 24h/24</li>
+        <li>7 jours sur 7</li>
+        <li>Jours fériés compris</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Clinique Santéa — Douala. Les informations de ce site sont données à titre indicatif et ne remplacent pas une consultation.</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

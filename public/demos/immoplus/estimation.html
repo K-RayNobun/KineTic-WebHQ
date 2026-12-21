@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimation gratuite — ImmoPlus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo" aria-label="ImmoPlus, retour à l'accueil">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14 16 4l12 10v13a1 1 0 0 1-1 1h-7v-8h-8v8H5a1 1 0 0 1-1-1V14z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 28 16 20l5 8" fill="none" stroke="#C9A24B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="logo-text">Immo<em>Plus</em></span>
+    </a>
+    <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-nav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="index.html" class="nav-link">Accueil</a>
+      <a href="biens.html" class="nav-link">Nos biens</a>
+      <a href="estimation.html" class="nav-link is-active">Estimation</a>
+      <a href="contact.html" class="nav-link">Contact</a>
+    </nav>
+    <a href="tel:+237699000112" class="header-phone">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2L21 14.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      +237 699 00 01 12
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="page-head-inner">
+      <h1>Estimation en ligne</h1>
+      <p>Gratuite, immédiate, basée sur les prix réels constatés par quartier en 2025.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="estim-layout">
+      <form class="card estim-form" id="estim-form" novalidate>
+        <h2 class="card-title">Décrivez votre bien</h2>
+
+        <div class="form-field">
+          <label for="e-type">Type de bien <span class="req">*</span></label>
+          <select id="e-type" name="type">
+            <option value="">— Choisir —</option>
+            <option value="villa">Villa</option>
+            <option value="appartement">Appartement</option>
+            <option value="terrain">Terrain</option>
+            <option value="bureau">Bureaux</option>
+          </select>
+          <p class="field-error" data-error-for="e-type"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="e-ville">Ville <span class="req">*</span></label>
+          <select id="e-ville" name="ville">
+            <option value="">— Choisir —</option>
+            <option value="douala">Douala</option>
+            <option value="yaounde">Yaoundé</option>
+          </select>
+          <p class="field-error" data-error-for="e-ville"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="e-quartier">Quartier <span class="req">*</span></label>
+          <select id="e-quartier" name="quartier" disabled>
+            <option value="">— Choisir une ville d'abord —</option>
+          </select>
+          <p class="field-error" data-error-for="e-quartier"></p>
+        </div>
+
+        <div class="form-field-row">
+          <div class="form-field">
+            <label for="e-surface">Superficie (m²) <span class="req">*</span></label>
+            <input type="number" id="e-surface" min="20" max="5000" placeholder="ex : 220">
+            <p class="field-error" data-error-for="e-surface"></p>
+          </div>
+          <div class="form-field">
+            <label for="e-pieces">Nombre de pièces</label>
+            <input type="number" id="e-pieces" min="1" max="15" placeholder="ex : 5">
+            <p class="field-error" data-error-for="e-pieces"></p>
+          </div>
+        </div>
+
+        <fieldset class="form-field">
+          <legend>Standing</legend>
+          <div class="radio-row" role="radiogroup" aria-label="Standing">
+            <label class="radio-pill"><input type="radio" name="standing" value="simple"><span>Simple</span></label>
+            <label class="radio-pill"><input type="radio" name="standing" value="moyen" checked><span>Moyen</span></label>
+            <label class="radio-pill"><input type="radio" name="standing" value="haut"><span>Haut standing</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-field">
+          <legend>État général</legend>
+          <div class="radio-row" role="radiogroup" aria-label="État général">
+            <label class="radio-pill"><input type="radio" name="etat" value="neuf"><span>Neuf</span></label>
+            <label class="radio-pill"><input type="radio" name="etat" value="bon" checked><span>Bon état</span></label>
+            <label class="radio-pill"><input type="radio" name="etat" value="renover"><span>À rénover</span></label>
+          </div>
+        </fieldset>
+
+        <p class="form-note">Les champs marqués d'un astérisque sont obligatoires. Estimation indicative, sans valeur contractuelle.</p>
+        <button type="submit" class="btn btn-navy btn-block">Calculer mon estimation</button>
+      </form>
+
+      <div class="estim-result" id="estim-result" aria-live="polite">
+        <div class="card result-card" id="result-card" hidden>
+          <h2 class="card-title">Votre estimation</h2>
+          <p class="result-qualif" id="result-qualif"></p>
+          <p class="result-price"><span id="result-price">0</span><span class="result-unit"> FCFA</span></p>
+          <p class="result-range" id="result-range"></p>
+          <div class="result-detail" id="result-detail"></div>
+          <button type="button" class="btn btn-gold btn-block" id="open-report">Recevoir un rapport détaillé</button>
+        </div>
+        <div class="card result-placeholder" id="result-placeholder">
+          <svg viewBox="0 0 64 64" class="ph-icon" aria-hidden="true"><path d="M8 30 32 10l24 20v22a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V30z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M22 54V38h20v16M6 54h52" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="m38 22 8-8m2 2 2 2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <h2 class="card-title">Comment ça marche ?</h2>
+          <ol class="placeholder-steps">
+            <li>Renseignez le type, la ville et le quartier du bien.</li>
+            <li>Indiquez la surface et le niveau de standing.</li>
+            <li>Nous croisons ces données avec notre base de prix au m² 2025 par quartier (plus de 1 400 transactions analysées).</li>
+            <li>Vous obtenez une fourchette basse / haute immédiate.</li>
+          </ol>
+          <p class="form-note">Exemple de base 2025 : villa en Bonanjo à environ 450 000 FCFA/m², terrain à l'Odza autour de 65 000 FCFA/m².</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULAIRE RAPPORT -->
+    <div class="modal-overlay" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-title" hidden>
+      <div class="modal modal-sm">
+        <button class="modal-close" id="report-close" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="modal-body">
+          <h2 class="card-title" id="report-title">Recevoir le rapport détaillé</h2>
+          <p class="report-recap" id="report-recap"></p>
+          <form id="report-form" novalidate>
+            <div class="form-field">
+              <label for="r-nom">Nom complet <span class="req">*</span></label>
+              <input type="text" id="r-nom" placeholder="ex : Christian Mbarga">
+              <p class="field-error" data-error-for="r-nom"></p>
+            </div>
+            <div class="form-field">
+              <label for="r-tel">Téléphone <span class="req">*</span></label>
+              <input type="tel" id="r-tel" placeholder="+237 6XX XX XX XX">
+              <p class="field-error" data-error-for="r-tel"></p>
+            </div>
+            <div class="form-field">
+              <label for="r-email">E-mail <span class="req">*</span></label>
+              <input type="email" id="r-email" placeholder="nom@exemple.cm">
+              <p class="field-error" data-error-for="r-email"></p>
+            </div>
+            <button type="submit" class="btn btn-navy btn-block">Envoyer mon rapport</button>
+          </form>
+          <div class="form-success" id="report-success" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="success-ic"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 12.5 2.5 2.5L16 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div>
+              <p><strong>Rapport envoyé.</strong> Vous le recevrez à l'adresse indiquée sous 24 heures ouvrées.</p>
+              <button type="button" class="btn btn-outline btn-sm" id="report-ok">Fermer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <p class="footer-logo">Immo<em>Plus</em></p>
+      <p class="footer-desc">Agence immobilière premium, agréée par le ministère du Cadastre. Vente, location et gestion locative à Douala et Yaoundé depuis 2011.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="biens.html">Nos biens</a></li>
+        <li><a href="estimation.html">Estimation</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Nos agences</h4>
+      <ul class="footer-plain">
+        <li>Siesta Bonanjo, Douala</li>
+        <li>Rue Joss, Bonapriso, Douala</li>
+        <li>Avenue Winston Churchill, Bastos, Yaoundé</li>
+        <li>Rue 1.234, Nlongkak, Yaoundé</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul class="footer-plain">
+        <li>+237 699 00 01 12</li>
+        <li>contact@immoplus.cm</li>
+        <li>Lun – Ven : 8h00 – 18h00</li>
+        <li>Sam : 9h00 – 14h00</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 ImmoPlus Cameroun SARL — RC/DLA/2011/B/1240. Tous droits réservés.</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

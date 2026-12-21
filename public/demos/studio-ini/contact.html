@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact - Studio Ini</title>
+<meta name="description" content="Contactez le Studio Ini à Yaoundé-Bastos : téléphone, email, formulaire de contact avec sélection de budget.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo" aria-label="Studio Ini, retour à l'accueil">
+      <span class="logo-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="4"/></svg>
+      </span>
+      Studio&nbsp;<span style="color:var(--violet);">Ini</span>
+    </a>
+    <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-principal">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="nav-principal" aria-label="Navigation principale">
+      <ul class="nav-list">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="projets.html">Projets</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="contact.html" class="actif" aria-current="page">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container">
+    <p class="sur-titre">Contact</p>
+    <h1 class="titre-section">Dites-nous tout,<br>on <span class="marqueur">répond vite</span></h1>
+    <p class="intro-section">Un projet, une question, une envie de changer
+    d'image ? Écrivez-nous : première réponse sous 24 heures ouvrées,
+    rendez-vous possible au studio à Bastos.</p>
+
+    <div class="contact-grille">
+      <div class="reveal">
+        <div class="info-bloc">
+          <div class="ligne">
+            <div class="info-icone" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17141F" stroke-width="2"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            </div>
+            <div>
+              <h3>Le studio</h3>
+              <p>Rue 1.234, quartier Bastos<br>Yaoundé, Centre - Cameroun<br>Du lundi au vendredi, 9h - 18h</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-bloc">
+          <div class="ligne">
+            <div class="info-icone" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17141F" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.5 2.9.7a2 2 0 0 1 1.6 1.9z"/></svg>
+            </div>
+            <div>
+              <h3>Téléphone</h3>
+              <p><a href="tel:+237677123456">+237 6 77 12 34 56</a><br>Appels et WhatsApp, 9h - 19h</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-bloc">
+          <div class="ligne">
+            <div class="info-icone" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17141F" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            </div>
+            <div>
+              <h3>Email</h3>
+              <p><a href="mailto:hello@studioini.cm">hello@studioini.cm</a><br>Pour tout devis et collaboration</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delai-1">
+        <div style="border:2px solid var(--encre); background:#fff; box-shadow:6px 6px 0 var(--encre); padding:38px;" id="bloc-contact">
+          <h2 style="font-size:26px; margin-bottom:6px;">Formulaire de contact</h2>
+          <p style="color:var(--gris); font-size:14.5px; margin-bottom:26px;">Tous les champs marqués sont nécessaires pour que nous puissions vous répondre.</p>
+          <form id="form-contact" novalidate>
+            <div class="ligne-2">
+              <div class="champ">
+                <label for="f-nom">Nom et prénom</label>
+                <input type="text" id="f-nom" name="nom" autocomplete="name" placeholder="Votre nom">
+                <p class="msg-erreur" id="err-f-nom">Veuillez indiquer votre nom (au moins 3 caractères).</p>
+              </div>
+              <div class="champ">
+                <label for="f-email">Email</label>
+                <input type="email" id="f-email" name="email" autocomplete="email" placeholder="vous@exemple.cm">
+                <p class="msg-erreur" id="err-f-email">Adresse email invalide (exemple : vous@exemple.cm).</p>
+              </div>
+            </div>
+            <div class="champ">
+              <label for="f-tel">Téléphone (facultatif)</label>
+              <input type="tel" id="f-tel" name="telephone" autocomplete="tel" placeholder="+237 6 XX XX XX XX">
+              <p class="msg-erreur" id="err-f-tel">Numéro invalide. Format attendu : +237 6 XX XX XX XX.</p>
+            </div>
+            <div class="champ">
+              <label for="f-marque">Nom de votre marque ou projet</label>
+              <input type="text" id="f-marque" name="marque" placeholder="Ex. Chez Tantie Catering">
+              <p class="msg-erreur" id="err-f-marque">Indiquez le nom de votre marque ou de votre projet.</p>
+            </div>
+
+            <fieldset class="champ" style="border:none; margin-bottom:26px;">
+              <label id="legende-budget" style="margin-bottom:12px;">Votre budget approximatif</label>
+              <div class="budget-grille" role="radiogroup" aria-labelledby="legende-budget">
+                <label class="choix">
+                  <input type="radio" name="budget" value="Moins de 100 000 FCFA">
+                  <span class="case ronde" aria-hidden="true"></span>
+                  <span class="choix-texte">Moins de 100 000 FCFA</span>
+                </label>
+                <label class="choix">
+                  <input type="radio" name="budget" value="100 000 - 250 000 FCFA">
+                  <span class="case ronde" aria-hidden="true"></span>
+                  <span class="choix-texte">100 000 - 250 000 FCFA</span>
+                </label>
+                <label class="choix">
+                  <input type="radio" name="budget" value="250 000 - 500 000 FCFA">
+                  <span class="case ronde" aria-hidden="true"></span>
+                  <span class="choix-texte">250 000 - 500 000 FCFA</span>
+                </label>
+                <label class="choix">
+                  <input type="radio" name="budget" value="Plus de 500 000 FCFA">
+                  <span class="case ronde" aria-hidden="true"></span>
+                  <span class="choix-texte">Plus de 500 000 FCFA</span>
+                </label>
+              </div>
+              <p class="msg-erreur" id="err-f-budget">Merci de sélectionner une tranche de budget (même approximative).</p>
+            </fieldset>
+
+            <div class="champ">
+              <label for="f-message">Votre message</label>
+              <textarea id="f-message" name="message" placeholder="Parlez-nous de votre projet, de vos envies, de vos échéances..."></textarea>
+              <p class="msg-erreur" id="err-f-message">Votre message doit contenir au moins 15 caractères.</p>
+            </div>
+            <button type="submit" class="btn btn-violet">Envoyer le message</button>
+          </form>
+        </div>
+
+        <div class="confirmation" id="conf-contact" role="status" style="margin-top:26px;">
+          <div class="badge-ok">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+          </div>
+          <h3>Message bien reçu</h3>
+          <p>Merci <strong id="f-conf-nom"></strong> ! Votre message concernant
+          <strong id="f-conf-marque"></strong> a été transmis au studio.
+          Première réponse sous 24 heures ouvrées à l'adresse
+          <strong id="f-conf-email"></strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-haut">
+      <div>
+        <div class="footer-logo">Studio <span>Ini</span></div>
+        <p>Studio de design graphique à Yaoundé : logos, identités visuelles,
+        affiches et supports web pour marques ambitieuses.</p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul>
+          <li>Rue 1.234, Bastos</li>
+          <li>Yaoundé, Cameroun</li>
+          <li><a href="tel:+237677123456">+237 6 77 12 34 56</a></li>
+          <li><a href="mailto:hello@studioini.cm">hello@studioini.cm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bas">
+      <span>(c) 2025 Studio Ini - Design graphique, Yaoundé</span>
+      <span>Fait avec soin, sans template</span>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+/* ============ METAL SURREALISTE — design system ============ */
+/* Thème sombre (défaut) : graphite acier + orange en fusion
+   Thème clair : blanc argenté + violet                                */
+
+:root {
+  --c-base: #0b0c0f;
+  --c-surface: #121419;
+  --c-surface2: #191c22;
+  --c-line: #272b33;
+  --c-line-soft: #1e2229;
+  --c-fog: #eef0f3;
+  --c-muted: #a7adb8;
+  --c-accent: #ff5c1a;
+  --c-accent-ink: #170a03;
+  --c-accent-dim: #ff5c1a26;
+  --c-glow: rgba(255, 92, 26, 0.14);
+  --metal-a: #d7dbe1;
+  --metal-b: #8b929c;
+}
+
+[data-theme="light"] {
+  --c-base: #f0f1f3;
+  --c-surface: #f9fafb;
+  --c-surface2: #ffffff;
+  --c-line: #d3d6dc;
+  --c-line-soft: #e2e4e9;
+  --c-fog: #17181c;
+  --c-muted: #585e6a;
+  --c-accent: #7433e8;
+  --c-accent-ink: #ffffff;
+  --c-accent-dim: #7433e81f;
+  --c-glow: rgba(116, 51, 232, 0.12);
+  --metal-a: #4c4f56;
+  --metal-b: #8f939c;
+}
+
+@theme inline {
+  --color-base: var(--c-base);
+  --color-surface: var(--c-surface);
+  --color-surface2: var(--c-surface2);
+  --color-line: var(--c-line);
+  --color-line-soft: var(--c-line-soft);
+  --color-fog: var(--c-fog);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent-dim: var(--c-accent-dim);
+
+  --font-display: var(--font-syne), "Syne", system-ui, sans-serif;
+  --font-body: var(--font-archivo), "Archivo", system-ui, sans-serif;
+  --font-mono: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+
+  --animate-marquee: marquee 30s linear infinite;
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+  --animate-float-y: float-y 7s ease-in-out infinite;
+  --animate-spin-slow: spin 22s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(2deg); }
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--c-base);
+}
+
+body {
+  background: var(--c-base);
+  color: var(--c-fog);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+::selection {
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+/* ---------- Focus clavier (AA) ---------- */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Texte métal brossé (titres signature) ---------- */
+.metal-text {
+  background: linear-gradient(115deg, var(--metal-a) 8%, var(--c-fog) 38%, var(--metal-b) 58%, var(--metal-a) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Grain photographique, anti « flat AI » ---------- */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.05'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Trame technique de fond (blueprint discret) ---------- */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--c-fog) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--c-fog) 4%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* ---------- Arêtes métalliques (cartes / panneaux) ---------- */
+.edge {
+  border: 1px solid var(--c-line);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c-fog) 3%, transparent), transparent 42%),
+    var(--c-surface);
+}
+.edge:hover {
+  border-color: color-mix(in srgb, var(--c-accent) 55%, var(--c-line));
+}
+
+/* ---------- Utilitaires 3D CSS ---------- */
+.scene-3d {
+  perspective: 1200px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.tilt-plate {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+  will-change: transform;
+}
+
+/* ---------- Apparition au scroll (visible sans JS) ---------- */
+html.js .reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.js .reveal.revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-marquee,
+  .animate-float-y,
+  .animate-spin-slow {
+    animation: none !important;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--c-base);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--c-line);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--c-accent);
+}

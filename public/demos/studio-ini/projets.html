@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projets - Studio Ini</title>
+<meta name="description" content="Projets du Studio Ini : logos, identités visuelles, affiches et interfaces web créés à Yaoundé pour des marques camerounaises.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo" aria-label="Studio Ini, retour à l'accueil">
+      <span class="logo-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="4"/></svg>
+      </span>
+      Studio&nbsp;<span style="color:var(--violet);">Ini</span>
+    </a>
+    <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-principal">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="nav-principal" aria-label="Navigation principale">
+      <ul class="nav-list">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="projets.html" class="actif" aria-current="page">Projets</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container">
+    <p class="sur-titre">Projets</p>
+    <h1 class="titre-section">Huit projets,<br>huit marques <span class="marqueur">assumées</span></h1>
+    <p class="intro-section">Filtrez par type de prestation et cliquez sur
+    une carte pour ouvrir la fiche complète : brief, solution et
+    livrables.</p>
+
+    <div class="filtres" role="group" aria-label="Filtres des projets">
+      <button class="filtre-btn actif" data-filtre="tous">Tout</button>
+      <button class="filtre-btn" data-filtre="logo">Logo</button>
+      <button class="filtre-btn" data-filtre="identite">Identité</button>
+      <button class="filtre-btn" data-filtre="affiche">Affiche</button>
+      <button class="filtre-btn" data-filtre="web">Web</button>
+    </div>
+
+    <p class="compteur" id="compteur" aria-live="polite">8 projets affichés</p>
+
+    <div class="projets-grille" id="projets-grille">
+
+      <button class="projet-carte" type="button" data-projet="0" data-cat="logo">
+        <div class="projet-visuel"><div class="ph g1"></div><span class="monogramme" aria-hidden="true">MB</span></div>
+        <div class="projet-corps">
+          <div class="projet-entete"><h3>Mama Benz Traiteur</h3><span class="projet-annee">2025</span></div>
+          <span class="etude-type">Logo</span>
+          <p class="projet-bref">Logotype chaleureux et étiquettes de packaging pour un service de traiteur réputé de Bastos.</p>
+          <div class="projet-tags"><span class="tag">Logotype</span><span class="tag">Packaging</span></div>
+          <span class="projet-ouvrir">Voir la fiche</span>
+        </div>
+      </button>
+
+      <button class="projet-carte" type="button" data-projet="1" data-cat="identite">
+        <div class="projet-visuel"><div class="ph g2"></div><span class="monogramme" aria-hidden="true">SF</span></div>
+        <div class="projet-corps">
+          <div class="projet-entete"><h3>Sawa Fitness</h3><span class="projet-annee">2024</span></div>
+          <span class="etude-type">Identité complète</span>
+          <p class="projet-bref">Identité énergique pour une salle de sport de Bastos : charte, signalétique, tenues et réseaux.</p>
+          <div class="projet-tags"><span class="tag">Charte</span><span class="tag">Signalétique</span></div>
+          <span class="projet-ouvrir">Voir la fiche</span>
+        </div>
+      </button>
+
+      <button class="projet-carte" type="button" data-projet="2" data-cat="affiche">
+        <div class="projet-visuel"><div class="ph g7"></div><span class="monogramme" aria-hidden="true">FD</span></div>
+        <div class="projet-corps">
+          <div class="projet-entete"><h3>Festival Diba</h3><span class="projet-annee">2025</span></div>
+          <span class="etude-type">Affiche</span>
+          <p class="projet-bref">Campagne d'affiches vibrante pour la 4e édition d'un festival de musiques urbaines à Yaoundé.</p>
+          <div class="projet-tags"><span class="tag">Campagne</span><span class="tag">Print</span></div>
+          <span class="projet-ouvrir">Voir la fiche</span>
+        </div>
+      </button>
+
+      <button class="projet-carte" type="button" data-projet="3" data-cat="web">
+        <div class="projet-visuel"><div class="ph g8"></div><span class="monogramme" aria-hidden="true">K+</span></div>
+        <div class="projet-corps">
+          <div class="projet-entete"><h3>Kiwi Express</h3><span class="projet-annee">2024</span></div>
+          <span class="etude-type">Web</span>
+          <p class="projet-bref">Landing page et design d'interface pour une startup de livraison de courses à domicile.</p>
+          <div class="projet-tags"><span class="tag">UI</span><span class="tag">Landing</span></div>
+          <span class="projet-ouvrir">Voir la fiche</span>
+        </div>
+      </button>
+
+      <button class="projet-carte" type="button" data-projet="4" data-cat="logo">
+        <div class="projet-visuel"><div class="ph g9"></div><span class="monogramme" aria-hidden="true">NC</span></div>
+        <div class="projet-corps">
+          <div class="projet-entete"><h3>Ndu Coffee Coop</h3><span class="projet-annee">2023</span></div>
+          <span class="etude-type">Logo</span>
+          <p class="projet-bref">Monogramme terrien et gamme d'étiquettes pour une coopérative de café des hauts plateaux.</p>
+          <div class="projet-tags"><span class="tag">Monogramme</span><span class="tag">Etiquette</span></div>
+          <span class="projet-ouvrir">Voir la fiche</span>
+        </div>
+      </button>
+
+      <button class="projet-carte" type="button" data-projet="5" data-cat="identite">
+        <div class="projet-visuel"><div class="ph g5"></div><span class="monogramme" aria-hidden="true">AE</span></div>
+        <div class="projet-corps">
+          <div class="projet-entete"><h3>Axis Energy</h3><span class="projet-annee">2024</span></div>
+          <span class="etude-type">Identité complète</span>
+          <p class="projet-bref">Refonte complète d'identité pour un installateur de solutions solaires en zone urbaine.</p>
+          <div class="projet-tags"><span class="tag">Branding</span><span class="tag">Tenues</span></div>
+          <span class="projet-ouvrir">Voir la fiche</span>
+        </div>
+      </button>
+
+      <button class="projet-carte" type="button" data-projet="6" data-cat="affiche">
+        <div class="projet-visuel"><div class="ph g10"></div><span class="monogramme" aria-hidden="true">TT</span></div>
+        <div class="projet-corps">
+          <div class="projet-entete"><h3>Teranga Theatre</h3><span class="projet-annee">2025</span></div>
+          <span class="etude-type">Affiche</span>
+          <p class="projet-bref">Série d'affiches oniriques pour une saison théâtrale bilingue au Centre culturel.</p>
+          <div class="projet-tags"><span class="tag">Saison</span><span class="tag">Sérigraphie</span></div>
+          <span class="projet-ouvrir">Voir la fiche</span>
+        </div>
+      </button>
+
+      <button class="projet-carte" type="button" data-projet="7" data-cat="web">
+        <div class="projet-visuel"><div class="ph g12"></div><span class="monogramme" aria-hidden="true">DP</span></div>
+        <div class="projet-corps">
+          <div class="projet-entete"><h3>Dossier Presse CM</h3><span class="projet-annee">2023</span></div>
+          <span class="etude-type">Web</span>
+          <p class="projet-bref">Maquette éditoriale et gabarits web pour un média en ligne d'information économique.</p>
+          <div class="projet-tags"><span class="tag">Editorial</span><span class="tag">Gabarits</span></div>
+          <span class="projet-ouvrir">Voir la fiche</span>
+        </div>
+      </button>
+
+    </div>
+  </div>
+</main>
+
+<!-- Modale projet -->
+<div class="modale-fond" id="modale-fond" role="dialog" aria-modal="true" aria-label="Détail du projet" aria-hidden="true">
+  <div class="modale">
+    <div class="modale-entete">
+      <div class="ph" id="m-ph"></div>
+      <span class="monogramme" id="m-mono" aria-hidden="true"></span>
+      <button class="modale-fermer" id="m-fermer" aria-label="Fermer la fiche projet">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modale-corps">
+      <span class="etude-type" id="m-type"></span>
+      <h3 id="m-nom"></h3>
+      <div class="modale-meta">
+        <span id="m-secteur"></span>
+        <span id="m-annee"></span>
+      </div>
+      <h4>Le brief</h4>
+      <p id="m-brief"></p>
+      <h4>La solution</h4>
+      <p id="m-solution"></p>
+      <div class="modale-tags" id="m-tags"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-haut">
+      <div>
+        <div class="footer-logo">Studio <span>Ini</span></div>
+        <p>Studio de design graphique à Yaoundé : logos, identités visuelles,
+        affiches et supports web pour marques ambitieuses.</p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul>
+          <li>Rue 1.234, Bastos</li>
+          <li>Yaoundé, Cameroun</li>
+          <li><a href="tel:+237677123456">+237 6 77 12 34 56</a></li>
+          <li><a href="mailto:hello@studioini.cm">hello@studioini.cm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bas">
+      <span>(c) 2025 Studio Ini - Design graphique, Yaoundé</span>
+      <span>Fait avec soin, sans template</span>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
