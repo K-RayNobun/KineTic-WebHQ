@@ -69,12 +69,15 @@ type DayKey = {
   ground: number;
 };
 
+/* Azimuts exprimés dans le repère x=cos(az), z=sin(az) : la fenêtre de
+   ciel visible depuis la caméra (fixe vers ~294°) va de ~254° à ~324°.
+   Le soleil la traverse de la droite vers la gauche au fil de la journée. */
 const DAY_KEYS: DayKey[] = [
-  { t: 0.0,  sky: 0xbcd3ec, sun: 0xffd9a6, sunI: 1.55, elev: 22, az: 102, glow: 0.3,  hemi: 0.55, ground: 0xe9ebf0 },
-  { t: 0.3,  sky: 0xa9c9ef, sun: 0xffffff, sunI: 2.05, elev: 64, az: 168, glow: 0.12, hemi: 0.78, ground: 0xe9ebf0 },
-  { t: 0.58, sky: 0xf0c49b, sun: 0xff9a48, sunI: 1.35, elev: 17, az: 246, glow: 0.55, hemi: 0.48, ground: 0xeadfd2 },
-  { t: 0.78, sky: 0x5b4a74, sun: 0xff7333, sunI: 0.75, elev: 5,  az: 263, glow: 1.05, hemi: 0.34, ground: 0xb9a8c4 },
-  { t: 1.0,  sky: 0x0c1226, sun: 0x5b7fc0, sunI: 0.42, elev: 42, az: 305, glow: 1.75, hemi: 0.2,  ground: 0x1c2237 },
+  { t: 0.0,  sky: 0xbcd3ec, sun: 0xffd9a6, sunI: 1.55, elev: 16, az: 305, glow: 0.3,  hemi: 0.55, ground: 0xe9ebf0 },
+  { t: 0.3,  sky: 0xa9c9ef, sun: 0xffffff, sunI: 2.05, elev: 36, az: 274, glow: 0.12, hemi: 0.78, ground: 0xe9ebf0 },
+  { t: 0.58, sky: 0xf0c49b, sun: 0xff9a48, sunI: 1.35, elev: 14, az: 244, glow: 0.55, hemi: 0.48, ground: 0xeadfd2 },
+  { t: 0.78, sky: 0x5b4a74, sun: 0xff7333, sunI: 0.75, elev: 5,  az: 232, glow: 1.05, hemi: 0.34, ground: 0xb9a8c4 },
+  { t: 1.0,  sky: 0x0c1226, sun: 0x5b7fc0, sunI: 0.42, elev: 34, az: 272, glow: 1.75, hemi: 0.2,  ground: 0x1c2237 },
 ];
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -557,20 +560,28 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   };
 
   /* Passants : la porte est au sommet des marches (+z) */
-  const doorPoint = new THREE.Vector2(0, PLINTH / 2 + 1.4);
+  const doorPoint = new THREE.Vector2(0, PLINTH / 2 + 1.25);
   const streetPoints: Array<[number, number]> = [
-    [-2.6, 4.6], [2.4, 4.9], [-1.1, 5.6], [1.5, 5.3],
-    [-3.4, 4.1], [3.3, 4.3], [0.2, 5.9], [-2.0, 5.1],
+    [-2.7, 4.0], [2.5, 4.2], [-1.2, 4.6], [1.6, 4.4],
+    [-3.5, 3.8], [3.4, 3.9], [0.3, 4.8], [-2.1, 4.3],
   ];
   const walkers: Walker[] = [];
   streetPoints.forEach(([sx, sz], i) => {
-    const mid = new THREE.Vector2(sx * 0.35, PLINTH / 2 + 2.0);
+    const mid = new THREE.Vector2(sx * 0.35, PLINTH / 2 + 1.3);
     const path = i % 2 === 0 ? [new THREE.Vector2(sx, sz), mid, doorPoint.clone()] : [doorPoint.clone(), mid, new THREE.Vector2(sx, sz)];
     const g = mkPerson(i);
     g.visible = false;
     group.add(g);
-    walkers.push({ group: g, path, speed: 0.55 + (i % 3) * 0.14, t: -Math.random() * 1.6 - i * 0.35, index: i });
+    // Deux passants démarrent en pleine traversée : le flux est
+    // visible dès la première image ; les autres arrivent par vagues.
+    const startT =
+      i === 0 ? 0.25 + Math.random() * 0.3 :
+      i === 3 ? 0.55 + Math.random() * 0.25 :
+      -Math.random() * 1.2 - i * 0.2;
+    walkers.push({ group: g, path, speed: 0.55 + (i % 3) * 0.14, t: startT, index: i });
   });
+  // Exposé pour l'animation et les tests : état des passants.
+  group.userData.walkers = walkers;
 
   /* Collaborateurs au travail (étage exposé) */
   const workerAnchors: Record<number, Array<[number, number]>> = {
@@ -590,6 +601,9 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     anchors.forEach(([x, z], i) => {
       const g = mkPerson(i + 3);
       g.visible = false;
+      // Un peu plus grands que les passants : on doit lire le
+      // département au travail depuis la vue d'ensemble.
+      g.scale.multiplyScalar(1.3);
       group.add(g);
       workers.push({ group: g, phase: i * 1.7, x, z });
     });
@@ -699,7 +713,7 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     // Ciel, sol, soleil
     sky.copy(day.sky);
     matGround.color.copy(day.ground);
-    const R = 16;
+    const R = 11;
     sun.position.set(
       Math.cos(day.az) * R * Math.cos(day.elev),
       Math.sin(day.elev) * R,
@@ -737,8 +751,10 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
       const showGlass = f.glassMat.opacity > 0.03;
       f.glassMeshes.forEach((m) => (m.visible = showGlass));
 
-      // Lueur intérieure : estompée sur les étages fantômes
-      const glowTarget = exposed ? 0.95 : f.ghostTarget < 1 ? f.ghostTarget * 0.5 : 0.9;
+      // Lueur intérieure : sur l'étage exposé elle s'efface pour
+      // laisser lire les meubles et les collaborateurs ; estompée
+      // sur les étages fantômes.
+      const glowTarget = exposed ? 0.1 : f.ghostTarget < 1 ? f.ghostTarget * 0.5 : 0.9;
       f.glowMat.opacity += (glowTarget - f.glowMat.opacity) * 0.08;
 
       // Dalle : celle au-dessus de la section exposée s'efface
@@ -765,7 +781,7 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     /* Passants : entrées et sorties continues */
     walkers.forEach((w, i) => {
       w.t += 0.0035 * w.speed;
-      if (w.t > 1.25) w.t = -Math.random() * 0.9;
+      if (w.t > 1.25) w.t = -Math.random() * 0.7;
       const t = Math.min(1, Math.max(0, w.t));
       const seg = Math.min(w.path.length - 2, Math.floor(t * (w.path.length - 1)));
       const lt = t * (w.path.length - 1) - seg;

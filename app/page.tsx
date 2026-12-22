@@ -1,28 +1,32 @@
 import Link from "next/link";
 import { BrowserFrame } from "@/components/frames";
-import { HomeStage } from "@/components/home-stage";
+import { HomeEnterprise } from "@/components/enterprise-stage";
 import { RouteStage } from "@/components/route-stage";
 import { ReelStage } from "@/components/reel-stage";
 import { MistBand } from "@/components/mist-band";
 import { categories, getSite } from "@/lib/sites";
 
-const METHOD = [
+/* Les trois métiers de KINETIC, présentés comme les étages
+   du bâtiment : chacun son département, sa page, sa vue écorchée. */
+const FLOORS = [
   {
-    num: "01",
-    kicker: "Création de site",
-    title: "Le site part du métier, pas du template",
-    text: "On commence par vos prix, vos horaires, vos quartiers. Le design suit, jamais l'inverse. La page d'accueil s'ouvre sur une connexion 3G avant que le visiteur ait fini de baisser le pouce.",
+    floor: "1ᵉʳ étage",
+    href: "/services/creation",
+    kicker: "Département Création",
+    title: "On construit votre siège digital",
+    text: "Vitrine, boutique, portfolio ou site de services : on part de votre métier, vos prix, vos horaires. Design sur mesure, navigation directe, formulaires et réservations intégrés — testés sur un téléphone d'entrée de gamme, parce que c'est celui de vos clients.",
     points: [
-      "Design monté pièce par pièce — jamais un thème acheté",
-      "Testé sur téléphone d'entrée de gamme, réseau 3G",
+      "Design monté pièce par pièce, jamais un thème acheté",
       "Formulaires, réservations, paniers qui marchent",
+      "Livraison accompagnée, formation incluse",
     ],
   },
   {
-    num: "02",
-    kicker: "Contenu",
+    floor: "2ᵉ étage",
+    href: "/services/contenu",
+    kicker: "Département Contenu",
     title: "Chaque semaine, quelque chose de neuf",
-    text: "Un site figé fait fuir ; un site vivant ramène. On produit les photos, les textes et les vidéos courtes, on les publie, vous validez. Les tarifs restent à jour, les saisons sont suivies.",
+    text: "Un site figé fait fuir ; un site vivant ramène. Photos, textes, vidéos courtes : on produit, on publie aux heures qui marchent, vous validez avant mise en ligne. Les tarifs restent à jour, les saisons sont suivies.",
     points: [
       "Reportages photo et vidéos courtes",
       "Pages actualisées au fil des saisons",
@@ -30,8 +34,9 @@ const METHOD = [
     ],
   },
   {
-    num: "03",
-    kicker: "Réseaux",
+    floor: "3ᵉ étage",
+    href: "/services/community",
+    kicker: "Département Community",
     title: "Vos comptes répondent pendant que vous travaillez",
     text: "Publications planifiées, réponses le jour même, modération des commentaires. Le rapport du mois tient sur une page : ce qui a été publié, ce qui a marché, ce qu'on tente ensuite.",
     points: [
@@ -48,43 +53,53 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Le moment de scroll : la caméra recule, les chiffres montent. */}
-      <HomeStage />
+      {/* ============ LA JOURNÉE — le bâtiment reste, le jour passe ============ */}
+      <HomeEnterprise />
 
-      {/* ============ MÉTHODE — lignes éditoriales ============ */}
-      <section id="methode" className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+      {/* ============ LES ÉTAGES — chaque métier a son département ============ */}
+      <section id="etages" className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div className="reveal">
-            <p className="mono-xs font-medium text-accent">Ce que vous achetez</p>
+            <p className="mono-xs font-medium text-accent">Le bâtiment, étage par étage</p>
             <h2 className="mt-4 max-w-xl font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
-              Trois métiers qui se passent le relais
+              Trois départements sous le même toit
             </h2>
           </div>
           <p className="reveal max-w-sm text-sm leading-relaxed text-muted">
             Un site livré puis abandonné meurt en trois mois. Le contenu sans
-            réseaux reste invisible. Les trois ensemble, ça travaille.
+            réseaux reste invisible. Les trois ensemble, ça travaille jour et
+            nuit — visitez chaque étage pour voir comment.
           </p>
         </div>
 
         <div className="mt-14 border-t border-line">
-          {METHOD.map((m) => (
+          {FLOORS.map((f) => (
             <article
-              key={m.num}
-              className="reveal grid gap-6 border-b border-line py-10 md:grid-cols-[90px_1fr_1.2fr] md:gap-10"
+              key={f.floor}
+              className="reveal group grid gap-6 border-b border-line py-10 transition-colors md:grid-cols-[90px_1fr_1.2fr] md:gap-10"
             >
-              <p className="font-display text-4xl font-extrabold text-line md:text-5xl" aria-hidden="true">
-                {m.num}
+              <p className="font-display text-4xl font-extrabold text-line transition-colors group-hover:text-accent md:text-5xl" aria-hidden="true">
+                {f.floor.split(" ")[0]}
               </p>
               <div>
-                <p className="mono-xs text-accent">{m.kicker}</p>
+                <p className="mono-xs text-accent">{f.kicker}</p>
                 <h3 className="mt-3 font-display text-2xl font-bold leading-tight tracking-tight">
-                  {m.title}
+                  {f.title}
                 </h3>
+                <Link
+                  href={f.href}
+                  className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-muted transition-colors hover:text-accent"
+                >
+                  Ouvrir la vue écorchée
+                  <svg viewBox="0 0 20 20" className="size-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                    <path d="M4 10h12m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </Link>
               </div>
               <div>
-                <p className="leading-relaxed text-muted">{m.text}</p>
+                <p className="leading-relaxed text-muted">{f.text}</p>
                 <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
-                  {m.points.map((point) => (
+                  {f.points.map((point) => (
                     <li key={point} className="flex items-start gap-2.5 text-fog/85">
                       <svg viewBox="0 0 20 20" className="mt-0.5 size-4 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
                         <path d="M4 10.5 8 14.5 16 5.5" />

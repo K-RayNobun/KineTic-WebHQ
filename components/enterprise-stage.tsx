@@ -141,7 +141,7 @@ export function HomeEnterprise() {
 
         /* ---------- Scène & caméra ---------- */
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 120);
+        const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 120);
 
         const pmrem = new THREE.PMREMGenerator(renderer);
         const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -205,8 +205,8 @@ export function HomeEnterprise() {
              soleil passe. Le bâtiment, lui, ne bouge pas. */
           const small = (mount.clientWidth || 800) < 640;
           const azTarget = -0.42 + progress * 0.75 + (reduced ? 0 : cx * 0.06);
-          const elevTarget = (small ? 0.5 : 0.44) - progress * 0.06 - (reduced ? 0 : cy * 0.04);
-          const radTarget = (small ? 13.8 : 11.2) + progress * 1.6;
+          const elevTarget = (small ? 0.66 : 0.62) - progress * 0.05 - (reduced ? 0 : cy * 0.04);
+          const radTarget = (small ? 15.6 : 13.6) + progress * 1.1;
           az += (azTarget - az) * 0.05;
           elev += (elevTarget - elev) * 0.05;
           rad += (radTarget - rad) * 0.05;
@@ -214,7 +214,7 @@ export function HomeEnterprise() {
             cx += (tx - cx) * 0.04;
             cy += (ty - cy) * 0.04;
           }
-          const focusY = small ? 1.6 : 1.9;
+          const focusY = small ? 1.5 : 1.75;
           camera.position.set(
             Math.sin(az) * rad,
             focusY + Math.sin(elev) * rad,
@@ -255,12 +255,6 @@ export function HomeEnterprise() {
     };
   }, []);
 
-  /* Le chapitre nuit inverse les couleurs de l'entête du site. */
-  useEffect(() => {
-    document.body.classList.toggle("hero-night", chapter === 3);
-    return () => document.body.classList.remove("hero-night");
-  }, [chapter]);
-
   return (
     <section id="journee" ref={trackRef} className="relative h-[560vh]" data-ready={ready ? "1" : "0"}>
       <div className="sticky top-0 h-screen overflow-hidden bg-[#b8cfe9]">
@@ -289,14 +283,21 @@ export function HomeEnterprise() {
           {CHAPTERS.map((c, i) => (
             <div
               key={c.clock}
-              className={`absolute inset-x-0 bottom-0 pb-24 pt-32 transition-all duration-700 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:pb-0 ${
-                i === 0 ? "sm:left-10 sm:max-w-md lg:left-20" : "sm:left-10 sm:max-w-md lg:left-20"
-              } ${
+              className={`absolute inset-x-0 bottom-0 pb-24 pt-32 transition-all duration-700 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:pb-0 sm:left-10 sm:max-w-md lg:left-20 ${
                 chapter === i
                   ? "translate-y-0 opacity-100"
                   : "pointer-events-none translate-y-6 opacity-0"
               }`}
             >
+              {/* Voile de lisibilité : clair le jour, nuit profonde le soir */}
+              <div
+                className={`absolute -inset-x-6 -inset-y-6 rounded-3xl bg-gradient-to-r ${
+                  c.dark
+                    ? "from-[#eef1f6]/85 via-[#eef1f6]/55 to-transparent"
+                    : "from-[#0c1226]/88 via-[#0c1226]/55 to-transparent"
+                } -z-10 backdrop-blur-[2px]`}
+                aria-hidden="true"
+              />
               <div className="px-5 sm:px-0">
                 <p
                   className={`mono-xs font-semibold ${

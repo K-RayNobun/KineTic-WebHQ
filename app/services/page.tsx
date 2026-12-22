@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DepartmentCanvas } from "@/components/department-stage";
 
 export const metadata: Metadata = {
   title: "Services",
   description:
     "Création de sites web, contenu hebdomadaire, community management et maintenance : un seul contrat KINETIC, un seul interlocuteur à Douala.",
+};
+
+/* Chaque service occupe son étage du bâtiment. */
+const FLOOR_LABEL: Record<string, string> = {
+  creation: "1er étage",
+  contenu: "2e étage",
+  community: "3e étage",
 };
 
 const SERVICES = [
@@ -114,23 +122,33 @@ const PROCESS = [
 export default function ServicesPage() {
   return (
     <>
-      {/* EN-TETE */}
+      {/* EN-TETE — la maquette du siège, bâtiment fermé */}
       <section className="relative overflow-hidden border-b border-line">
         <div className="bg-grid absolute inset-0" aria-hidden="true" />
-        <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 md:pt-20 lg:px-8">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.3em] text-accent">
-            Services — le contrat
-          </p>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
-            Le site, le contenu,
-            <br />
-            <span className="metal-text">les réseaux — un contrat</span>
-          </h1>
-          <p className="mt-5 max-w-2xl leading-relaxed text-muted">
-            Un prestataire livre un site et disparaît. KINETIC enchaîne :
-            création, contenu, animation, maintenance. Vous n&apos;avez qu&apos;un
-            interlocuteur, et quelque chose de neuf chaque semaine.
-          </p>
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-16 sm:px-6 md:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:px-8">
+          <div>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.3em] text-accent">
+              Services — le contrat
+            </p>
+            <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
+              Le site, le contenu,
+              <br />
+              <span className="metal-text">les réseaux — un contrat</span>
+            </h1>
+            <p className="mt-5 max-w-xl leading-relaxed text-muted">
+              Un prestataire livre un site et disparaît. KINETIC enchaîne :
+              création, contenu, animation, maintenance. Vous n&apos;avez qu&apos;un
+              interlocuteur, et quelque chose de neuf chaque semaine. Chaque
+              métier a son étage — ouvrez la vue écorchée qui vous intéresse.
+            </p>
+          </div>
+          <div className="relative">
+            <DepartmentCanvas
+              floor={null}
+              label="Le siège KINETIC — vue d'ensemble"
+              className="h-[340px] rounded-2xl sm:h-[440px]"
+            />
+          </div>
         </div>
       </section>
 
@@ -148,6 +166,15 @@ export default function ServicesPage() {
                 {service.title}
               </h2>
               <p className="mt-4 text-lg font-medium text-fog/90">{service.lead}</p>
+              <Link
+                href={`/services/${service.id}`}
+                className="group mt-6 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-muted transition-colors hover:text-accent"
+              >
+                {FLOOR_LABEL[service.id]} — ouvrir la vue écorchée
+                <svg viewBox="0 0 20 20" className="size-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                  <path d="M4 10h12m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </Link>
             </div>
             <div>
               <p className="leading-relaxed text-muted">{service.text}</p>

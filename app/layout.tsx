@@ -36,9 +36,6 @@ export const metadata: Metadata = {
     "KINETIC construit des sites web à Douala, puis les fait vivre : contenu régulier, réseaux sociaux animés, maintenance incluse. Six démos complètes à tester.",
 };
 
-/* Applique le thème sauvegardé avant la peinture pour éviter le flash. */
-const themeInit = `(function(){try{var t=localStorage.getItem("kinetic-theme");if(t==="light"){document.documentElement.setAttribute("data-theme","light")}}catch(e){}})();`;
-
 export default function RootLayout({
   children,
 }: {
@@ -50,9 +47,6 @@ export default function RootLayout({
       className={`${display.variable} ${body.variable} ${mono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
-      </head>
       <body className="min-h-full flex flex-col">
         <Suspense
           fallback={

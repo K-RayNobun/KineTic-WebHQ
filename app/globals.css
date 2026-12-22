@@ -1,39 +1,23 @@
 @import "tailwindcss";
 
-/* ============ METAL SURREALISTE — design system ============ */
-/* Thème sombre (défaut) : graphite acier + orange en fusion
-   Thème clair : blanc argenté + violet                                */
+/* ============ STUDIO MAQUETTE — design system ============ */
+/* Identité unique, claire : blanc argenté de maquette d'architecte,
+   encre bleu nuit, orange chaud des lueurs intérieures du bâtiment. */
 
 :root {
-  --c-base: #0b0c0f;
-  --c-surface: #121419;
-  --c-surface2: #191c22;
-  --c-line: #272b33;
-  --c-line-soft: #1e2229;
-  --c-fog: #eef0f3;
-  --c-muted: #a7adb8;
-  --c-accent: #ff5c1a;
-  --c-accent-ink: #170a03;
-  --c-accent-dim: #ff5c1a26;
-  --c-glow: rgba(255, 92, 26, 0.14);
-  --metal-a: #d7dbe1;
-  --metal-b: #8b929c;
-}
-
-[data-theme="light"] {
-  --c-base: #f0f1f3;
-  --c-surface: #f9fafb;
-  --c-surface2: #ffffff;
-  --c-line: #d3d6dc;
-  --c-line-soft: #e2e4e9;
-  --c-fog: #17181c;
-  --c-muted: #585e6a;
-  --c-accent: #7433e8;
-  --c-accent-ink: #ffffff;
-  --c-accent-dim: #7433e81f;
-  --c-glow: rgba(116, 51, 232, 0.12);
-  --metal-a: #4c4f56;
-  --metal-b: #8f939c;
+  --c-base: #eef1f6;
+  --c-surface: #ffffff;
+  --c-surface2: #f7f9fc;
+  --c-line: #d4dae4;
+  --c-line-soft: #e3e7ee;
+  --c-fog: #101a30;
+  --c-muted: #5b6577;
+  --c-accent: #ff6a1a;
+  --c-accent-ink: #1f0d04;
+  --c-accent-dim: #ff6a1a26;
+  --c-glow: rgba(255, 106, 26, 0.12);
+  --metal-a: #2b3a5c;
+  --metal-b: #8fa3c8;
 }
 
 @theme inline {
