@@ -10,6 +10,7 @@ export type DemoSite = {
   tagline: string;
   location: string;
   accent: string;
+  photo: string;
   pages: DemoPage[];
   intro: string;
   audience: string;
@@ -41,6 +42,7 @@ export const categories: SiteCategory[] = [
         tagline: "Streetwear et sneakers, livrés en 24h à Douala",
         location: "Akwa, Douala",
         accent: "#FF6B00",
+        photo: "/art/reel-kmer-sneakers.jpg",
         pages: [
           { label: "Accueil", file: "index.html" },
           { label: "Boutique", file: "boutique.html" },
@@ -69,6 +71,7 @@ export const categories: SiteCategory[] = [
         tagline: "Du marché à votre porte, produits frais livrés",
         location: "Bonamoussadi, Douala",
         accent: "#2E7D32",
+        photo: "/art/reel-marche-frais.jpg",
         pages: [
           { label: "Accueil", file: "index.html" },
           { label: "Produits", file: "produits.html" },
@@ -106,6 +109,7 @@ export const categories: SiteCategory[] = [
         tagline: "Photographe : portraits, mariages, urbain",
         location: "Bonapriso, Douala",
         accent: "#D9A441",
+        photo: "/art/reel-lens-douala.jpg",
         pages: [
           { label: "Accueil", file: "index.html" },
           { label: "Portfolio", file: "portfolio.html" },
@@ -134,6 +138,7 @@ export const categories: SiteCategory[] = [
         tagline: "Design graphique : logos, identités, affiches",
         location: "Bastos, Yaoundé",
         accent: "#6C4DF6",
+        photo: "/art/reel-studio-ini.jpg",
         pages: [
           { label: "Accueil", file: "index.html" },
           { label: "Projets", file: "projets.html" },
@@ -171,6 +176,7 @@ export const categories: SiteCategory[] = [
         tagline: "Agence immobilière : vente, location, gestion",
         location: "Bonanjo, Douala",
         accent: "#C9A24B",
+        photo: "/art/reel-immoplus.jpg",
         pages: [
           { label: "Accueil", file: "index.html" },
           { label: "Biens", file: "biens.html" },
@@ -199,6 +205,7 @@ export const categories: SiteCategory[] = [
         tagline: "Clinique privée : consultations et rendez-vous",
         location: "Bonapriso, Douala",
         accent: "#0E7C7B",
+        photo: "/art/reel-santea.jpg",
         pages: [
           { label: "Accueil", file: "index.html" },
           { label: "Spécialités", file: "specialites.html" },

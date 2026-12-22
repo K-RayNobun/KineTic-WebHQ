@@ -5,6 +5,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { RevealInit } from "@/components/reveal-init";
+import { ScrollInit } from "@/components/scroll-init";
 
 const display = Syne({
   variable: "--font-syne",
@@ -66,6 +67,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <SiteFooter />
         <RevealInit />
+        <ScrollInit />
       </body>
     </html>
   );

@@ -2,12 +2,23 @@
 
 import { useEffect, useRef } from "react";
 
+/** Progression du scroll (0–1) lue par la boucle de rendu. */
+export type ScrollProgress = { current: number };
+
 /**
  * Scène 3D « Métal Surréaliste » :
  * nœud torique en chrome flottant, sphère incandescente orange,
- * anneau violet — parallaxe à la souris, rotation lente.
+ * anneau violet — pilotée par le scroll (recul de caméra) + parallaxe
+ * à la souris. Sans mouvement réduit : la scène reste pilotée par le
+ * scroll (c'est le visiteur qui conduit), sans dérive ambiante.
  */
-export function Hero3D({ className = "" }: { className?: string }) {
+export function Hero3D({
+  className = "",
+  progress,
+}: {
+  className?: string;
+  progress?: ScrollProgress;
+}) {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,6 +69,9 @@ export function Hero3D({ className = "" }: { className?: string }) {
         })
       );
       knot.rotation.set(0.6, -0.4, 0);
+      /* La scène vit en haut à droite : le bas gauche reste
+         libre pour le titre et le texte. */
+      group.position.set(0.9, 1.15, 0);
       group.add(knot);
 
       /* Sphère en fusion — orange incandescent */
@@ -71,7 +85,7 @@ export function Hero3D({ className = "" }: { className?: string }) {
           metalness: 0.1,
         })
       );
-      orb.position.set(2.9, 1.5, -0.6);
+      orb.position.set(1.6, 2.0, -0.6);
       group.add(orb);
 
       const orbGlow = new THREE.PointLight(0xff5c1a, 26, 14);
@@ -89,7 +103,7 @@ export function Hero3D({ className = "" }: { className?: string }) {
           roughness: 0.3,
         })
       );
-      ring.position.set(-3.1, -1.4, 0.4);
+      ring.position.set(-0.8, 0.6, 0.4);
       ring.rotation.set(1.1, 0.4, 0);
       group.add(ring);
 
@@ -117,12 +131,23 @@ export function Hero3D({ className = "" }: { className?: string }) {
       };
       window.addEventListener("pointermove", onPointer, { passive: true });
 
+      /* Sur petit écran, la scène se réduit et remonte dans le
+         tiers supérieur : le bas de l'écran reste au texte. */
+      let isSmall = mount.clientWidth < 640;
+      const layout = () => {
+        const small = mount.clientWidth < 640;
+        if (small !== isSmall) {
+          isSmall = small;
+        }
+      };
+
       const onResize = () => {
         const w = mount.clientWidth || width;
         const h = mount.clientHeight || height;
         renderer.setSize(w, h);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        layout();
       };
       window.addEventListener("resize", onResize);
 
@@ -131,19 +156,46 @@ export function Hero3D({ className = "" }: { className?: string }) {
       const animate = () => {
         raf = requestAnimationFrame(animate);
         const t = clock.getElapsedTime();
+
+        /* La caméra recule et s'abaisse au fil du scroll :
+           de près, le nœud remplit l'écran ; au terme du stage,
+           la scène s'ouvre et laisse la place au texte. */
+        const p = progress ? Math.min(1, Math.max(0, progress.current)) : 0;
+        const camZ = 9.2 + p * 5.6;
+        if (isSmall) {
+          /* Mobile : la scène se réfugie dans le tiers supérieur,
+             petite et discrète — le texte règne en bas. */
+          group.scale.setScalar(0.5);
+          group.position.set(0, 3.2, 0);
+          camera.position.set(p * 0.5, 0.2 - p * 1.2, camZ + 3.0);
+          camera.lookAt(0, 2.4, 0);
+        } else {
+          /* Desktop : le nœud vit dans le quadrant haut-droit,
+             le bas gauche reste la terre du texte. */
+          group.scale.setScalar(0.8);
+          group.position.set(3.5, 2.3, 0);
+          camera.position.set(0.8 + p * 0.8, 0.6 - p * 1.4, camZ);
+          camera.lookAt(0.8, 1.4, 0);
+        }
+
+        /* Le nœud tourne avec le scroll — le visiteur joue la scène. */
+        knot.rotation.y = t * 0.06 + p * Math.PI * 1.15;
+        knot.rotation.x = 0.6 + Math.sin(t * 0.24) * (reduced ? 0 : 0.12) + p * 0.5;
+
         if (!reduced) {
-          knot.rotation.y = t * 0.16;
-          knot.rotation.x = 0.6 + Math.sin(t * 0.24) * 0.12;
           orb.position.y = 1.5 + Math.sin(t * 0.8) * 0.22;
-          orbGlow.position.copy(orb.position);
           ring.rotation.z = t * 0.35;
           ring.position.y = -1.4 + Math.cos(t * 0.7) * 0.18;
-          ringGlow.position.copy(ring.position);
           cx += (tx - cx) * 0.04;
           cy += (ty - cy) * 0.04;
-          group.rotation.y = cx * 0.22;
+          group.rotation.y = cx * 0.22 + p * 0.25;
           group.rotation.x = cy * 0.16;
+        } else {
+          orbGlow.position.copy(orb.position);
+          ringGlow.position.copy(ring.position);
         }
+        orbGlow.position.copy(orb.position);
+        ringGlow.position.copy(ring.position);
         renderer.render(scene, camera);
       };
       animate();
@@ -164,7 +216,7 @@ export function Hero3D({ className = "" }: { className?: string }) {
       disposed = true;
       cleanup?.();
     };
-  }, []);
+  }, [progress]);
 
   return <div ref={mountRef} className={className} aria-hidden="true" />;
 }

@@ -15,7 +15,10 @@ const NAV = [
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const [light, setLight] = useState(false);
 
+  // Garde-fou d'hydratation : le thème est peint avant le premier rendu
+  // par un script inline ; on synchronise l'icône après le montage.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLight(document.documentElement.getAttribute("data-theme") === "light");
   }, []);
 
@@ -80,9 +83,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+  const close = () => setOpen(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -102,6 +103,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={close}
               className={`px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
                 isActive(item.href)
                   ? "text-accent"
@@ -159,6 +161,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={close}
               className={`block px-4 py-3 font-mono text-sm uppercase tracking-[0.12em] ${
                 isActive(item.href)
                   ? "text-accent"
@@ -170,6 +173,7 @@ export function SiteHeader() {
           ))}
           <Link
             href="/contact"
+            onClick={close}
             className="mt-3 block bg-accent px-5 py-3 text-center font-mono text-sm font-semibold uppercase tracking-[0.12em] text-accent-ink"
           >
             Démarrer un projet

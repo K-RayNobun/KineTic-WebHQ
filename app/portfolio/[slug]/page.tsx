@@ -50,6 +50,24 @@ export default async function SitePresentationPage({ params }: Props) {
         </div>
       </div>
 
+      {/* BANDEAU PHOTO — photographie réelle, cadrée large */}
+      <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        <div className="edge relative overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={site.photo}
+            alt={`${site.name} — ${site.tagline}`}
+            className="aspect-[21/9] w-full object-cover"
+            loading="eager"
+          />
+          <p
+            className="absolute bottom-0 left-0 border-r border-t border-line bg-base/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted backdrop-blur-sm"
+          >
+            {site.domain} · {site.location}
+          </p>
+        </div>
+      </div>
+
       {/* LES DEUX ECRANS */}
       <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">

@@ -77,7 +77,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background: var(--c-base);
 }
 
@@ -116,6 +115,65 @@ body {
   pointer-events: none;
   opacity: 0.5;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.05'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Moteur de scroll : stages épinglés ---------- */
+.stage {
+  position: relative;
+}
+.stage__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+/* clip, sans créer de conteneur de scroll : le sticky continue de coller */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ---------- Readouts façon instrument ---------- */
+.mono-xs {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+.tabnums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Le mot-symbole ajusté au conteneur ---------- */
+.wordmark {
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+}
+.wordmark-wrap {
+  overflow: hidden;
+}
+
+/* ---------- La bande de brume WebGL (fermeture) ---------- */
+.mist-panel {
+  position: relative;
+  background: #101114; /* repli CSS si WebGL ne peint pas */
+  overflow: hidden;
+}
+.mist-panel canvas {
+  filter: blur(26px);
+  transform: scale(1.06); /* le flou ne ramène jamais le bord du canvas */
+}
+
+/* ---------- La bobine : cadre de photo ---------- */
+.reel__frame {
+  background: var(--c-surface);
+}
+.reel__frame img {
+  will-change: transform;
 }
 
 /* ---------- Trame technique de fond (blueprint discret) ---------- */
@@ -195,4 +253,17 @@ html.js .reveal.revealed {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--c-accent);
+}
+
+/* Sur mobile, le tracé du parcours s'épaissit pour rester lisible */
+@media (max-width: 767px) {
+  #rythme .legs path {
+    stroke-width: 5;
+  }
+}
+
+/* La barre des chiffres du stage d'ouverture ne se cache que si
+   le script tourne ; sans JS, elle reste visible. */
+html.js .stats-enter {
+  opacity: 0;
 }
