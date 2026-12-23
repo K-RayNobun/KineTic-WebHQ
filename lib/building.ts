@@ -3,12 +3,17 @@
 import * as THREE from "three";
 
 /* =====================================================================
-   KINETIC — La maquette 3D du siège digital.
+   KIND — La maquette 3D du siège (d'après l'image de référence).
 
-   Tour carrée à mur-rideau bleu sur socle blanc à terrasse, inspirée
-   des maquettes de référence : verre bleu + meneaux navy, bandes
-   blanches entre étages, atrium orange sous verrière, arbres, marches
-   d'entrée, et petites personnes qui entrent et sortent du bâtiment.
+   Tour carrée à mur-rideau bleu : piédroits d'angle azur, meneaux
+   navy, RDC à double hauteur, porte vitrée avec auvent au centre-droit
+   de la façade avant, marches qui y mènent. Toit blanc avec verrière
+   centrale, anneau d'atrium orange, machines CVC. Socle blanc à
+   terrasse, parapets, arbres.
+
+   Les personnes traversent réellement la porte : elles montent les
+   marches, franchissent la porte vitrée et s'estompent dans le hall
+   (et ressortent de la même façon).
 
    Deux modes :
    • fermé  (cutaway = null) — le bâtiment entier, vu de l'extérieur ;
@@ -16,10 +21,7 @@ import * as THREE from "three";
      limpide, son plafond disparaît, on voit les meubles et les
      collaborateurs au travail ; les étages au-dessus deviennent fantômes.
 
-   update(seconds, dayT) pilote le cycle jour → nuit :
-   le soleil traverse le ciel, la lumière glisse d'un bleu matinal
-   vers un orange de fin de journée puis une nuit bleu profond, tandis
-   que les intérieurs s'allument progressivement.
+   update(seconds, dayT) pilote le cycle jour → nuit.
    ===================================================================== */
 
 export type MaquetteOptions = {
@@ -37,13 +39,17 @@ export type Maquette = {
 };
 
 /* ---------- Dimensions ---------- */
-const TOWER = 3.6;          // côté de la tour
-const FLOOR_H = 0.82;       // hauteur d'un étage
-const FLOORS = 5;           // RDC + 4 étages
-const PLINTH = 5.7;         // côté du socle
-const PLINTH_H = 0.5;       // hauteur du socle
-const TOWER_Y0 = PLINTH_H; // la tour part du sommet du socle
-const ROOF_Y = TOWER_Y0 + FLOORS * FLOOR_H;
+const TOWER = 3.6; // côté de la tour
+const FLOOR_HS = [1.14, 0.78, 0.78, 0.78, 0.78]; // RDC à double hauteur
+const FLOORS = FLOOR_HS.length;
+const floorY = (f: number) =>
+  TOWER_Y0 + FLOOR_HS.slice(0, f).reduce((a, b) => a + b, 0);
+const floorTop = (f: number) => floorY(f) + FLOOR_HS[f];
+const ROOF_Y = floorTop(FLOORS - 1);
+const PLINTH = 5.7;
+const PLINTH_H = 0.5;
+const TOWER_Y0 = PLINTH_H;
+const DOOR_X = 0.55; // la porte, légèrement à droite de l'axe (référence)
 
 /* ---------- Palette ---------- */
 const COLORS = {
@@ -51,6 +57,7 @@ const COLORS = {
   whiteDeep: 0xdfe3ea,
   glass: 0x6ea8f5,
   mullion: 0x1c2a45,
+  azure: 0x2b7be0, // piédroits d'angle (référence)
   glowWarm: 0xffb35c,
   ground: 0xe9ebf0,
 };
@@ -69,9 +76,6 @@ type DayKey = {
   ground: number;
 };
 
-/* Azimuts exprimés dans le repère x=cos(az), z=sin(az) : la fenêtre de
-   ciel visible depuis la caméra (fixe vers ~294°) va de ~254° à ~324°.
-   Le soleil la traverse de la droite vers la gauche au fil de la journée. */
 const DAY_KEYS: DayKey[] = [
   { t: 0.0,  sky: 0xbcd3ec, sun: 0xffd9a6, sunI: 1.55, elev: 16, az: 305, glow: 0.3,  hemi: 0.55, ground: 0xe9ebf0 },
   { t: 0.3,  sky: 0xa9c9ef, sun: 0xffffff, sunI: 2.05, elev: 36, az: 274, glow: 0.12, hemi: 0.78, ground: 0xe9ebf0 },
@@ -83,6 +87,7 @@ const DAY_KEYS: DayKey[] = [
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const DEG = Math.PI / 180;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /* ---------- Petites personnes ---------- */
 const PERSON_COLORS = [0x22335c, 0x5a3d8f, 0xb5471f, 0x2f6b4f, 0x7a1f33, 0x3d5a80, 0x8a6d1f, 0x33424f];
@@ -125,10 +130,11 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     return x;
   };
 
-  /* ---------- Matériaux partagés (jamais mutés par la suite) ---------- */
+  /* ---------- Matériaux partagés ---------- */
   const matWhite = track(new THREE.MeshStandardMaterial({ color: COLORS.white, roughness: 0.62, metalness: 0.02 }));
   const matWhiteDeep = track(new THREE.MeshStandardMaterial({ color: COLORS.whiteDeep, roughness: 0.55, metalness: 0.05 }));
   const matMullion = track(new THREE.MeshStandardMaterial({ color: COLORS.mullion, roughness: 0.45, metalness: 0.35 }));
+  const matAzure = track(new THREE.MeshStandardMaterial({ color: COLORS.azure, roughness: 0.38, metalness: 0.25 }));
   const matGround = track(new THREE.MeshStandardMaterial({ color: COLORS.ground, roughness: 0.4, metalness: 0.06 }));
   const matTreeTrunk = track(new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.9 }));
   const matLeaf = track(new THREE.MeshStandardMaterial({ color: 0x4d8f5d, roughness: 0.85 }));
@@ -166,23 +172,64 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     group.add(seg);
   }
   // Face avant (+z) : deux segments de part et d'autre de l'entrée
-  const half = (PLINTH - 1.7) / 2;
-  for (const cx of [-half - 0.85, half + 0.85]) {
+  const half = (PLINTH - 2.1) / 2;
+  for (const cx of [-half - 1.05, half + 1.05]) {
     const seg = new THREE.Mesh(parapetGeo, matWhite);
     seg.position.set(cx, PLINTH_H + 0.08, dzFront);
     group.add(seg);
   }
 
-  /* ---------- Marches d'entrée (face +z) ---------- */
-  const stepGeo = track(new THREE.BoxGeometry(1.7, 0.11, 0.3));
+  /* ---------- Marches d'entrée — mènent à la porte (face +z) ---------- */
+  const stepGeo = track(new THREE.BoxGeometry(2.0, 0.11, 0.3));
   for (let i = 0; i < 4; i++) {
     const step = new THREE.Mesh(stepGeo, matWhiteDeep);
-    step.position.set(0, PLINTH_H - 0.11 * i - 0.055, PLINTH / 2 + 0.15 + i * 0.3);
+    step.position.set(DOOR_X, PLINTH_H - 0.11 * i - 0.055, PLINTH / 2 + 0.15 + i * 0.3);
     step.castShadow = true;
     group.add(step);
   }
 
-  /* ---------- Meneaux : instanciés ---------- */
+  /* ---------- LA PORTE : encadrement + vantaux vitrés + auvent ---------- */
+  const doorGroup = new THREE.Group();
+  // Encadrement sombre encastré dans la façade
+  const doorFrame = new THREE.Mesh(track(new THREE.BoxGeometry(1.14, 1.02, 0.1)), matMullion);
+  doorFrame.position.set(0, 0.51, TOWER / 2 - 0.04);
+  doorGroup.add(doorFrame);
+  // Deux vantaux : verre chaud qui luit depuis le hall
+  const matDoorGlass = track(
+    new THREE.MeshStandardMaterial({
+      color: 0xffd9a3,
+      emissive: new THREE.Color(COLORS.glowWarm),
+      emissiveIntensity: 0.55,
+      roughness: 0.25,
+      transparent: true,
+      opacity: 0.85,
+    })
+  );
+  const doorLeafGeo = track(new THREE.BoxGeometry(0.48, 0.9, 0.035));
+  for (const dx of [-0.27, 0.27]) {
+    const leaf = new THREE.Mesh(doorLeafGeo, matDoorGlass);
+    leaf.position.set(dx, 0.47, TOWER / 2 + 0.015);
+    doorGroup.add(leaf);
+  }
+  // Poignées
+  const handleGeo = track(new THREE.BoxGeometry(0.03, 0.16, 0.03));
+  for (const [dx, hz] of [[-0.06, TOWER / 2 + 0.06], [0.06, TOWER / 2 + 0.06]] as const) {
+    const h = new THREE.Mesh(handleGeo, matMullion);
+    h.position.set(dx, 0.45, hz);
+    doorGroup.add(h);
+  }
+  // Auvent blanc au-dessus de la porte
+  const canopy = new THREE.Mesh(track(new THREE.BoxGeometry(1.34, 0.07, 0.5)), matWhite);
+  canopy.position.set(0, 1.06, TOWER / 2 + 0.2);
+  canopy.castShadow = true;
+  doorGroup.add(canopy);
+  const canopyBar = new THREE.Mesh(track(new THREE.BoxGeometry(1.2, 0.05, 0.05)), matWhiteDeep);
+  canopyBar.position.set(0, 0.85, TOWER / 2 + 0.36);
+  doorGroup.add(canopyBar);
+  doorGroup.position.x = DOOR_X;
+  group.add(doorGroup);
+
+  /* ---------- Meneaux : instanciés, hauteur réelle par étage ---------- */
   const mullionTransforms: THREE.Matrix4[] = [];
   const sideDefs: Array<{ flat: boolean; pos: number }> = [
     { flat: true, pos: TOWER / 2 },   // +z
@@ -191,7 +238,8 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     { flat: false, pos: -TOWER / 2 }, // -x
   ];
   for (let f = 0; f < FLOORS; f++) {
-    const y0 = TOWER_Y0 + f * FLOOR_H;
+    const h = FLOOR_HS[f];
+    const y0 = floorY(f);
     for (const side of sideDefs) {
       // 4 meneaux verticaux
       for (let i = 1; i <= 4; i++) {
@@ -199,21 +247,22 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
         const m = new THREE.Matrix4();
         if (side.flat) {
           m.compose(
-            new THREE.Vector3(along, y0 + FLOOR_H / 2, side.pos),
+            new THREE.Vector3(along, y0 + h / 2, side.pos),
             new THREE.Quaternion(),
-            new THREE.Vector3(1, FLOOR_H - 0.1, 1)
+            new THREE.Vector3(1, h - 0.1, 1)
           );
         } else {
           m.compose(
-            new THREE.Vector3(side.pos, y0 + FLOOR_H / 2, along),
+            new THREE.Vector3(side.pos, y0 + h / 2, along),
             new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0)),
-            new THREE.Vector3(1, FLOOR_H - 0.1, 1)
+            new THREE.Vector3(1, h - 0.1, 1)
           );
         }
         mullionTransforms.push(m);
       }
-      // 2 rails horizontaux
-      for (const ry of [0.1, FLOOR_H - 0.1]) {
+      // 2 rails horizontaux (3 pour le RDC à double hauteur)
+      const rails = f === 0 ? [0.1, h / 2, h - 0.1] : [0.1, h - 0.1];
+      for (const ry of rails) {
         const m = new THREE.Matrix4();
         if (side.flat) {
           m.compose(
@@ -239,17 +288,24 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   mullions.castShadow = true;
   group.add(mullions);
 
-  /* ---------- Colonnes d'angle : instanciées ---------- */
-  const colGeo = track(new THREE.BoxGeometry(0.1, FLOOR_H, 0.1));
-  const cornerXY: number[] = [TOWER / 2 - 0.05, -TOWER / 2 + 0.05];
-  const columns = new THREE.InstancedMesh(colGeo, matWhite, FLOORS * 4);
+  /* ---------- Piédroits d'angle azur : instanciés ---------- */
+  const colGeo = track(new THREE.BoxGeometry(0.12, 1, 0.12));
+  const cornerXY: number[] = [TOWER / 2 - 0.06, -TOWER / 2 + 0.06];
+  let colCount = 0;
+  for (let f = 0; f < FLOORS; f++) colCount += 4;
+  const columns = new THREE.InstancedMesh(colGeo, matAzure, colCount);
   let ci = 0;
   for (let f = 0; f < FLOORS; f++) {
+    const h = FLOOR_HS[f];
     for (const cx of cornerXY) {
       for (const cz of cornerXY) {
         columns.setMatrixAt(
           ci++,
-          new THREE.Matrix4().setPosition(cx, TOWER_Y0 + f * FLOOR_H + FLOOR_H / 2, cz)
+          new THREE.Matrix4().compose(
+            new THREE.Vector3(cx, floorY(f) + h / 2, cz),
+            new THREE.Quaternion(),
+            new THREE.Vector3(1, h, 1)
+          )
         );
       }
     }
@@ -258,15 +314,16 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   columns.castShadow = true;
   group.add(columns);
 
-  /* ---------- Étages : verre + dalle + lueur intérieure ---------- */
-  const glassGeoZ = track(new THREE.BoxGeometry(TOWER - 0.06, FLOOR_H - 0.14, 0.035));
-  const glassGeoX = track(new THREE.BoxGeometry(0.035, FLOOR_H - 0.14, TOWER - 0.06));
+  /* ---------- Étages : verre + dalle + lueur intérieure ----------
+     (chaque façade vitrée est à son étage — bug de positionnement
+     de l'ancienne version corrigé) */
   const slabGeo = track(new THREE.BoxGeometry(TOWER + 0.1, 0.1, TOWER + 0.1));
-  const glowGeo = track(new THREE.BoxGeometry(TOWER - 0.34, FLOOR_H - 0.3, TOWER - 0.34));
 
   const floors: FloorParts[] = [];
   for (let f = 0; f < FLOORS; f++) {
-    const baseGlassOpacity = f === 0 ? 0.42 : 0.58; // le RDC laisse voir le hall
+    const h = FLOOR_HS[f];
+    const yMid = floorY(f) + h / 2;
+    const baseGlassOpacity = f === 0 ? 0.4 : 0.58;
     const glassMat = track(
       new THREE.MeshStandardMaterial({
         color: COLORS.glass,
@@ -280,6 +337,8 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
       })
     );
     const glassMeshes: THREE.Mesh[] = [];
+    const glassGeoZ = track(new THREE.BoxGeometry(TOWER - 0.06, h - 0.14, 0.035));
+    const glassGeoX = track(new THREE.BoxGeometry(0.035, h - 0.14, TOWER - 0.06));
     for (const [geo, x, z] of [
       [glassGeoZ, 0, TOWER / 2 - 0.03],
       [glassGeoZ, 0, -TOWER / 2 + 0.03],
@@ -287,7 +346,7 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
       [glassGeoX, -TOWER / 2 + 0.03, 0],
     ] as const) {
       const wall = new THREE.Mesh(geo, glassMat);
-      wall.position.set(x, 0.41, z);
+      wall.position.set(x, yMid, z);
       wall.renderOrder = 2;
       glassMeshes.push(wall);
       group.add(wall);
@@ -304,7 +363,7 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
       })
     );
     const slab = new THREE.Mesh(slabGeo, slabMat);
-    slab.position.set(0, TOWER_Y0 + f * FLOOR_H + 0.03, 0);
+    slab.position.set(0, floorY(f) + 0.03, 0);
     slab.castShadow = true;
     slab.receiveShadow = true;
     group.add(slab);
@@ -320,8 +379,9 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
         depthWrite: false,
       })
     );
+    const glowGeo = track(new THREE.BoxGeometry(TOWER - 0.34, h - 0.28, TOWER - 0.34));
     const glow = new THREE.Mesh(glowGeo, glowMat);
-    glow.position.set(0, TOWER_Y0 + f * FLOOR_H + FLOOR_H / 2, 0);
+    glow.position.set(0, yMid, 0);
     glow.renderOrder = 1;
     group.add(glow);
 
@@ -331,7 +391,6 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   /* ---------- Toit : parapet, verrière, atrium, machines ---------- */
   const roof = new THREE.Group();
   roof.position.y = ROOF_Y;
-  // Matériaux dédiés au toit (fondu indépendant en mode écorché)
   const matRoofWhite = track(new THREE.MeshStandardMaterial({ color: COLORS.white, roughness: 0.62, transparent: true }));
   const matSkyGlass = track(
     new THREE.MeshStandardMaterial({
@@ -349,12 +408,30 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   roofSlab.castShadow = true;
   roof.add(roofSlab);
 
+  // Parapet de toit : quatre rebords blancs
+  const roofParapetGeo = track(new THREE.BoxGeometry(TOWER + 0.1, 0.12, 0.07));
+  for (const [rx, rz, rot] of [
+    [0, TOWER / 2, 0],
+    [0, -TOWER / 2, 0],
+    [TOWER / 2, 0, 1],
+    [-TOWER / 2, 0, 1],
+  ] as const) {
+    const p = new THREE.Mesh(roofParapetGeo, matRoofWhite);
+    if (rot) {
+      p.rotation.y = Math.PI / 2;
+      p.position.set(rx, 0.06, rz);
+    } else {
+      p.position.set(rx, 0.06, rz);
+    }
+    roof.add(p);
+  }
+
+  // Verrière centrale : anneau d'atrium orange + lanterneaux bleus
   const skyGlass = new THREE.Mesh(track(new THREE.BoxGeometry(1.7, 0.14, 1.7)), matSkyGlass);
   skyGlass.position.y = 0.12;
   roof.add(skyGlass);
-
-  const atrium = new THREE.Mesh(track(new THREE.BoxGeometry(1.35, FLOOR_H - 0.2, 1.35)), matAtrium);
-  atrium.position.y = -(FLOOR_H - 0.2) / 2 + 0.08;
+  const atrium = new THREE.Mesh(track(new THREE.BoxGeometry(1.35, FLOOR_HS[1] - 0.18, 1.35)), matAtrium);
+  atrium.position.y = -(FLOOR_HS[1] - 0.18) / 2 + 0.08;
   roof.add(atrium);
 
   const hvacGeo = track(new THREE.BoxGeometry(0.5, 0.24, 0.38));
@@ -454,9 +531,9 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
 
   const furnish = (floor: number): THREE.Group => {
     const g = new THREE.Group();
-    g.position.y = TOWER_Y0 + floor * FLOOR_H + 0.1;
+    g.position.y = floorY(floor) + 0.08;
     if (floor === 0) {
-      // Hall d'accueil
+      // Hall d'accueil : la porte débouche ici
       const counter = new THREE.Mesh(track(new THREE.BoxGeometry(1.15, 0.3, 0.32)), matFurnWhite);
       counter.position.set(-0.35, 0.15, 0.25);
       g.add(counter);
@@ -546,42 +623,62 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     const g = new THREE.Group();
     const body = new THREE.Mesh(
       BODY_GEO,
-      track(new THREE.MeshStandardMaterial({ color: PERSON_COLORS[colorIdx % PERSON_COLORS.length], roughness: 0.7 }))
+      track(new THREE.MeshStandardMaterial({ color: PERSON_COLORS[colorIdx % PERSON_COLORS.length], roughness: 0.7, transparent: true }))
     );
     body.position.y = 0.17;
     g.add(body);
     const head = new THREE.Mesh(
       HEAD_GEO,
-      track(new THREE.MeshStandardMaterial({ color: 0xe8c9a8, roughness: 0.6 }))
+      track(new THREE.MeshStandardMaterial({ color: 0xe8c9a8, roughness: 0.6, transparent: true }))
     );
     head.position.y = 0.35;
     g.add(head);
     return g;
   };
 
-  /* Passants : la porte est au sommet des marches (+z) */
-  const doorPoint = new THREE.Vector2(0, PLINTH / 2 + 1.25);
+  /* Passants : ils traversent VRAIMENT la porte.
+     Chemin entrant : rue → marches → terrasse → porte → hall (fondu).
+     Chemin sortant : hall → porte → terrasse → marches → rue (fondu). */
+  const doorPoint = new THREE.Vector2(DOOR_X, TOWER / 2 - 0.02);
+  const hallPoint = new THREE.Vector2(DOOR_X, 0.7);
   const streetPoints: Array<[number, number]> = [
-    [-2.7, 4.0], [2.5, 4.2], [-1.2, 4.6], [1.6, 4.4],
-    [-3.5, 3.8], [3.4, 3.9], [0.3, 4.8], [-2.1, 4.3],
+    [-2.7, 4.4], [2.5, 4.6], [-1.2, 5.0], [1.6, 4.8],
+    [-3.5, 4.2], [3.4, 4.3], [0.3, 5.2], [-2.1, 4.5],
   ];
   const walkers: Walker[] = [];
   streetPoints.forEach(([sx, sz], i) => {
-    const mid = new THREE.Vector2(sx * 0.35, PLINTH / 2 + 1.3);
-    const path = i % 2 === 0 ? [new THREE.Vector2(sx, sz), mid, doorPoint.clone()] : [doorPoint.clone(), mid, new THREE.Vector2(sx, sz)];
+    const stepMid = new THREE.Vector2(lerp(sx, DOOR_X, 0.45), PLINTH / 2 + 0.95);
+    const terrace = new THREE.Vector2(DOOR_X, PLINTH / 2 - 0.2);
+    const path =
+      i % 2 === 0
+        ? [new THREE.Vector2(sx, sz), stepMid, terrace, doorPoint.clone(), hallPoint.clone()]
+        : [hallPoint.clone(), doorPoint.clone(), terrace, stepMid, new THREE.Vector2(sx, sz)];
     const g = mkPerson(i);
     g.visible = false;
     group.add(g);
-    // Deux passants démarrent en pleine traversée : le flux est
-    // visible dès la première image ; les autres arrivent par vagues.
     const startT =
       i === 0 ? 0.25 + Math.random() * 0.3 :
       i === 3 ? 0.55 + Math.random() * 0.25 :
       -Math.random() * 1.2 - i * 0.2;
     walkers.push({ group: g, path, speed: 0.55 + (i % 3) * 0.14, t: startT, index: i });
   });
-  // Exposé pour l'animation et les tests : état des passants.
   group.userData.walkers = walkers;
+
+  /* Hauteur du sol sous les pieds : rue → marches → terrasse/hall. */
+  const walkerY = (z: number) => {
+    if (z >= 3.85) return 0.02;
+    if (z <= 3.0) return PLINTH_H + 0.02;
+    return lerp(0.02, PLINTH_H + 0.02, (3.85 - z) / 0.85);
+  };
+
+  /* Fondu d'apparition/disparition : à la naissance du chemin, et
+     une fois passée la porte (dans le hall), pour les deux sens. */
+  const pathFade = (t: number, z: number) => {
+    const head = t < 0.06 ? t / 0.06 : 1;
+    // dans le hall : z < ~1.4 → fondu ; au-delà de la porte à l'extérieur : plein
+    const inside = clamp01((1.45 - z) / 0.55);
+    return Math.min(head, 1 - inside * 0.98);
+  };
 
   /* Collaborateurs au travail (étage exposé) */
   const workerAnchors: Record<number, Array<[number, number]>> = {
@@ -601,8 +698,6 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     anchors.forEach(([x, z], i) => {
       const g = mkPerson(i + 3);
       g.visible = false;
-      // Un peu plus grands que les passants : on doit lire le
-      // département au travail depuis la vue d'ensemble.
       g.scale.multiplyScalar(1.3);
       group.add(g);
       workers.push({ group: g, phase: i * 1.7, x, z });
@@ -650,7 +745,7 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   let cutaway: number | null = opts.cutaway ?? null;
   let cutawayMix = cutaway == null ? 0 : 1;
   let cutawayTarget = cutawayMix;
-  const baseGlassOpacity = (f: number) => (f === 0 ? 0.42 : 0.58);
+  const baseGlassOpacity = (f: number) => (f === 0 ? 0.4 : 0.58);
 
   const applyCutaway = () => {
     floors.forEach((f, i) => {
@@ -735,13 +830,14 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
       f.glowMat.emissiveIntensity = (0.22 + day.glow * 1.4) * boost;
     });
     matAtrium.emissiveIntensity = 0.7 + day.glow * 1.1;
+    // La porte luit davantage quand la nuit tombe (référence : hall chaud)
+    matDoorGlass.emissiveIntensity = 0.4 + day.glow * 1.3;
 
     /* Transitions écorché ←→ fermé */
     cutawayMix += (cutawayTarget - cutawayMix) * 0.06;
     floors.forEach((f, i) => {
       const exposed = cutaway != null && i === cutaway;
 
-      // Verre : limpide si exposé, fantôme au-dessus, normal sinon
       const glassTarget = exposed
         ? 0.05
         : f.ghostTarget < 1
@@ -751,20 +847,15 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
       const showGlass = f.glassMat.opacity > 0.03;
       f.glassMeshes.forEach((m) => (m.visible = showGlass));
 
-      // Lueur intérieure : sur l'étage exposé elle s'efface pour
-      // laisser lire les meubles et les collaborateurs ; estompée
-      // sur les étages fantômes.
       const glowTarget = exposed ? 0.1 : f.ghostTarget < 1 ? f.ghostTarget * 0.5 : 0.9;
       f.glowMat.opacity += (glowTarget - f.glowMat.opacity) * 0.08;
 
-      // Dalle : celle au-dessus de la section exposée s'efface
       const slabAbove = cutaway != null && i === cutaway + 1;
       const slabTarget = slabAbove ? 0.05 : f.ghostTarget < 1 ? Math.max(0.12, f.ghostTarget) : 1;
       f.slabMat.opacity += (slabTarget - f.slabMat.opacity) * 0.08;
       f.slab.visible = f.slabMat.opacity > 0.03;
       f.slab.castShadow = f.slab.visible;
 
-      // Meubles : hall + étage exposé
       if (f.furnishing) {
         f.furnishing.visible = (i === 0 || exposed) && cutawayMix > 0.25;
       }
@@ -778,24 +869,24 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     }
     roof.visible = matRoofWhite.opacity > 0.03;
 
-    /* Passants : entrées et sorties continues */
+    /* Passants : entrées et sorties continues par la porte */
     walkers.forEach((w, i) => {
-      w.t += 0.0035 * w.speed;
+      w.t += 0.0032 * w.speed;
       if (w.t > 1.25) w.t = -Math.random() * 0.7;
       const t = Math.min(1, Math.max(0, w.t));
       const seg = Math.min(w.path.length - 2, Math.floor(t * (w.path.length - 1)));
       const lt = t * (w.path.length - 1) - seg;
       v2a.copy(w.path[seg]).lerp(v2b.copy(w.path[seg + 1]), lt);
-      const fade = t > 0.92 ? Math.max(0, 1 - (t - 0.92) / 0.08) : t < 0.06 ? t / 0.06 : 1;
+      const fade = pathFade(t, v2a.y);
       w.group.visible = fade > 0.02;
-      w.group.position.set(v2a.x, 0.02 + Math.abs(Math.sin((w.t + i) * 9)) * 0.035, v2a.y);
+      w.group.position.set(v2a.x, walkerY(v2a.y) + Math.abs(Math.sin((w.t + i) * 9)) * 0.035, v2a.y);
       w.group.scale.setScalar(Math.max(0.001, fade));
       const dir = v2b.copy(w.path[seg + 1]).sub(v2a);
       if (dir.lengthSq() > 0.0001) w.group.rotation.y = Math.atan2(dir.x, dir.y);
     });
 
     /* Collaborateurs : au travail dans la section exposée */
-    const fy = TOWER_Y0 + (cutaway ?? 1) * FLOOR_H + 0.12;
+    const fy = floorY(cutaway ?? 1) + 0.12;
     workers.forEach((w) => {
       w.group.visible = cutaway != null && cutawayMix > 0.3;
       if (!w.group.visible) return;

@@ -4,4 +4,17 @@ node_modules/
 dev.log
 *.log
 .DS_Store
-.zcode-site/
+
+# Environnement local — jamais versionné
+.env
+.env.*
+
+# Bac à sable de l'agent (hors livrable)
+skills/
+scripts/
+upload/
+download/
+agent-ctx/
+tool-results/
+*.tsbuildinfo
+.clawhub/

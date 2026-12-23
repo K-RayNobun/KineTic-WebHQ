@@ -3,62 +3,27 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { onFrame, pinProgress } from "@/lib/scroll-engine";
+import { usePrefs } from "@/lib/prefs";
+import { CONTENT } from "@/lib/content";
 
 /* =====================================================================
-   LE SIÈGE DIGITAL — hero épinglé de la page d'accueil.
+   KIND — LE SIÈGE, la scène épinglée de la page d'accueil.
 
-   La maquette 3D du bâtiment reste fixe à l'écran pendant que le
-   scroll fait passer la journée : soleil qui traverse le ciel,
-   lumière qui vire du matin doré au bleu profond de la nuit, et
-   intérieurs qui s'allument. Le contenu, lui, change par chapitres —
-   titre, messages et boutons — comme une séquence de motion design.
+   Le bâtiment 3D ne quitte jamais l'écran :
+   • pendant le hero, il se tient à droite (moitié texte / moitié
+     maquette), en pleine opacité ;
+   • une fois la portion de scroll du hero consommée, il glisse vers
+     le centre du fond et devient plus transparent — et y reste
+     jusqu'au bout de la page ;
+   • pendant ce temps, le scroll fait passer la journée (07:40 →
+     21:20) : le soleil traverse, la lumière vire du matin doré à la
+     nuit bleue, les intérieurs s'allument ;
+   • le contenu, lui, change par chapitres — titres, messages et
+     boutons — comme une séquence de motion design. Le site ne
+     défile pas : c'est l'écran qui change.
    ===================================================================== */
 
-type Chapter = {
-  clock: string;
-  kicker: string;
-  title: string;
-  text: string;
-  cta: { label: string; href: string };
-  dark: boolean; // texte sombre (jour) ou clair (nuit)
-};
-
-const CHAPTERS: Chapter[] = [
-  {
-    clock: "07:40",
-    kicker: "Le matin, la ville s'éveille",
-    title: "Le siège digital de votre entreprise",
-    text: "KINETIC conçoit, construit et fait vivre le bâtiment digital de votre activité : site web, contenus, réseaux. Le chantier ouvre, vos clients arrivent.",
-    cta: { label: "Vivre la journée", href: "#journee" },
-    dark: true,
-  },
-  {
-    clock: "12:15",
-    kicker: "À midi, tout est en marche",
-    title: "Chaque étage a son métier",
-    text: "Un étage construit les sites, un autre produit les contenus, un troisième anime vos réseaux. Une seule équipe, un seul interlocuteur, un bâtiment complet.",
-    cta: { label: "Visiter les départements", href: "/services" },
-    dark: true,
-  },
-  {
-    clock: "17:40",
-    kicker: "Fin de journée, résultats au tableau",
-    title: "Des maquettes qui fonctionnent vraiment",
-    text: "Boutiques avec paniers et commandes, portfolios avec devis en direct, cliniques avec rendez-vous. Six maquettes complètes à visiter, toutes en 100 % front-end.",
-    cta: { label: "Visiter les maquettes", href: "/portfolio" },
-    dark: true,
-  },
-  {
-    clock: "21:20",
-    kicker: "La nuit, tout reste allumé",
-    title: "Votre vitrine ne dort jamais",
-    text: "Pendant que la ville s'éteint, votre siège digital continue de recevoir : devis, réservations et messages, prêts pour le lendemain matin.",
-    cta: { label: "Allumer la vôtre", href: "/contact" },
-    dark: false,
-  },
-];
-
-/** Jour de 07:40 à 21:20 — la journée défile avec le scroll. */
+/** Jour de 07:40 à 21:20. */
 const START_H = 7 + 40 / 60;
 const END_H = 21 + 20 / 60;
 
@@ -86,11 +51,14 @@ function dayCurve(p: number): number {
   return p <= 0 ? 0 : 1;
 }
 
+/** Bornes des chapitres — le hero garde ~20 % du scroll. */
+const CHAPTER_BOUNDS = [0, 0.19, 0.38, 0.57, 0.74, 0.88];
+
 function chapterIndex(p: number): number {
-  if (p < 0.22) return 0;
-  if (p < 0.47) return 1;
-  if (p < 0.72) return 2;
-  return 3;
+  for (let i = CHAPTER_BOUNDS.length - 1; i >= 0; i--) {
+    if (p >= CHAPTER_BOUNDS[i]) return i;
+  }
+  return 0;
 }
 
 function clockLabel(p: number): string {
@@ -100,7 +68,9 @@ function clockLabel(p: number): string {
   return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 }
 
-export function HomeEnterprise() {
+export function HomeStage() {
+  const { lang } = usePrefs();
+  const chapters = CONTENT[lang].landing.chapters;
   const trackRef = useRef<HTMLElement>(null);
   const clockRef = useRef<HTMLSpanElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
@@ -139,9 +109,10 @@ export function HomeEnterprise() {
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         mount.appendChild(renderer.domElement);
 
-        /* ---------- Scène & caméra ---------- */
+        /* ---------- Scène & caméra (focale longue : rendu quasi
+           isométrique, comme la maquette de référence) ---------- */
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 120);
+        const camera = new THREE.PerspectiveCamera(27, width / height, 0.1, 120);
 
         const pmrem = new THREE.PMREMGenerator(renderer);
         const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -149,9 +120,9 @@ export function HomeEnterprise() {
 
         /* ---------- La maquette ---------- */
         const maquette = createMaquette({ cutaway: null });
-        // Le coin de la tour fait face à la caméra, comme sur la maquette de référence.
         maquette.group.rotation.y = -Math.PI / 4;
         scene.add(maquette.group);
+        const maq = maquette.group;
 
         /* ---------- Souris : parallaxe douce ---------- */
         let tx = 0;
@@ -173,12 +144,14 @@ export function HomeEnterprise() {
         };
         window.addEventListener("resize", onResize);
 
-        /* ---------- Boucle : scroll → journée ---------- */
+        /* ---------- Boucle : scroll → journée → mise en scène ---------- */
         const clock = new THREE.Clock();
         let dayT = 0;
         let az = -0.42;
-        let rad = 11.2;
+        let rad = 15.4;
         let elev = 0.44;
+        let maqX = 2.4; // position du bâtiment : à droite pendant le hero
+        let canvasOpacity = 1;
         let lastClockText = "";
         let firstFrame = true;
 
@@ -186,10 +159,10 @@ export function HomeEnterprise() {
           const { p, rect, vh } = pinProgress(track);
           if (rect.bottom < 0 || rect.top > vh) return;
 
-          const progress = Math.min(1, Math.max(0, p));
+          const progress = reduced ? 0.32 : Math.min(1, Math.max(0, p));
           dayT = dayCurve(progress);
 
-          // L'horloge et le rail suivent le scroll (DOM direct, sans re-render)
+          // Horloge + rail (DOM direct, sans re-render)
           const label = clockLabel(progress);
           if (label !== lastClockText && clockRef.current) {
             clockRef.current.textContent = label;
@@ -201,12 +174,27 @@ export function HomeEnterprise() {
           const idx = chapterIndex(progress);
           setChapter((prev) => (prev === idx ? prev : idx));
 
-          /* Caméra : lente orbite autour du bâtiment pendant que le
-             soleil passe. Le bâtiment, lui, ne bouge pas. */
-          const small = (mount.clientWidth || 800) < 640;
+          const small = (mount.clientWidth || 800) < 768;
+
+          /* Le bâtiment : à droite pendant le hero, puis au centre
+             du fond — et il y reste, quel que soit le scroll. */
+          const heroShare = 0.19;
+          const toCenter = Math.min(1, Math.max(0, (progress - heroShare) / 0.14));
+          const xTarget = (small ? 0.85 : 2.35) * (1 - toCenter);
+          maqX += (xTarget - maqX) * (reduced ? 1 : 0.06);
+          maq.position.x = maqX;
+
+          /* Le canvas devient plus transparent une fois le hero
+             quitté : le bâtiment passe au fond. */
+          const opTarget = 1 - 0.42 * toCenter;
+          canvasOpacity += (opTarget - canvasOpacity) * (reduced ? 1 : 0.06);
+          mount.style.opacity = String(canvasOpacity);
+
+          /* Caméra : lente orbite, le soleil passe au fil de la
+             journée. Le bâtiment, lui, ne bouge plus. */
           const azTarget = -0.42 + progress * 0.75 + (reduced ? 0 : cx * 0.06);
-          const elevTarget = (small ? 0.66 : 0.62) - progress * 0.05 - (reduced ? 0 : cy * 0.04);
-          const radTarget = (small ? 15.6 : 13.6) + progress * 1.1;
+          const elevTarget = (small ? 0.62 : 0.58) - progress * 0.05 - (reduced ? 0 : cy * 0.04);
+          const radTarget = (small ? 16.8 : 15.4) + progress * 1.1;
           az += (azTarget - az) * 0.05;
           elev += (elevTarget - elev) * 0.05;
           rad += (radTarget - rad) * 0.05;
@@ -214,13 +202,13 @@ export function HomeEnterprise() {
             cx += (tx - cx) * 0.04;
             cy += (ty - cy) * 0.04;
           }
-          const focusY = small ? 1.5 : 1.75;
+          const focusY = small ? 1.6 : 1.85;
           camera.position.set(
-            Math.sin(az) * rad,
+            maqX + Math.sin(az) * rad,
             focusY + Math.sin(elev) * rad,
             Math.cos(az) * rad
           );
-          camera.lookAt(0, focusY, 0);
+          camera.lookAt(maqX, focusY, 0);
 
           maquette.update(clock.getElapsedTime(), dayT);
           scene.background = maquette.sky;
@@ -234,7 +222,6 @@ export function HomeEnterprise() {
 
         cleanup = () => {
           unsub();
-          cancelAnimationFrame(0);
           window.removeEventListener("pointermove", onPointer);
           window.removeEventListener("resize", onResize);
           maquette.dispose();
@@ -255,8 +242,11 @@ export function HomeEnterprise() {
     };
   }, []);
 
+  /* Texte sombre le jour, clair à partir du soir. */
+  const isNight = (i: number) => i >= 4;
+
   return (
-    <section id="journee" ref={trackRef} className="relative h-[560vh]" data-ready={ready ? "1" : "0"}>
+    <section id="journee" ref={trackRef} className="relative h-[680vh]" data-ready={ready ? "1" : "0"}>
       <div className="sticky top-0 h-screen overflow-hidden bg-[#b8cfe9]">
         {/* Dégradé de secours si WebGL échoue : la journée reste racontée */}
         <div
@@ -267,10 +257,12 @@ export function HomeEnterprise() {
 
         {/* L'horloge de la journée */}
         <div className={`absolute right-4 top-20 z-20 text-right transition-opacity duration-700 sm:right-8 ${ready || failed ? "opacity-100" : "opacity-0"}`}>
-          <span ref={clockRef} className="font-mono text-2xl font-bold tabular-nums tracking-tight text-[#101a30]">
+          <span ref={clockRef} className="font-mono text-2xl font-bold tabular-nums tracking-tight text-[#101a30] mix-blend-multiply">
             07:40
           </span>
-          <p className="mono-xs mt-0.5 text-[#3c4a66]">Douala — jour de travail</p>
+          <p className="mono-xs mt-0.5 text-[#3c4a66] mix-blend-multiply">
+            {CONTENT[lang].landing.clockHint}
+          </p>
         </div>
 
         {/* Rail de progression de la journée */}
@@ -280,10 +272,14 @@ export function HomeEnterprise() {
 
         {/* Les chapitres : le contenu change, le bâtiment reste */}
         <div className="pointer-events-none absolute inset-0 z-10">
-          {CHAPTERS.map((c, i) => (
+          {chapters.map((c, i) => (
             <div
               key={c.clock}
-              className={`absolute inset-x-0 bottom-0 pb-24 pt-32 transition-all duration-700 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:pb-0 sm:left-10 sm:max-w-md lg:left-20 ${
+              className={`absolute inset-x-0 bottom-0 pb-20 pt-28 transition-all duration-700 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:pb-0 sm:left-10 lg:left-20 ${
+                i === 0
+                  ? "sm:max-w-xl lg:max-w-2xl" /* hero : moitié gauche */
+                  : "sm:max-w-md lg:max-w-lg" /* suite : panneau à gauche */
+              } ${
                 chapter === i
                   ? "translate-y-0 opacity-100"
                   : "pointer-events-none translate-y-6 opacity-0"
@@ -292,48 +288,65 @@ export function HomeEnterprise() {
               {/* Voile de lisibilité : clair le jour, nuit profonde le soir */}
               <div
                 className={`absolute -inset-x-6 -inset-y-6 rounded-3xl bg-gradient-to-r ${
-                  c.dark
-                    ? "from-[#eef1f6]/85 via-[#eef1f6]/55 to-transparent"
-                    : "from-[#0c1226]/88 via-[#0c1226]/55 to-transparent"
+                  isNight(i)
+                    ? "from-[#0c1226]/90 via-[#0c1226]/60 to-transparent"
+                    : "from-[#eef1f6]/88 via-[#eef1f6]/55 to-transparent"
                 } -z-10 backdrop-blur-[2px]`}
                 aria-hidden="true"
               />
               <div className="px-5 sm:px-0">
                 <p
-                  className={`mono-xs font-semibold ${
-                    c.dark ? "text-[#b34a10]" : "text-[#ffb35c]"
-                  }`}
+                  className={`mono-xs font-semibold ${isNight(i) ? "text-[#ffb35c]" : "text-[#b34a10]"}`}
                 >
                   {c.clock} — {c.kicker}
                 </p>
                 <h2
                   className={`mt-3 font-display text-3xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl ${
-                    c.dark ? "text-[#0d1526]" : "text-[#f4f6fb]"
+                    isNight(i) ? "text-[#f4f6fb]" : "text-[#0d1526]"
                   }`}
                 >
                   {c.title}
                 </h2>
-                <p className={`mt-4 max-w-md leading-relaxed ${c.dark ? "text-[#33415e]" : "text-[#c6cede]"}`}>
+                <p className={`mt-4 max-w-md leading-relaxed ${isNight(i) ? "text-[#c6cede]" : "text-[#33415e]"}`}>
                   {c.text}
                 </p>
+
+                {c.bullets && (
+                  <ul className={`mt-4 max-w-md space-y-2 text-sm ${isNight(i) ? "text-[#c6cede]" : "text-[#33415e]"}`}>
+                    {c.bullets.map((b) => (
+                      <li key={b} className="flex items-start gap-2.5">
+                        <svg viewBox="0 0 20 20" className={`mt-0.5 size-4 shrink-0 ${isNight(i) ? "text-[#ffb35c]" : "text-[#b34a10]"}`} fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                          <path d="M4 10.5 8 14.5 16 5.5" />
+                        </svg>
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
                 <div className={`mt-6 transition-opacity ${chapter === i ? "opacity-100" : "opacity-0"}`}>
                   <Link
                     href={c.cta.href}
                     className={`pointer-events-auto inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] transition-transform hover:-translate-y-0.5 ${
-                      c.dark
-                        ? "bg-[#0d1526] text-white"
-                        : "bg-[#ffb35c] text-[#1c1206]"
+                      isNight(i)
+                        ? "bg-[#ffb35c] text-[#1c1206]"
+                        : "bg-[#0d1526] text-white"
                     }`}
                   >
                     {c.cta.label}
                   </Link>
+                  {c.micro && (
+                    <p className={`mono-xs mt-2.5 ${isNight(i) ? "text-[#c6cede]" : "text-[#5b6577]"}`}>
+                      {c.micro}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
           ))}
         </div>
 
-        {/* Indication de scroll (chapitre 1 uniquement) */}
+        {/* Indication de scroll (hero uniquement) */}
         <div
           className={`absolute bottom-6 left-1/2 z-10 -translate-x-1/2 transition-opacity duration-500 ${
             chapter === 0 ? "opacity-100" : "opacity-0"
@@ -341,7 +354,7 @@ export function HomeEnterprise() {
           aria-hidden="true"
         >
           <div className="flex flex-col items-center gap-1.5">
-            <span className="mono-xs text-[#33415e]">Faites défiler la journée</span>
+            <span className="mono-xs text-[#33415e]">{CONTENT[lang].landing.scrollHint}</span>
             <svg viewBox="0 0 24 24" className="size-4 animate-bounce text-[#33415e]" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M12 5v14m0 0 6-6m-6 6-6-6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

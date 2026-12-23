@@ -209,7 +209,7 @@ export default async function SitePresentationPage({ params }: Props) {
                 Fonctionnalités mises en avant
               </h3>
               <p className="mt-2 text-sm text-muted">
-                Ce que KINETIC intègre naturellement à ce type de site.
+                Ce que KIND intègre naturellement à ce type de site.
               </p>
               <ul className="mt-6 space-y-3.5">
                 {site.features.map((feature) => (

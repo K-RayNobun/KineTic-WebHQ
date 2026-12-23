@@ -3,34 +3,41 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-
-const NAV = [
-  { href: "/", label: "Accueil" },
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/services", label: "Services" },
-  { href: "/contact", label: "Contact" },
-];
+import { usePrefs } from "@/lib/prefs";
+import { CONTENT } from "@/lib/content";
+import { PrefsWidget } from "@/components/prefs-widget";
 
 export function Logo({ className = "" }: { className?: string }) {
+  const { lang } = usePrefs();
   return (
     <Link
       href="/"
-      className={`group inline-flex items-baseline gap-1 font-display font-extrabold tracking-tight ${className}`}
-      aria-label="KINETIC — Accueil"
+      className={`group inline-flex items-baseline gap-1.5 font-display font-extrabold tracking-tight ${className}`}
+      aria-label="KIND — Accueil"
     >
-      <span className="metal-text text-xl md:text-2xl">
-        KINETIC
+      <span className="text-xl tracking-[0.02em] text-fog md:text-2xl">
+        KIND
       </span>
-      <span className="inline-block size-2 translate-y-[-3px] bg-accent transition-transform duration-300 group-hover:rotate-45" />
+      <span
+        className="inline-block size-2 translate-y-[-3px] rounded-[2px] bg-accent transition-transform duration-300 group-hover:rotate-45"
+        aria-hidden="true"
+      />
     </Link>
   );
 }
 
 export function SiteHeader() {
+  const { lang, setLang } = usePrefs();
+  const c = CONTENT[lang];
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
 
   const close = () => setOpen(false);
+  const closeAll = () => {
+    setOpen(false);
+    setPrefsOpen(false);
+  };
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -41,16 +48,16 @@ export function SiteHeader() {
         <div className="flex items-center gap-5">
           <Logo />
           <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-muted lg:inline" aria-hidden="true">
-            Douala · 4.05°N
+            {c.location}
           </span>
         </div>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Navigation principale">
-          {NAV.map((item) => (
+          {c.nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              onClick={close}
+              onClick={closeAll}
               className={`px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
                 isActive(item.href)
                   ? "text-accent"
@@ -61,14 +68,29 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link
-            href="/contact"
-            className="ml-3 bg-accent px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink transition-transform hover:-translate-y-0.5"
+            href="/quiz"
+            className="ml-2 bg-accent px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink transition-transform hover:-translate-y-0.5"
           >
-            Démarrer un projet
+            {c.footer.links.quiz}
           </Link>
+
+          {/* Bascule de langue */}
+          <button
+            type="button"
+            onClick={() => setLang(lang === "fr" ? "en" : "fr")}
+            className="ml-2 border border-line px-3 py-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+            aria-label={lang === "fr" ? "Switch to English" : "Passer en français"}
+          >
+            {c.langSwitch}
+          </button>
+
+          <div className="ml-1">
+            <PrefsWidget onNavigate={() => setPrefsOpen(false)} />
+          </div>
         </nav>
 
         <div className="flex items-center gap-2 md:hidden">
+          <PrefsWidget />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -102,7 +124,7 @@ export function SiteHeader() {
           className="border-t border-line bg-base px-4 pb-6 pt-3 md:hidden"
           aria-label="Navigation mobile"
         >
-          {NAV.map((item) => (
+          {c.nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -117,12 +139,22 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link
-            href="/contact"
+            href="/quiz"
             onClick={close}
             className="mt-3 block bg-accent px-5 py-3 text-center font-mono text-sm font-semibold uppercase tracking-[0.12em] text-accent-ink"
           >
-            Démarrer un projet
+            {c.footer.links.quiz}
           </Link>
+          <button
+            type="button"
+            onClick={() => {
+              setLang(lang === "fr" ? "en" : "fr");
+              close();
+            }}
+            className="mt-2 block w-full border border-line px-5 py-3 font-mono text-sm uppercase tracking-[0.12em] text-muted"
+          >
+            {lang === "fr" ? "Switch to English" : "Passer en français"}
+          </button>
         </nav>
       )}
     </header>
