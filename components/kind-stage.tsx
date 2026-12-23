@@ -210,7 +210,7 @@ export function HomeStage() {
              effet lanterne) pendant que le ciel reste plein. */
           const heroShare = 0.19;
           const toCenter = Math.min(1, Math.max(0, (progress - heroShare) / 0.14));
-          const xTarget = (small ? 0.85 : 2.2) * (1 - toCenter);
+          const xTarget = (small ? 0.55 : 2.2) * (1 - toCenter);
           maqX += (xTarget - maqX) * (reduced ? 1 : 0.06);
           maq.position.x = maqX;
           maquette.setGhost(1 - 0.45 * toCenter);
@@ -218,8 +218,8 @@ export function HomeStage() {
           /* Caméra : lente orbite, le soleil passe au fil de la
              journée. Le bâtiment, lui, ne bouge plus. */
           const azTarget = -0.42 + progress * 0.75 + (reduced ? 0 : cx * 0.06);
-          const elevTarget = (small ? 0.62 : 0.52) - progress * 0.05 - (reduced ? 0 : cy * 0.04);
-          const radTarget = (small ? 17.4 : 16.2) + progress * 1.0;
+          const elevTarget = (small ? 0.55 : 0.52) - progress * 0.05 - (reduced ? 0 : cy * 0.04);
+          const radTarget = (small ? 19.5 : 16.2) + progress * 1.0;
           az += (azTarget - az) * 0.05;
           elev += (elevTarget - elev) * 0.05;
           rad += (radTarget - rad) * 0.05;
@@ -227,16 +227,18 @@ export function HomeStage() {
             cx += (tx - cx) * 0.04;
             cy += (ty - cy) * 0.04;
           }
-          const focusY = small ? 1.6 : 1.95;
-          /* La caméra orbite autour du centre de l'écran ; le bâtiment,
-             lui, se tient à droite pendant le hero (décalage maqX),
-             puis glisse au centre du fond. */
+          const focusY = small ? 2.2 : 1.95;
+          /* Sur mobile, la caméra suit le bâtiment : la tour reste
+             entière et centrée, seuls sol et arbres débordent (effet
+             maquette). Sur grand écran, l'orbite reste centrée sur
+             l'écran : le bâtiment se tient à droite pendant le hero. */
+          const lookX = small ? maqX : 0;
           camera.position.set(
-            Math.sin(az) * rad,
+            lookX + Math.sin(az) * rad,
             focusY + Math.sin(elev) * rad,
             Math.cos(az) * rad
           );
-          camera.lookAt(0, focusY, 0);
+          camera.lookAt(lookX, focusY, 0);
 
           maquette.update(clock.getElapsedTime(), dayT);
           scene.background = maquette.sky;
@@ -284,8 +286,9 @@ export function HomeStage() {
         />
         <div data-canvas className="absolute inset-0" aria-hidden="true" />
 
-        {/* L'horloge de la journée */}
-        <div className={`absolute right-4 top-20 z-20 text-right transition-opacity duration-700 sm:right-8 ${ready || failed ? "opacity-100" : "opacity-0"}`}>
+        {/* L'horloge de la journée — à gauche sur mobile (le bâtiment
+            occupe la droite), en haut à droite sur grand écran */}
+        <div className={`absolute left-4 top-20 z-20 text-left transition-opacity duration-700 sm:left-auto sm:right-8 sm:text-right ${ready || failed ? "opacity-100" : "opacity-0"}`}>
           <span ref={clockRef} className="font-mono text-2xl font-bold tabular-nums tracking-tight text-[#101a30] mix-blend-multiply">
             07:40
           </span>
@@ -295,7 +298,7 @@ export function HomeStage() {
         </div>
 
         {/* Rail de progression de la journée */}
-        <div className="absolute right-4 top-1/2 z-20 h-36 w-1 -translate-y-1/2 overflow-hidden rounded-full bg-[#101a30]/15 sm:right-8" aria-hidden="true">
+        <div className="absolute left-4 top-1/2 z-20 h-28 w-1 -translate-y-1/2 overflow-hidden rounded-full bg-[#101a30]/15 sm:left-auto sm:right-8 sm:h-36" aria-hidden="true">
           <div ref={fillRef} className="h-full w-full origin-top scale-y-0 rounded-full bg-[#101a30]/60" />
         </div>
 
@@ -377,7 +380,7 @@ export function HomeStage() {
 
         {/* Indication de scroll (hero uniquement) */}
         <div
-          className={`absolute bottom-6 left-1/2 z-10 -translate-x-1/2 transition-opacity duration-500 ${
+          className={`absolute bottom-8 left-1/2 z-10 -translate-x-1/2 transition-opacity duration-500 ${
             chapter === 0 ? "opacity-100" : "opacity-0"
           }`}
           aria-hidden="true"
