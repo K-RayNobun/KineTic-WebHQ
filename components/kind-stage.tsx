@@ -23,10 +23,6 @@ import { CONTENT } from "@/lib/content";
      défile pas : c'est l'écran qui change.
    ===================================================================== */
 
-/** Jour de 07:40 à 21:20. */
-const START_H = 7 + 40 / 60;
-const END_H = 21 + 20 / 60;
-
 /** Courbe jour→nuit avec paliers : chaque chapitre garde sa lumière. */
 const DAY_CURVE: Array<[number, number]> = [
   [0.0, 0.0],
@@ -52,17 +48,34 @@ function dayCurve(p: number): number {
 }
 
 /** Bornes des chapitres — le hero garde ~20 % du scroll. */
-const CHAPTER_BOUNDS = [0, 0.19, 0.38, 0.57, 0.74, 0.88];
+const CHAPTER_BOUNDS = [0, 0.19, 0.38, 0.57, 0.74, 0.88, 1];
+
+/** Heure affichée au début de chaque chapitre — l'horloge du HUD
+    avance par tranches de chapitre : elle tombe toujours juste sur
+    l'heure du kicker, puis glisse jusqu'au suivant. */
+const CHAPTER_TIMES = [7 + 40 / 60, 10 + 50 / 60, 13 + 20 / 60, 16 + 30 / 60, 19, 21 + 20 / 60];
 
 function chapterIndex(p: number): number {
-  for (let i = CHAPTER_BOUNDS.length - 1; i >= 0; i--) {
+  for (let i = CHAPTER_BOUNDS.length - 2; i >= 0; i--) {
     if (p >= CHAPTER_BOUNDS[i]) return i;
   }
   return 0;
 }
 
 function clockLabel(p: number): string {
-  const h = START_H + (END_H - START_H) * p;
+  let i = 0;
+  for (let k = CHAPTER_BOUNDS.length - 2; k >= 0; k--) {
+    if (p >= CHAPTER_BOUNDS[k]) {
+      i = k;
+      break;
+    }
+  }
+  const b0 = CHAPTER_BOUNDS[i];
+  const b1 = CHAPTER_BOUNDS[i + 1];
+  const t0 = CHAPTER_TIMES[i];
+  const t1 = CHAPTER_TIMES[Math.min(i + 1, CHAPTER_TIMES.length - 1)];
+  const u = b1 > b0 ? (p - b0) / (b1 - b0) : 0;
+  const h = t0 + (t1 - t0) * u;
   const hh = Math.floor(h);
   const mm = Math.floor((h - hh) * 60);
   return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
@@ -73,6 +86,7 @@ export function HomeStage() {
   const chapters = CONTENT[lang].landing.chapters;
   const trackRef = useRef<HTMLElement>(null);
   const clockRef = useRef<HTMLSpanElement>(null);
+  const clockHintRef = useRef<HTMLParagraphElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
   const [chapter, setChapter] = useState(0);
   const [ready, setReady] = useState(false);
@@ -93,6 +107,7 @@ export function HomeStage() {
       .then(([THREE, { RoomEnvironment }, { createMaquette }]) => {
         if (disposed) return;
         const mount = track.querySelector<HTMLDivElement>("[data-canvas]");
+        const stageBg = track.querySelector<HTMLDivElement>("[data-stage]");
         if (!mount) return;
 
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -150,9 +165,9 @@ export function HomeStage() {
         let az = -0.42;
         let rad = 15.4;
         let elev = 0.44;
-        let maqX = 2.4; // position du bâtiment : à droite pendant le hero
-        let canvasOpacity = 1;
+        let maqX = 2.2; // position du bâtiment : à droite pendant le hero
         let lastClockText = "";
+        let lastClockLight: boolean | null = null;
         let firstFrame = true;
 
         const unsub = onFrame(() => {
@@ -168,6 +183,19 @@ export function HomeStage() {
             clockRef.current.textContent = label;
             lastClockText = label;
           }
+          // L'horloge passe en clair dès que le ciel s'assombrit.
+          const clockLight = dayT > 0.62;
+          if (clockLight !== lastClockLight) {
+            lastClockLight = clockLight;
+            if (clockRef.current) {
+              clockRef.current.style.color = clockLight ? "#f4f6fb" : "#101a30";
+              clockRef.current.classList.toggle("mix-blend-multiply", !clockLight);
+            }
+            if (clockHintRef.current) {
+              clockHintRef.current.style.color = clockLight ? "#c6cede" : "#3c4a66";
+              clockHintRef.current.classList.toggle("mix-blend-multiply", !clockLight);
+            }
+          }
           if (fillRef.current) {
             fillRef.current.style.transform = `scaleY(${progress})`;
           }
@@ -177,24 +205,21 @@ export function HomeStage() {
           const small = (mount.clientWidth || 800) < 768;
 
           /* Le bâtiment : à droite pendant le hero, puis au centre
-             du fond — et il y reste, quel que soit le scroll. */
+             du fond — et il y reste, quel que soit le scroll. Sa coque
+             devient translucide (les intérieurs chauds restent allumés :
+             effet lanterne) pendant que le ciel reste plein. */
           const heroShare = 0.19;
           const toCenter = Math.min(1, Math.max(0, (progress - heroShare) / 0.14));
-          const xTarget = (small ? 0.85 : 2.35) * (1 - toCenter);
+          const xTarget = (small ? 0.85 : 2.2) * (1 - toCenter);
           maqX += (xTarget - maqX) * (reduced ? 1 : 0.06);
           maq.position.x = maqX;
-
-          /* Le canvas devient plus transparent une fois le hero
-             quitté : le bâtiment passe au fond. */
-          const opTarget = 1 - 0.42 * toCenter;
-          canvasOpacity += (opTarget - canvasOpacity) * (reduced ? 1 : 0.06);
-          mount.style.opacity = String(canvasOpacity);
+          maquette.setGhost(1 - 0.45 * toCenter);
 
           /* Caméra : lente orbite, le soleil passe au fil de la
              journée. Le bâtiment, lui, ne bouge plus. */
           const azTarget = -0.42 + progress * 0.75 + (reduced ? 0 : cx * 0.06);
-          const elevTarget = (small ? 0.62 : 0.58) - progress * 0.05 - (reduced ? 0 : cy * 0.04);
-          const radTarget = (small ? 16.8 : 15.4) + progress * 1.1;
+          const elevTarget = (small ? 0.62 : 0.52) - progress * 0.05 - (reduced ? 0 : cy * 0.04);
+          const radTarget = (small ? 17.4 : 16.2) + progress * 1.0;
           az += (azTarget - az) * 0.05;
           elev += (elevTarget - elev) * 0.05;
           rad += (radTarget - rad) * 0.05;
@@ -202,17 +227,21 @@ export function HomeStage() {
             cx += (tx - cx) * 0.04;
             cy += (ty - cy) * 0.04;
           }
-          const focusY = small ? 1.6 : 1.85;
+          const focusY = small ? 1.6 : 1.95;
+          /* La caméra orbite autour du centre de l'écran ; le bâtiment,
+             lui, se tient à droite pendant le hero (décalage maqX),
+             puis glisse au centre du fond. */
           camera.position.set(
-            maqX + Math.sin(az) * rad,
+            Math.sin(az) * rad,
             focusY + Math.sin(elev) * rad,
             Math.cos(az) * rad
           );
-          camera.lookAt(maqX, focusY, 0);
+          camera.lookAt(0, focusY, 0);
 
           maquette.update(clock.getElapsedTime(), dayT);
           scene.background = maquette.sky;
           renderer.render(scene, camera);
+          if (stageBg) stageBg.style.backgroundColor = `#${maquette.sky.getHexString()}`;
 
           if (firstFrame) {
             firstFrame = false;
@@ -247,7 +276,7 @@ export function HomeStage() {
 
   return (
     <section id="journee" ref={trackRef} className="relative h-[680vh]" data-ready={ready ? "1" : "0"}>
-      <div className="sticky top-0 h-screen overflow-hidden bg-[#b8cfe9]">
+      <div data-stage className="sticky top-0 h-screen overflow-hidden bg-[#b8cfe9]">
         {/* Dégradé de secours si WebGL échoue : la journée reste racontée */}
         <div
           className={`absolute inset-0 bg-gradient-to-b from-[#c3d6ec] via-[#e8cdb0] to-[#1a2138] transition-opacity duration-700 ${ready && !failed ? "opacity-0" : "opacity-100"}`}
@@ -260,7 +289,7 @@ export function HomeStage() {
           <span ref={clockRef} className="font-mono text-2xl font-bold tabular-nums tracking-tight text-[#101a30] mix-blend-multiply">
             07:40
           </span>
-          <p className="mono-xs mt-0.5 text-[#3c4a66] mix-blend-multiply">
+          <p ref={clockHintRef} className="mono-xs mt-0.5 text-[#3c4a66] mix-blend-multiply">
             {CONTENT[lang].landing.clockHint}
           </p>
         </div>
@@ -289,7 +318,7 @@ export function HomeStage() {
               <div
                 className={`absolute -inset-x-6 -inset-y-6 rounded-3xl bg-gradient-to-r ${
                   isNight(i)
-                    ? "from-[#0c1226]/90 via-[#0c1226]/60 to-transparent"
+                    ? "from-[#0c1226]/95 via-[#0c1226]/75 to-transparent"
                     : "from-[#eef1f6]/88 via-[#eef1f6]/55 to-transparent"
                 } -z-10 backdrop-blur-[2px]`}
                 aria-hidden="true"

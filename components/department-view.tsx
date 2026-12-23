@@ -56,7 +56,7 @@ export function DepartmentView({ id }: { id: string }) {
           <div className="relative">
             <DepartmentCanvas
               floor={dept.floor}
-              label={`${dept.floorLabel} — ${dept.kicker}`}
+              label={dept.floorLabel}
               className="h-[420px] rounded-2xl sm:h-[520px] lg:h-[600px]"
             />
             <p className="mono-xs mt-3 text-center text-muted">{ui.canvasHint}</p>

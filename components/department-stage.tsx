@@ -107,10 +107,12 @@ export function DepartmentCanvas({
             cx += (tx - cx) * 0.04;
             cy += (ty - cy) * 0.04;
           }
-          // Vue écorchée : on regarde un peu plus depuis le dessus
-          const focusY = floor == null ? 1.9 : 0.9 + floor * FLOOR_F;
-          const elev = (floor == null ? 0.44 : 0.5) - cy * 0.03;
-          const rad = (small ? 14.5 : floor == null ? 11.4 : 12.2);
+          // Vue écorchée : on regarde un peu plus depuis le dessus,
+          // cadré sur l'étage exposé (hauteurs réelles du bâtiment)
+          const FLOOR_FOCUS = [1.05, 2.0, 2.78, 3.56, 4.34];
+          const focusY = floor == null ? 1.9 : (FLOOR_FOCUS[floor] ?? 2.0);
+          const elev = (floor == null ? 0.44 : 0.55) - cy * 0.03;
+          const rad = small ? 13.5 : floor == null ? 12.6 : 10.8;
           camera.position.set(Math.sin(az) * rad, focusY + Math.sin(elev) * rad, Math.cos(az) * rad);
           camera.lookAt(0, focusY, 0);
 
@@ -164,4 +166,3 @@ export function DepartmentCanvas({
   );
 }
 
-const FLOOR_F = 0.35;

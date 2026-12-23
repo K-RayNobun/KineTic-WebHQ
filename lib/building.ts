@@ -35,20 +35,23 @@ export type Maquette = {
   sky: THREE.Color;
   update: (seconds: number, dayT: number) => void;
   setCutaway: (floor: number | null) => void;
+  /** Fondu de la coque (1 = plein, ~0.55 = bâtiment en fond).
+      Les intérieurs chauds ne fondent pas : effet lanterne. */
+  setGhost: (v: number) => void;
   dispose: () => void;
 };
 
 /* ---------- Dimensions ---------- */
 const TOWER = 3.6; // côté de la tour
+const PLINTH = 5.7;
+const PLINTH_H = 0.5;
+const TOWER_Y0 = PLINTH_H;
 const FLOOR_HS = [1.14, 0.78, 0.78, 0.78, 0.78]; // RDC à double hauteur
 const FLOORS = FLOOR_HS.length;
 const floorY = (f: number) =>
   TOWER_Y0 + FLOOR_HS.slice(0, f).reduce((a, b) => a + b, 0);
 const floorTop = (f: number) => floorY(f) + FLOOR_HS[f];
 const ROOF_Y = floorTop(FLOORS - 1);
-const PLINTH = 5.7;
-const PLINTH_H = 0.5;
-const TOWER_Y0 = PLINTH_H;
 const DOOR_X = 0.55; // la porte, légèrement à droite de l'axe (référence)
 
 /* ---------- Palette ---------- */
@@ -131,16 +134,20 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   };
 
   /* ---------- Matériaux partagés ---------- */
-  const matWhite = track(new THREE.MeshStandardMaterial({ color: COLORS.white, roughness: 0.62, metalness: 0.02 }));
-  const matWhiteDeep = track(new THREE.MeshStandardMaterial({ color: COLORS.whiteDeep, roughness: 0.55, metalness: 0.05 }));
-  const matMullion = track(new THREE.MeshStandardMaterial({ color: COLORS.mullion, roughness: 0.45, metalness: 0.35 }));
-  const matAzure = track(new THREE.MeshStandardMaterial({ color: COLORS.azure, roughness: 0.38, metalness: 0.25 }));
-  const matGround = track(new THREE.MeshStandardMaterial({ color: COLORS.ground, roughness: 0.4, metalness: 0.06 }));
-  const matTreeTrunk = track(new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.9 }));
-  const matLeaf = track(new THREE.MeshStandardMaterial({ color: 0x4d8f5d, roughness: 0.85 }));
-  const matFurnWhite = track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }));
-  const matFurnDark = track(new THREE.MeshStandardMaterial({ color: 0x2b3242, roughness: 0.6 }));
-  const matHVAC = track(new THREE.MeshStandardMaterial({ color: 0xc4cad4, roughness: 0.5, metalness: 0.3 }));
+  const matWhite = track(new THREE.MeshStandardMaterial({ color: COLORS.white, roughness: 0.62, metalness: 0.02, transparent: true }));
+  const matWhiteDeep = track(new THREE.MeshStandardMaterial({ color: COLORS.whiteDeep, roughness: 0.55, metalness: 0.05, transparent: true }));
+  const matMullion = track(new THREE.MeshStandardMaterial({ color: COLORS.mullion, roughness: 0.45, metalness: 0.35, transparent: true }));
+  const matAzure = track(new THREE.MeshStandardMaterial({ color: COLORS.azure, roughness: 0.38, metalness: 0.25, transparent: true }));
+  const matGround = track(new THREE.MeshStandardMaterial({ color: COLORS.ground, roughness: 0.4, metalness: 0.06, transparent: true }));
+  const matTreeTrunk = track(new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.9, transparent: true }));
+  const matLeaf = track(new THREE.MeshStandardMaterial({ color: 0x4d8f5d, roughness: 0.85, transparent: true }));
+  const matFurnWhite = track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, transparent: true }));
+  const matFurnDark = track(new THREE.MeshStandardMaterial({ color: 0x2b3242, roughness: 0.6, transparent: true }));
+  const matHVAC = track(new THREE.MeshStandardMaterial({ color: 0xc4cad4, roughness: 0.5, metalness: 0.3, transparent: true }));
+
+  /* Coque : matériaux qui fondent quand le bâtiment passe au fond
+     (les intérieurs chauds, eux, restent à pleine puissance). */
+  const shellMats = [matWhite, matWhiteDeep, matGround, matTreeTrunk, matLeaf, matFurnWhite, matFurnDark, matHVAC];
 
   /* ---------- Sol : disque de maquette ---------- */
   const ground = new THREE.Mesh(track(new THREE.CircleGeometry(8.2, 72)), matGround);
@@ -371,7 +378,7 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     const glowMat = track(
       new THREE.MeshStandardMaterial({
         color: 0xffd9a3,
-        emissive: new THREE.Color(COLORS.glowWarm),
+        emissive: new THREE.Color(0xff8c1a),
         emissiveIntensity: 0.25,
         transparent: true,
         opacity: 0.9,
@@ -698,7 +705,7 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     anchors.forEach(([x, z], i) => {
       const g = mkPerson(i + 3);
       g.visible = false;
-      g.scale.multiplyScalar(1.3);
+      g.scale.multiplyScalar(1.55);
       group.add(g);
       workers.push({ group: g, phase: i * 1.7, x, z });
     });
@@ -741,10 +748,12 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   const stars = new THREE.Points(starGeo, starMat);
   group.add(stars);
 
-  /* ---------- Mode écorché ---------- */
+  /* ---------- Mode écorché + fondu de coque ---------- */
   let cutaway: number | null = opts.cutaway ?? null;
   let cutawayMix = cutaway == null ? 0 : 1;
   let cutawayTarget = cutawayMix;
+  let ghostTarget = 1;
+  let ghostMix = 1;
   const baseGlassOpacity = (f: number) => (f === 0 ? 0.4 : 0.58);
 
   const applyCutaway = () => {
@@ -805,6 +814,13 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   const update = (seconds: number, dayT: number) => {
     const day = sampleDay(dayT);
 
+    // Environnement IBL : fort le jour, presque éteint la nuit —
+    // sinon les façades restent claires et masquent les fenêtres allumées.
+    const sc = group.parent as THREE.Scene | null;
+    if (sc && "environmentIntensity" in sc) {
+      sc.environmentIntensity = lerp(1, 0.12, day.night);
+    }
+
     // Ciel, sol, soleil
     sky.copy(day.sky);
     matGround.color.copy(day.ground);
@@ -824,34 +840,61 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     hemi.intensity = day.hemi;
     starMat.opacity = day.night * 0.9;
 
-    // Intérieurs : la section mise en avant brille davantage
+    // Intérieurs : la section mise en avant brille davantage ; la
+    // nuit, les fenêtres s'allument franchement (lumière de bureau).
+    // Le verre bleu s'assombrit pour laisser passer la lueur chaude.
+    tmpA.setHex(COLORS.glass);
+    tmpB.setHex(0x16233f);
+    const glassNight = tmpA.lerp(tmpB, day.night).clone();
     floors.forEach((f, i) => {
       const boost = cutaway != null && i === cutaway ? 1.5 : 1;
-      f.glowMat.emissiveIntensity = (0.22 + day.glow * 1.4) * boost;
+      // Intensité calibrée : assez lumineux pour percer le verre, pas
+      // assez pour que le tone mapping la blanchisse.
+      f.glowMat.emissiveIntensity = (0.25 + day.glow * 0.55) * boost;
+      f.glassMat.envMapIntensity = lerp(1.15, 0.25, day.night);
+      f.glassMat.color.copy(glassNight);
     });
     matAtrium.emissiveIntensity = 0.7 + day.glow * 1.1;
     // La porte luit davantage quand la nuit tombe (référence : hall chaud)
     matDoorGlass.emissiveIntensity = 0.4 + day.glow * 1.3;
 
-    /* Transitions écorché ←→ fermé */
+    /* Transitions écorché ←→ fermé, et fondu de coque */
     cutawayMix += (cutawayTarget - cutawayMix) * 0.06;
+    ghostMix += (ghostTarget - ghostMix) * 0.06;
+    /* La coque entière s'estompe quand le bâtiment passe au fond : */
+    for (const m of shellMats) {
+      m.opacity += (ghostMix - m.opacity) * 0.08;
+    }
+    /* Meneaux et piédroits : en mode écorché ils s'effacent aussi,
+       sinon la tour reste une cage qui masque l'étage ouvert. */
+    const cageTarget = (cutaway == null ? 1 : 0.12) * ghostMix;
+    matMullion.opacity += (cageTarget - matMullion.opacity) * 0.08;
+    mullions.visible = matMullion.opacity > 0.04;
+    const pierTarget = (cutaway == null ? 1 : 0.3) * ghostMix;
+    matAzure.opacity += (pierTarget - matAzure.opacity) * 0.08;
+    columns.visible = matAzure.opacity > 0.04;
     floors.forEach((f, i) => {
       const exposed = cutaway != null && i === cutaway;
 
-      const glassTarget = exposed
-        ? 0.05
-        : f.ghostTarget < 1
-          ? f.ghostTarget * 0.55
-          : baseGlassOpacity(i);
+      // Verre : limpide si exposé, fantôme au-dessus, normal sinon.
+      // La nuit il se fait plus discret : la lueur chaude passe mieux.
+      const glassTarget =
+        (exposed
+          ? 0.05
+          : f.ghostTarget < 1
+            ? f.ghostTarget * 0.55
+            : baseGlassOpacity(i)) *
+        lerp(1, 0.6, day.night) *
+        ghostMix;
       f.glassMat.opacity += (glassTarget - f.glassMat.opacity) * 0.08;
       const showGlass = f.glassMat.opacity > 0.03;
       f.glassMeshes.forEach((m) => (m.visible = showGlass));
 
-      const glowTarget = exposed ? 0.1 : f.ghostTarget < 1 ? f.ghostTarget * 0.5 : 0.9;
+      const glowTarget = exposed ? 0.06 : f.ghostTarget < 1 ? f.ghostTarget * 0.5 : 0.9;
       f.glowMat.opacity += (glowTarget - f.glowMat.opacity) * 0.08;
 
       const slabAbove = cutaway != null && i === cutaway + 1;
-      const slabTarget = slabAbove ? 0.05 : f.ghostTarget < 1 ? Math.max(0.12, f.ghostTarget) : 1;
+      const slabTarget = (slabAbove ? 0.03 : f.ghostTarget < 1 ? Math.max(0.12, f.ghostTarget) : 1) * ghostMix;
       f.slabMat.opacity += (slabTarget - f.slabMat.opacity) * 0.08;
       f.slab.visible = f.slabMat.opacity > 0.03;
       f.slab.castShadow = f.slab.visible;
@@ -861,8 +904,8 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
       }
     });
 
-    // Toit : s'efface en mode écorché (la verrière s'éteint)
-    const roofTarget = cutaway == null ? 1 : 0.06;
+    // Toit : s'efface entièrement en mode écorché (la verrière s'éteint)
+    const roofTarget = (cutaway == null ? 1 : 0) * ghostMix;
     for (const m of [matRoofWhite, matSkyGlass, matAtrium, matRoofHVAC]) {
       const target = m === matSkyGlass ? roofTarget * 0.7 : roofTarget;
       m.opacity += (target - m.opacity) * 0.08;
@@ -901,9 +944,13 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     applyCutaway();
   };
 
+  const setGhost = (v: number) => {
+    ghostTarget = Math.min(1, Math.max(0.1, v));
+  };
+
   const dispose = () => {
     disposables.forEach((d) => d.dispose());
   };
 
-  return { group, sky, update, setCutaway, dispose };
+  return { group, sky, update, setCutaway, setGhost, dispose };
 }
