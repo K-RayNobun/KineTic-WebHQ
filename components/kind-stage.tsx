@@ -354,7 +354,7 @@ export function HomeStage() {
     switch (s.kind) {
       case "hero":
         return (
-          <div key="hero" className={`absolute inset-x-0 bottom-0 pb-16 pt-28 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:pb-0 sm:left-10 sm:max-w-xl lg:left-20 lg:max-w-2xl ${cut}`}>
+          <div key="hero" className={`absolute inset-x-0 bottom-0 pb-28 pt-28 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:pb-0 sm:left-10 sm:max-w-xl lg:left-20 lg:max-w-2xl ${cut}`}>
             <div className={dayVeil()} aria-hidden="true" />
             <div className="px-5 sm:px-0">
               <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
@@ -376,7 +376,7 @@ export function HomeStage() {
         return (
           <div key="stats" className={`absolute inset-0 flex flex-col ${cut}`}>
             <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f6]/85 via-transparent to-[#eef1f6]/70" aria-hidden="true" />
-            <div className="relative px-5 pt-20 sm:px-10 lg:px-16">
+            <div className="relative px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
               <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
               <h2 className={`${titleCls(i)} max-w-2xl`}>{s.title}</h2>
               <p className="mono-xs mt-2 text-[#3c4a66]">{s.note}</p>
@@ -400,7 +400,7 @@ export function HomeStage() {
         return (
           <div key="split" className={`absolute inset-0 ${cut}`}>
             <div className="absolute inset-0 bg-gradient-to-r from-[#eef1f6]/90 via-[#eef1f6]/45 to-transparent" aria-hidden="true" />
-            <div className="relative flex h-full flex-col px-5 pt-20 sm:px-10 lg:px-16">
+            <div className="relative flex h-full flex-col px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
               <div className="max-w-md">
                 <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
                 <h2 className={titleCls(i)}>{s.title}</h2>
@@ -435,7 +435,7 @@ export function HomeStage() {
         return (
           <div key="grid" className={`absolute inset-0 flex flex-col ${cut}`}>
             <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f6]/85 via-transparent to-[#eef1f6]/70" aria-hidden="true" />
-            <div className="relative flex flex-wrap items-end justify-between gap-3 px-5 pt-20 sm:px-10 lg:px-16">
+            <div className="relative flex flex-wrap items-end justify-between gap-3 px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
               <div className="max-w-xl">
                 <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
                 <h2 className={titleCls(i)}>{s.title}</h2>
@@ -466,7 +466,7 @@ export function HomeStage() {
         return (
           <div key="timeline" className={`absolute inset-0 flex flex-col ${cut}`}>
             <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f6]/88 via-[#eef1f6]/35 to-[#eef1f6]/92" aria-hidden="true" />
-            <div className="relative px-5 pt-20 sm:px-10 lg:px-16">
+            <div className="relative px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
               <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
               <h2 className={titleCls(i)}>{s.title}</h2>
             </div>
@@ -513,7 +513,7 @@ export function HomeStage() {
         return (
           <div key="table" className={`absolute inset-0 flex flex-col items-center ${cut}`}>
             <div className="absolute inset-0 bg-gradient-to-b from-[#0c1226]/80 via-[#0c1226]/35 to-[#0c1226]/60" aria-hidden="true" />
-            <div className="relative mt-20 w-full max-w-4xl px-5 sm:mt-24">
+            <div className="relative mt-28 w-full max-w-4xl px-5 sm:mt-24">
               <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
               <h2 className={`${titleCls(i)} text-center sm:text-3xl`}>{s.title}</h2>
               <div className="no-scrollbar mt-8 overflow-x-auto rounded-2xl border border-white/15 bg-[#0c1226]/70 backdrop-blur-sm">
@@ -547,7 +547,7 @@ export function HomeStage() {
         return (
           <div key="faq" className={`absolute inset-0 ${cut}`}>
             <div className="absolute inset-0 bg-gradient-to-r from-[#0c1226]/92 via-[#0c1226]/70 to-transparent" aria-hidden="true" />
-            <div className="relative h-full px-5 pt-20 sm:px-10 lg:px-16">
+            <div className="relative h-full px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
               <div className="max-w-xl">
                 <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
                 <h2 className={titleCls(i)}>{s.title}</h2>
@@ -652,7 +652,7 @@ export function HomeStage() {
 
         {/* Indication de scroll (hero uniquement) */}
         <div
-          className={`absolute bottom-24 left-1/2 z-10 -translate-x-1/2 transition-opacity duration-500 ${
+          className={`absolute bottom-6 left-1/2 z-10 -translate-x-1/2 transition-opacity duration-500 ${
             chapter === 0 ? "opacity-100" : "opacity-0"
           }`}
           aria-hidden="true"
