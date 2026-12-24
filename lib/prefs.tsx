@@ -24,21 +24,30 @@ import {
 
 export type Lang = "fr" | "en";
 
+/* Partagé avec la scène 3D : lu à chaque image, sans re-render.
+   Amoré avant la première peinture par le script du layout. */
+export const maquetteOpacity = { value: 0.75 };
+
+const clampOpacity = (v: unknown) =>
+  typeof v === "number" && v >= 0.3 && v <= 1 ? v : 0.75;
+
 type Prefs = {
   lang: Lang;
   palette: number;
   typography: number;
+  opacity: number;
 };
 
 type PrefsContextValue = Prefs & {
   setLang: (l: Lang) => void;
   setPalette: (p: number) => void;
   setTypography: (t: number) => void;
+  setOpacity: (o: number) => void;
 };
 
 const PrefsContext = createContext<PrefsContextValue | null>(null);
 
-const DEFAULTS: Prefs = { lang: "fr", palette: 1, typography: 1 };
+const DEFAULTS: Prefs = { lang: "fr", palette: 1, typography: 1, opacity: 0.75 };
 
 function readStored(): Prefs {
   try {
@@ -50,6 +59,7 @@ function readStored(): Prefs {
       palette: typeof p.palette === "number" && p.palette >= 1 && p.palette <= 4 ? p.palette : 1,
       typography:
         typeof p.typography === "number" && p.typography >= 1 && p.typography <= 4 ? p.typography : 1,
+      opacity: clampOpacity(p.opacity),
     };
   } catch {
     return DEFAULTS;
@@ -62,7 +72,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   /* Lecture au montage uniquement (le script d'amorçage a déjà posé
      les attributs : aucun flash, aucune divergence visible). */
   useEffect(() => {
-    setPrefs(readStored());
+    const stored = readStored();
+    setPrefs(stored);
+    maquetteOpacity.value = stored.opacity;
   }, []);
 
   /* Toute modification : état + attributs <html> + persistance. */
@@ -71,6 +83,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     root.setAttribute("data-palette", String(next.palette));
     root.setAttribute("data-typography", String(next.typography));
     root.setAttribute("lang", next.lang);
+    maquetteOpacity.value = next.opacity;
     try {
       localStorage.setItem("kind-prefs", JSON.stringify(next));
     } catch {
@@ -102,6 +115,13 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
           return next;
         });
       },
+      setOpacity: (opacity) => {
+        setPrefs((p) => {
+          const next = { ...p, opacity: clampOpacity(opacity) };
+          apply(next);
+          return next;
+        });
+      },
     }),
     [prefs, apply]
   );
@@ -118,13 +138,19 @@ export function usePrefs(): PrefsContextValue {
 /* ---------- Libellés du widget, bilingues ---------- */
 
 export const PALETTE_LABELS: Record<Lang, string[]> = {
-  fr: ["Bureau", "Lampe de nuit", "Papier chaud", "Acier"],
-  en: ["Office", "Desk lamp", "Warm paper", "Steel"],
+  fr: ["Bureau", "Bleu nuit", "Vert forêt", "Jaune signal"],
+  en: ["Office", "Midnight blue", "Forest green", "Signal yellow"],
 };
 
 export const TYPOGRAPHY_LABELS: Record<Lang, string[]> = {
-  fr: ["Éditorial", "Moderne", "Amical", "Sérieux"],
-  en: ["Editorial", "Modern", "Friendly", "Serious"],
+  fr: ["Orbite", "Syne", "Chrome", "Signal"],
+  en: ["Orbit", "Syne", "Chrome", "Signal"],
 };
 
 export const TYPOGRAPHY_SAMPLES = ["Aa", "Aa", "Aa", "Aa"];
+
+/* Libellés du curseur d'opacité du bâtiment. */
+export const OPACITY_LABELS = {
+  fr: { title: "Bâtiment — opacité", hint: "Plus le curseur est haut, plus le siège est opaque" },
+  en: { title: "Building — opacity", hint: "The higher, the more solid the headquarters" },
+} as const;

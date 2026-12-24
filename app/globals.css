@@ -10,9 +10,11 @@
    Le tout piloté par le widget de préférences (localStorage).
    ===================================================================== */
 
-/* ---------- Palettes ---------- */
+/* ---------- Palettes (jour) ----------
+   Quatre ambiances franchement différentes : lumière de bureau
+   orangée, bleu nocturne ambre, vert forêt laiton, noir mat jaune. */
 :root, [data-palette="1"] {
-  /* P1 « Bureau » — défaut : gris clair, encre gris sombre, orange lampe */
+  /* P1 « Bureau » — ivoire gris, encre, orange lampe (défaut) */
   --c-base: #f1f2f4;
   --c-surface: #ffffff;
   --c-surface2: #f7f8fa;
@@ -27,75 +29,88 @@
   --c-veil: rgba(241, 242, 244, 0.82);
 }
 [data-palette="2"] {
-  /* P2 « Lampe de nuit » — bureau sombre, lumière ambrée */
-  --c-base: #191b1f;
-  --c-surface: #212329;
-  --c-surface2: #26282f;
-  --c-line: #34363e;
-  --c-line-soft: #2c2e35;
-  --c-fog: #eef0f2;
-  --c-muted: #a0a4ad;
-  --c-accent: #ffb43e;
+  /* P2 « Bleu nuit » — bleu profond, lumière ambre */
+  --c-base: #0f1522;
+  --c-surface: #162030;
+  --c-surface2: #1b283c;
+  --c-line: #2b3a52;
+  --c-line-soft: #233146;
+  --c-fog: #e9eef7;
+  --c-muted: #93a3ba;
+  --c-accent: #ffb35c;
   --c-accent-ink: #221503;
-  --c-accent-dim: #ffb43e26;
-  --c-glow: rgba(255, 180, 62, 0.16);
-  --c-veil: rgba(25, 27, 31, 0.82);
+  --c-accent-dim: #ffb35c26;
+  --c-glow: rgba(255, 179, 92, 0.16);
+  --c-veil: rgba(15, 21, 34, 0.82);
 }
 [data-palette="3"] {
-  /* P3 « Papier chaud » — gris papier, encre chaude, ambre */
-  --c-base: #f4f0e9;
-  --c-surface: #fffefb;
-  --c-surface2: #faf7f1;
-  --c-line: #ded7cb;
-  --c-line-soft: #e9e3d9;
-  --c-fog: #292420;
-  --c-muted: #6b655b;
-  --c-accent: #e08a1e;
-  --c-accent-ink: #241403;
-  --c-accent-dim: #e08a1e26;
-  --c-glow: rgba(224, 138, 30, 0.14);
-  --c-veil: rgba(244, 240, 233, 0.84);
+  /* P3 « Vert forêt » — vert profond, laiton */
+  --c-base: #101d15;
+  --c-surface: #16281d;
+  --c-surface2: #1b3123;
+  --c-line: #2c4634;
+  --c-line-soft: #243a2b;
+  --c-fog: #e9efe6;
+  --c-muted: #9cb0a0;
+  --c-accent: #d3a95c;
+  --c-accent-ink: #231a05;
+  --c-accent-dim: #d3a95c26;
+  --c-glow: rgba(211, 169, 92, 0.15);
+  --c-veil: rgba(16, 29, 21, 0.82);
 }
 [data-palette="4"] {
-  /* P4 « Acier » — gris acier sombre, jaune signal */
-  --c-base: #1a1c22;
-  --c-surface: #22242c;
-  --c-surface2: #282a33;
-  --c-line: #383b45;
-  --c-line-soft: #2e3039;
-  --c-fog: #edeff3;
-  --c-muted: #9aa0ab;
-  --c-accent: #ffd166;
-  --c-accent-ink: #231a04;
-  --c-accent-dim: #ffd16626;
-  --c-glow: rgba(255, 209, 102, 0.15);
-  --c-veil: rgba(26, 28, 34, 0.82);
+  /* P4 « Jaune signal » — noir mat, jaune chantier */
+  --c-base: #111113;
+  --c-surface: #191a1e;
+  --c-surface2: #202127;
+  --c-line: #34363e;
+  --c-line-soft: #2a2c33;
+  --c-fog: #f2f3f5;
+  --c-muted: #9a9ea8;
+  --c-accent: #ffd400;
+  --c-accent-ink: #221f00;
+  --c-accent-dim: #ffd40026;
+  --c-glow: rgba(255, 212, 0, 0.15);
+  --c-veil: rgba(17, 17, 19, 0.82);
 }
 
-/* ---------- Typographies ---------- */
+/* ---------- Typographies (jour) — un set = 4 rôles : display XL,
+   heading, body, mono. Sets modernes / futuristes, jamais illisibles. */
 :root, [data-typography="1"] {
-  /* T1 « Éditorial » — Fraunces + Inter */
-  --kind-display: var(--font-fraunces), "Fraunces", Georgia, serif;
-  --kind-body: var(--font-inter), "Inter", system-ui, sans-serif;
-  --kind-track: -0.02em;
+  /* T1 « Orbite » — Unbounded / Space Grotesk / Outfit / IBM Plex Mono */
+  --kind-display: var(--font-unbounded), "Unbounded", system-ui, sans-serif;
+  --kind-heading: var(--font-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --kind-body: var(--font-outfit), "Outfit", system-ui, sans-serif;
+  --kind-mono: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+  --kind-track: -0.015em;
+  --kind-display-spacing: -0.02em;
 }
 [data-typography="2"] {
-  /* T2 « Moderne » — Space Grotesk + DM Sans */
-  --kind-display: var(--font-grotesk), "Space Grotesk", system-ui, sans-serif;
-  --kind-body: var(--font-dmsans), "DM Sans", system-ui, sans-serif;
+  /* T2 « Syne » — Syne / Archivo / Manrope / Space Mono */
+  --kind-display: var(--font-syne), "Syne", system-ui, sans-serif;
+  --kind-heading: var(--font-archivo), "Archivo", system-ui, sans-serif;
+  --kind-body: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  --kind-mono: var(--font-spacemono), "Space Mono", ui-monospace, monospace;
   --kind-track: -0.01em;
+  --kind-display-spacing: -0.01em;
 }
 [data-typography="3"] {
-  /* T3 « Amical » — Quicksand + Figtree */
-  --kind-display: var(--font-quicksand), "Quicksand", system-ui, sans-serif;
-  --kind-body: var(--font-figtree), "Figtree", system-ui, sans-serif;
-  --kind-track: 0em;
+  /* T3 « Chrome » — Orbitron / Sora / Epilogue / IBM Plex Mono */
+  --kind-display: var(--font-orbitron), "Orbitron", system-ui, sans-serif;
+  --kind-heading: var(--font-sora), "Sora", system-ui, sans-serif;
+  --kind-body: var(--font-epilogue), "Epilogue", system-ui, sans-serif;
+  --kind-mono: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+  --kind-track: -0.01em;
+  --kind-display-spacing: 0em;
 }
 [data-typography="4"] {
-  /* T4 « Sérieux » — Playfair Display + Public Sans */
-  --kind-display: var(--font-playfair), "Playfair Display", Georgia, serif;
-  --kind-body: var(--font-publicsans), "Public Sans", system-ui, sans-serif;
-  --kind-track: -0.015em;
+  /* T4 « Signal » — Anton / Chivo / Figtree / Space Mono */
+  --kind-display: var(--font-anton), "Anton", Impact, system-ui, sans-serif;
+  --kind-heading: var(--font-chivo), "Chivo", system-ui, sans-serif;
+  --kind-body: var(--font-figtree), "Figtree", system-ui, sans-serif;
+  --kind-mono: var(--font-spacemono), "Space Mono", ui-monospace, monospace;
+  --kind-track: 0em;
+  --kind-display-spacing: 0.01em;
 }
 
 @theme inline {
@@ -111,8 +126,9 @@
   --color-accent-dim: var(--c-accent-dim);
 
   --font-display: var(--kind-display);
+  --font-heading: var(--kind-heading);
   --font-body: var(--kind-body);
-  --font-mono: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: var(--kind-mono);
 
   --animate-marquee: marquee 30s linear infinite;
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -148,6 +164,11 @@ body {
   -webkit-font-smoothing: antialiased;
   letter-spacing: var(--kind-track);
   transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Display XL — tracking dédié, plus resserré que le corps */
+.font-display {
+  letter-spacing: var(--kind-display-spacing, -0.02em);
 }
 
 ::selection {
@@ -259,6 +280,48 @@ html.js .reveal.revealed {
   background: color-mix(in srgb, var(--c-surface) 96%, transparent);
   backdrop-filter: blur(10px);
   box-shadow: 0 18px 50px -12px color-mix(in srgb, var(--c-fog) 28%, transparent);
+}
+
+/* Le dock flottant : bouton coin bas-droite */
+.prefs-dock {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+}
+
+/* Curseur d'opacité du bâtiment */
+.prefs-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--c-accent) var(--fill, 45%),
+    var(--c-line) var(--fill, 45%)
+  );
+  outline-offset: 4px;
+}
+.prefs-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--c-accent);
+  border: 3px solid var(--c-surface);
+  box-shadow: 0 1px 6px color-mix(in srgb, var(--c-fog) 45%, transparent);
+  cursor: pointer;
+}
+.prefs-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--c-accent);
+  border: 3px solid var(--c-surface);
+  cursor: pointer;
 }
 .prefs-swatch {
   border: 1px solid var(--c-line);

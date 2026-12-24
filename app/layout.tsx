@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import {
-  Fraunces,
-  Inter,
+  Unbounded,
   Space_Grotesk,
-  DM_Sans,
-  Quicksand,
+  Outfit,
+  Syne,
+  Archivo,
+  Manrope,
+  Orbitron,
+  Sora,
+  Epilogue,
+  Anton,
+  Chivo,
   Figtree,
-  Playfair_Display,
-  Public_Sans,
   IBM_Plex_Mono,
+  Space_Mono,
 } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
@@ -16,22 +21,25 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { RevealInit } from "@/components/reveal-init";
 import { ScrollInit } from "@/components/scroll-init";
+import { PrefsDock } from "@/components/prefs-dock";
 import { PrefsProvider } from "@/lib/prefs";
 
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], display: "swap" });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
+/* Quatre sets typographiques modernes / futuristes, un par section :
+   display (XL), heading (titres de section), body (texte), mono (données). */
+const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], display: "swap" });
 const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], display: "swap" });
-const dmsans = DM_Sans({ variable: "--font-dmsans", subsets: ["latin"], display: "swap" });
-const quicksand = Quicksand({ variable: "--font-quicksand", subsets: ["latin"], display: "swap" });
+const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], display: "swap" });
+const syne = Syne({ variable: "--font-syne", subsets: ["latin"], display: "swap" });
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], display: "swap" });
+const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], display: "swap" });
+const orbitron = Orbitron({ variable: "--font-orbitron", subsets: ["latin"], display: "swap" });
+const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap" });
+const epilogue = Epilogue({ variable: "--font-epilogue", subsets: ["latin"], display: "swap" });
+const anton = Anton({ variable: "--font-anton", subsets: ["latin"], weight: "400", display: "swap" });
+const chivo = Chivo({ variable: "--font-chivo", subsets: ["latin"], display: "swap" });
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], display: "swap" });
-const playfair = Playfair_Display({ variable: "--font-playfair", subsets: ["latin"], display: "swap" });
-const publicsans = Public_Sans({ variable: "--font-publicsans", subsets: ["latin"], display: "swap" });
-const mono = IBM_Plex_Mono({
-  variable: "--font-plex",
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-});
+const plexmono = IBM_Plex_Mono({ variable: "--font-plex", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
+const spacemono = Space_Mono({ variable: "--font-spacemono", subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -42,15 +50,18 @@ export const metadata: Metadata = {
     "KIND construit et fait vivre le siège digital de votre entreprise : diagnostic gratuit en 3 minutes, sites web, contenus, réseaux sociaux. Douala, Cameroun.",
 };
 
-/* Restaure les préférences (palette, typo, langue) avant la première
-   peinture pour éviter tout flash. */
+/* Restaure les préférences (palette, typo, langue, opacité du bâtiment)
+   avant la première peinture pour éviter tout flash. */
 const prefsBoot = `(function(){try{
   var p = JSON.parse(localStorage.getItem("kind-prefs") || "{}");
   var r = document.documentElement;
   r.setAttribute("data-palette", p.palette >= 1 && p.palette <= 4 ? p.palette : "1");
   r.setAttribute("data-typography", p.typography >= 1 && p.typography <= 4 ? p.typography : "1");
   if (p.lang === "en" || p.lang === "fr") r.setAttribute("lang", p.lang);
-}catch(e){}})();`;
+  window.__kindOpacity = (typeof p.opacity === "number" && p.opacity >= 0.3 && p.opacity <= 1) ? p.opacity : 0.75;
+}catch(e){
+  window.__kindOpacity = 0.75;
+}})();`;
 
 export default function RootLayout({
   children,
@@ -62,7 +73,7 @@ export default function RootLayout({
       lang="fr"
       data-palette="1"
       data-typography="1"
-      className={`${fraunces.variable} ${inter.variable} ${grotesk.variable} ${dmsans.variable} ${quicksand.variable} ${figtree.variable} ${playfair.variable} ${publicsans.variable} ${mono.variable} h-full antialiased`}
+      className={`${unbounded.variable} ${grotesk.variable} ${outfit.variable} ${syne.variable} ${archivo.variable} ${manrope.variable} ${orbitron.variable} ${sora.variable} ${epilogue.variable} ${anton.variable} ${chivo.variable} ${figtree.variable} ${plexmono.variable} ${spacemono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -84,6 +95,7 @@ export default function RootLayout({
           <SiteFooter />
           <RevealInit />
           <ScrollInit />
+          <PrefsDock />
         </PrefsProvider>
       </body>
     </html>

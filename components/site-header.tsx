@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { usePrefs } from "@/lib/prefs";
 import { CONTENT } from "@/lib/content";
-import { PrefsWidget } from "@/components/prefs-widget";
 
 export function Logo({ className = "" }: { className?: string }) {
   const { lang } = usePrefs();
@@ -31,13 +30,9 @@ export function SiteHeader() {
   const c = CONTENT[lang];
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [prefsOpen, setPrefsOpen] = useState(false);
 
   const close = () => setOpen(false);
-  const closeAll = () => {
-    setOpen(false);
-    setPrefsOpen(false);
-  };
+  const closeAll = () => setOpen(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -83,14 +78,9 @@ export function SiteHeader() {
           >
             {c.langSwitch}
           </button>
-
-          <div className="ml-1">
-            <PrefsWidget onNavigate={() => setPrefsOpen(false)} />
-          </div>
         </nav>
 
         <div className="flex items-center gap-2 md:hidden">
-          <PrefsWidget />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}

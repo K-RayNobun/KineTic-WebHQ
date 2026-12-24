@@ -6,15 +6,84 @@ import type { Lang } from "@/lib/prefs";
    Marché : Cameroun (Douala / Yaoundé).
    ===================================================================== */
 
-export type Chapter = {
-  clock: string;
-  kicker: string;
-  title: string;
-  text: string;
-  cta: { label: string; href: string };
-  micro?: string;
-  bullets?: string[];
-};
+/* Les sections de la journée — chaque section a sa propre structure,
+   rien ne se répète : split, stats, grille, timeline, citation, tableau,
+   FAQ, CTA plein écran. */
+export type Section =
+  | {
+      kind: "hero";
+      clock: string;
+      kicker: string;
+      title: string;
+      text: string;
+      cta: { label: string; href: string };
+      micro?: string;
+    }
+  | {
+      kind: "stats";
+      clock: string;
+      kicker: string;
+      title: string;
+      note: string;
+      items: Array<{ value: string; label: string }>;
+    }
+  | {
+      kind: "split";
+      clock: string;
+      kicker: string;
+      title: string;
+      text: string;
+      bullets: string[];
+      cta: { label: string; href: string };
+    }
+  | {
+      kind: "grid";
+      clock: string;
+      kicker: string;
+      title: string;
+      cards: Array<{ tag: string; title: string; text: string; href: string }>;
+      cta: { label: string; href: string };
+    }
+  | {
+      kind: "timeline";
+      clock: string;
+      kicker: string;
+      title: string;
+      steps: Array<{ title: string; text: string }>;
+    }
+  | {
+      kind: "quote";
+      clock: string;
+      kicker: string;
+      quote: string;
+      author: string;
+      role: string;
+      cta: { label: string; href: string };
+    }
+  | {
+      kind: "table";
+      clock: string;
+      kicker: string;
+      title: string;
+      columns: string[];
+      rows: Array<[string, string, string, string]>;
+    }
+  | {
+      kind: "faq";
+      clock: string;
+      kicker: string;
+      title: string;
+      items: Array<{ q: string; a: string }>;
+    }
+  | {
+      kind: "cta";
+      clock: string;
+      kicker: string;
+      title: string;
+      text: string;
+      cta: { label: string; href: string };
+      micro?: string;
+    };
 
 export type ServiceContent = {
   id: string;
@@ -48,6 +117,7 @@ const fr = {
     scrollHint: "Faites défiler la journée",
     chapters: [
       {
+        kind: "hero",
         clock: "07:40",
         kicker: "Le matin, votre entreprise ouvre",
         title: "Votre entreprise travaille dur. On ne la voit simplement pas.",
@@ -56,6 +126,20 @@ const fr = {
         micro: "3 minutes · 100 % gratuit · résultat immédiat",
       },
       {
+        kind: "stats",
+        clock: "09:10",
+        kicker: "Avant d’appeler, ils cherchent",
+        title: "Votre réputation se joue avant votre première parole",
+        note: "Des repères concrets — pas des promesses de brochure.",
+        items: [
+          { value: "83 %", label: "des clients se renseignent en ligne avant d’acheter" },
+          { value: "3 mois", label: "durée de vie d’un site livré puis abandonné" },
+          { value: "48 h", label: "pour qu’un prospect devienne un client — ou cherche ailleurs" },
+          { value: "24/7", label: "votre siège répond pendant que vous dormez" },
+        ],
+      },
+      {
+        kind: "split",
         clock: "10:50",
         kicker: "Le diagnostic mesure quatre étages",
         title: "Quatre questions directes, zéro blabla",
@@ -69,35 +153,102 @@ const fr = {
         cta: { label: "Voir les quatre étages", href: "/quiz" },
       },
       {
+        kind: "grid",
         clock: "13:20",
         kicker: "Le chantier avance",
-        title: "Un bâtiment complet, pas un site livré à l'abandon",
-        text: "Un étage construit votre site, un autre produit vos contenus, un troisième anime vos réseaux et fait grandir votre communauté. Une seule équipe, un seul interlocuteur, un siège qui travaille.",
+        title: "Trois départements sous le même toit",
+        cards: [
+          {
+            tag: "Étage 1",
+            title: "Création",
+            text: "Votre site construit sur mesure — navigation directe, formulaires et réservations qui marchent, testé sur le téléphone de vos clients.",
+            href: "/services/creation",
+          },
+          {
+            tag: "Étage 2",
+            title: "Contenu",
+            text: "Photos, textes, vidéos courtes : chaque semaine, quelque chose de neuf sur votre siège. Un site figé fait fuir ; un site vivant ramène.",
+            href: "/services/contenu",
+          },
+          {
+            tag: "Étage 3",
+            title: "Community",
+            text: "Publications planifiées, réponses le jour même, une communauté qui se reconnaît chez vous — et vous recommande.",
+            href: "/services/community",
+          },
+        ],
         cta: { label: "Visiter les départements", href: "/services" },
       },
       {
-        clock: "16:30",
-        kicker: "Les preuves, pas les promesses",
-        title: "Ne croyez rien sur parole. Visitez.",
-        text: "Six maquettes complètes, toutes fonctionnelles : boutique avec panier et commande, clinique avec rendez-vous, agence avec devis en direct. Prix en FCFA, testées sur des téléphones d'entrée de gamme — parce que c'est celui de vos clients.",
+        kind: "timeline",
+        clock: "15:00",
+        kicker: "La méthode",
+        title: "Cinq étapes, aucune case noire",
+        steps: [
+          { title: "Diagnostic", text: "Votre scorecard en 3 minutes — on regarde vos quatre étages en face." },
+          { title: "Plan", text: "On choisit l’étage prioritaire : ce qui rapporte d’abord, pas ce qui brille d’abord." },
+          { title: "Construction", text: "Site, contenus, réseaux — livrés en dix jours ouvrés, testés sur un téléphone d’entrée de gamme." },
+          { title: "Vie", text: "Chaque semaine, du neuf : pages à jour, publications, réponses le jour même." },
+          { title: "Croissance", text: "Un rapport par mois sur une page : ce qui a marché, ce qu’on corrige." },
+        ],
+      },
+      {
+        kind: "quote",
+        clock: "17:10",
+        kicker: "Ils ont allumé leur étage",
+        quote: "Mes clientes arrivent en connaissant déjà mes prix et mes disponibilités. La page fait le tri, je fais les cheveux.",
+        author: "Mireille N.",
+        role: "Salon de coiffure, Douala",
         cta: { label: "Visiter les maquettes", href: "/portfolio" },
       },
       {
-        clock: "19:00",
-        kicker: "La lumière reste allumée",
-        title: "Votre score, avant la nuit",
-        text: "Répondez à quelques questions rapides sur votre activité : votre rapport vous dit ce qui freine votre croissance aujourd'hui, et ce qu'on corrige en premier.",
-        cta: { label: "Démarrer le diagnostic", href: "/quiz" },
-        micro: "3 minutes · 100 % gratuit · recommandations immédiates",
+        kind: "table",
+        clock: "18:40",
+        kicker: "Le comparatif, sans détour",
+        title: "Trois chemins — un seul qui reste debout",
+        columns: ["", "Faire seul", "Cabinet classique", "KIND"],
+        rows: [
+          ["Délai de lancement", "Des mois", "4–8 semaines", "10 jours ouvrés"],
+          ["Site vivant", "Non", "Sur devis", "Inclus"],
+          ["Contenus réguliers", "Quand vous avez le temps", "Facturés au détail", "Chaque semaine"],
+          ["Réseaux animés", "En bonus, rarement", "Rarement", "Chaque jour"],
+          ["Interlocuteur", "Vous, seul", "Chef de projet", "Une seule équipe"],
+          ["Prix", "Votre temps", "Élevé, opaque", "Annoncé avant de commencer"],
+        ],
       },
       {
+        kind: "faq",
+        clock: "20:00",
+        kicker: "Les questions directes",
+        title: "Ce qu’on nous demande le soir",
+        items: [
+          {
+            q: "Combien coûte un siège digital ?",
+            a: "Le diagnostic est gratuit. Ensuite, le prix dépend de vos étages prioritaires : vous recevez un montant en FCFA, annoncé avant de commencer, sans frais cachés.",
+          },
+          {
+            q: "En combien de temps mon site est-il en ligne ?",
+            a: "Un siège complet est livré en dix jours ouvrés. Pour un événement, la version express prend une semaine.",
+          },
+          {
+            q: "Je n'ai ni photos ni logo. C'est grave ?",
+            a: "Non. Le département Contenu réalise le reportage photo, les textes et votre identité à partir de votre métier.",
+          },
+          {
+            q: "Et après la livraison ?",
+            a: "Le bâtiment vit : contenus chaque semaine, réseaux animés, rapport mensuel. Vous validez tout avant publication.",
+          },
+        ],
+      },
+      {
+        kind: "cta",
         clock: "21:20",
         kicker: "La nuit tombe sur Douala",
         title: "Votre vitrine, elle, ne dort jamais",
         text: "Devis, réservations, messages : pendant que la ville s'éteint, votre siège continue de recevoir. Demain matin, tout vous attend. Allumez votre étage.",
         cta: { label: "Allumer mon étage", href: "/contact" },
       },
-    ] satisfies Chapter[],
+    ] satisfies Section[],
   },
   services: {
     heroKicker: "Le bâtiment, étage par étage",
@@ -289,6 +440,7 @@ const en: typeof fr = {
     scrollHint: "Scroll through the day",
     chapters: [
       {
+        kind: "hero",
         clock: "07:40",
         kicker: "Morning — your business opens",
         title: "Your business works hard. Nobody simply sees it.",
@@ -297,6 +449,20 @@ const en: typeof fr = {
         micro: "3 minutes · 100% free · instant result",
       },
       {
+        kind: "stats",
+        clock: "09:10",
+        kicker: "Before they call, they search",
+        title: "Your reputation is decided before your first word",
+        note: "Concrete markers — not brochure promises.",
+        items: [
+          { value: "83%", label: "of customers research online before buying" },
+          { value: "3 months", label: "is how long a site survives once abandoned" },
+          { value: "48 h", label: "for a prospect to become a customer — or look elsewhere" },
+          { value: "24/7", label: "your headquarters answers while you sleep" },
+        ],
+      },
+      {
+        kind: "split",
         clock: "10:50",
         kicker: "The diagnostic measures four floors",
         title: "Four direct questions, zero fluff",
@@ -310,35 +476,102 @@ const en: typeof fr = {
         cta: { label: "See the four floors", href: "/quiz" },
       },
       {
+        kind: "grid",
         clock: "13:20",
         kicker: "The site takes shape",
-        title: "A complete building, not a site left to die",
-        text: "One floor builds your website, another produces your content, a third runs your social media and grows your community. One team, one contact, a headquarters that works.",
+        title: "Three departments under one roof",
+        cards: [
+          {
+            tag: "Floor 1",
+            title: "Build",
+            text: "Your site built to measure — direct navigation, forms and bookings that work, tested on your customers' phone.",
+            href: "/services/creation",
+          },
+          {
+            tag: "Floor 2",
+            title: "Content",
+            text: "Photos, copy, short videos: something new on your HQ every week. A frozen site drives people away; a living one brings them back.",
+            href: "/services/contenu",
+          },
+          {
+            tag: "Floor 3",
+            title: "Community",
+            text: "Scheduled posts, same-day replies, a community that sees itself in you — and recommends you.",
+            href: "/services/community",
+          },
+        ],
         cta: { label: "Visit the departments", href: "/services" },
       },
       {
-        clock: "16:30",
-        kicker: "Proof, not promises",
-        title: "Take nothing on faith. Visit.",
-        text: "Six full demos, all functional: a shop with cart and checkout, a clinic with bookings, an agency with live quotes. Prices in FCFA, tested on entry-level phones — because that's your customers' phone.",
+        kind: "timeline",
+        clock: "15:00",
+        kicker: "The method",
+        title: "Five steps, no black boxes",
+        steps: [
+          { title: "Diagnostic", text: "Your scorecard in 3 minutes — we face your four floors head-on." },
+          { title: "Plan", text: "We pick the priority floor: what pays off first, not what shines first." },
+          { title: "Construction", text: "Site, content, social — delivered in ten working days, tested on an entry-level phone." },
+          { title: "Life", text: "Every week, something new: fresh pages, posts, same-day replies." },
+          { title: "Growth", text: "A one-page report each month: what worked, what we fix next." },
+        ],
+      },
+      {
+        kind: "quote",
+        clock: "17:10",
+        kicker: "They switched on their floor",
+        quote: "My clients walk in already knowing my prices and availability. The page does the sorting, I do the hair.",
+        author: "Mireille N.",
+        role: "Hair salon, Douala",
         cta: { label: "Visit the demos", href: "/portfolio" },
       },
       {
-        clock: "19:00",
-        kicker: "The lights stay on",
-        title: "Your score, before nightfall",
-        text: "Answer a few quick questions about your business: your report tells you what's holding back your growth today, and what we fix first.",
-        cta: { label: "Start the diagnostic", href: "/quiz" },
-        micro: "3 minutes · 100% free · instant recommendations",
+        kind: "table",
+        clock: "18:40",
+        kicker: "The comparison, straight",
+        title: "Three paths — one that still stands",
+        columns: ["", "Do it alone", "Classic agency", "KIND"],
+        rows: [
+          ["Time to launch", "Months", "4–8 weeks", "10 working days"],
+          ["Living site", "No", "Quoted extra", "Included"],
+          ["Regular content", "When you find time", "Billed per item", "Every week"],
+          ["Social media run", "As a bonus, rarely", "Rarely", "Every day"],
+          ["Point of contact", "You, alone", "A project manager", "One team"],
+          ["Price", "Your time", "High, opaque", "Announced before we start"],
+        ],
       },
       {
+        kind: "faq",
+        clock: "20:00",
+        kicker: "The direct questions",
+        title: "What we get asked in the evening",
+        items: [
+          {
+            q: "How much does a digital headquarters cost?",
+            a: "The diagnostic is free. Then the price depends on your priority floors: you get an amount in FCFA, announced before we start, no hidden fees.",
+          },
+          {
+            q: "How fast is my site online?",
+            a: "A full headquarters ships in ten working days. For an event, the express version takes a week.",
+          },
+          {
+            q: "I have no photos and no logo. Is that a problem?",
+            a: "No. The Content department handles the photo report, the copy and your identity, starting from your trade.",
+          },
+          {
+            q: "What happens after delivery?",
+            a: "The building lives: weekly content, daily social, a monthly report. You approve everything before it goes live.",
+          },
+        ],
+      },
+      {
+        kind: "cta",
         clock: "21:20",
         kicker: "Night falls on Douala",
         title: "Your storefront never sleeps",
         text: "Quotes, bookings, messages: while the city switches off, your headquarters keeps receiving. Tomorrow morning, it all waits for you. Switch on your floor.",
         cta: { label: "Switch on my floor", href: "/contact" },
       },
-    ],
+    ] satisfies Section[],
   },
   services: {
     heroKicker: "The building, floor by floor",
