@@ -1,13 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { usePrefs, PALETTE_LABELS, TYPOGRAPHY_LABELS, OPACITY_LABELS } from "@/lib/prefs";
+import {
+  usePrefs,
+  PALETTE_LABELS,
+  TYPOGRAPHY_LABELS,
+  OPACITY_LABELS,
+  SCENE_LABELS,
+} from "@/lib/prefs";
 import { CONTENT } from "@/lib/content";
 
 /* =====================================================================
    Le dock de personnalisation — bouton flottant coin bas-droite.
-   4 palettes × 4 typographies × curseur d'opacité du bâtiment,
-   le tout commutable en direct et persisté dans localStorage.
+   4 palettes × 4 typographies × réglages de la scène 3D :
+   opacité, taille du bâtiment, position horizontale et intensité
+   des animations. Tout est commutable en direct et persisté.
    ===================================================================== */
 
 const SWATCHES: Array<{ base: string; accent: string }> = [
@@ -17,9 +24,78 @@ const SWATCHES: Array<{ base: string; accent: string }> = [
   { base: "#111113", accent: "#ffd400" }, // 4 Jaune signal
 ];
 
+function Slider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  display,
+  onChange,
+  center = false,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  display: string;
+  onChange: (v: number) => void;
+  /** Curseur centré sur zéro (position horizontale). */
+  center?: boolean;
+}) {
+  const pct = ((value - min) / (max - min)) * 100;
+  return (
+    <div className="mt-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <label className="text-xs font-semibold text-fog">{label}</label>
+        <span className="font-mono text-xs tabnums text-fog">{display}</span>
+      </div>
+      <div className="relative mt-2">
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="prefs-slider"
+          style={{ "--fill": `${pct}%` } as CSSProperties}
+          aria-label={label}
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuenow={value}
+          aria-valuetext={display}
+        />
+        {center && (
+          <span
+            className="pointer-events-none absolute left-1/2 top-1/2 h-3 w-px -translate-x-1/2 -translate-y-1/2 bg-line"
+            aria-hidden="true"
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function PrefsDock() {
-  const { lang, palette, typography, opacity, setPalette, setTypography, setOpacity } = usePrefs();
+  const {
+    lang,
+    palette,
+    typography,
+    opacity,
+    scale,
+    posX,
+    anim,
+    setPalette,
+    setTypography,
+    setOpacity,
+    setScale,
+    setPosX,
+    setAnim,
+  } = usePrefs();
   const c = CONTENT[lang];
+  const sl = SCENE_LABELS[lang];
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +116,8 @@ export function PrefsDock() {
     };
   }, [open]);
 
-  const fillPct = `${Math.round(((opacity - 0.3) / 0.7) * 100)}%`;
+  const posDisplay =
+    Math.abs(posX) < 0.01 ? sl.center : `${posX > 0 ? "+" : "−"}${Math.round(Math.abs(posX) * 100)} %`;
 
   return (
     <div ref={rootRef} className="prefs-dock">
@@ -65,7 +142,7 @@ export function PrefsDock() {
 
       {open && (
         <div
-          className="prefs-panel absolute bottom-14 right-0 z-[70] w-[19rem] rounded-2xl p-5"
+          className="prefs-panel absolute bottom-14 right-0 z-[70] max-h-[82svh] w-[21rem] overflow-y-auto rounded-2xl p-5"
           role="dialog"
           aria-label={c.prefsTitle}
         >
@@ -113,31 +190,63 @@ export function PrefsDock() {
           </div>
           <p className="mono-xs mt-1.5 text-muted">{TYPOGRAPHY_LABELS[lang][typography - 1]}</p>
 
-          {/* Opacité du bâtiment */}
-          <p className="mt-5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
-            {OPACITY_LABELS[lang].title}
+          {/* Scène 3D */}
+          <p className="mt-6 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+            {sl.title}
           </p>
-          <div className="mt-3 flex items-center gap-3">
-            <input
-              type="range"
+
+          <div className="mt-3">
+            <Slider
+              label={OPACITY_LABELS[lang].title}
+              value={Math.round(opacity * 100)}
               min={30}
               max={100}
               step={5}
-              value={Math.round(opacity * 100)}
-              onChange={(e) => setOpacity(Number(e.target.value) / 100)}
-              className="prefs-slider"
-              style={{ "--fill": fillPct } as React.CSSProperties}
-              aria-label={OPACITY_LABELS[lang].title}
-              aria-valuemin={30}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(opacity * 100)}
-              aria-valuetext={`${Math.round(opacity * 100)}%`}
+              display={`${Math.round(opacity * 100)} %`}
+              onChange={(v) => setOpacity(v / 100)}
             />
-            <span className="w-12 text-right font-mono text-xs tabnums text-fog">
-              {Math.round(opacity * 100)}%
-            </span>
+            <p className="mono-xs mt-1.5 text-muted">{OPACITY_LABELS[lang].hint}</p>
           </div>
-          <p className="mono-xs mt-1.5 text-muted">{OPACITY_LABELS[lang].hint}</p>
+
+          <div className="mt-4">
+            <Slider
+              label={sl.scale}
+              value={Math.round(scale * 100)}
+              min={30}
+              max={100}
+              step={5}
+              display={`${Math.round(scale * 100)} %`}
+              onChange={(v) => setScale(v / 100)}
+            />
+            <p className="mono-xs mt-1.5 text-muted">{sl.scaleHint}</p>
+          </div>
+
+          <div className="mt-4">
+            <Slider
+              label={sl.pos}
+              value={Math.round(posX * 100)}
+              min={-100}
+              max={100}
+              step={5}
+              display={posDisplay}
+              onChange={(v) => setPosX(v / 100)}
+              center
+            />
+            <p className="mono-xs mt-1.5 text-muted">{sl.posHint}</p>
+          </div>
+
+          <div className="mt-4">
+            <Slider
+              label={sl.anim}
+              value={Math.round(anim * 100)}
+              min={0}
+              max={100}
+              step={5}
+              display={`${Math.round(anim * 100)} %`}
+              onChange={(v) => setAnim(v / 100)}
+            />
+            <p className="mono-xs mt-1.5 text-muted">{sl.animHint}</p>
+          </div>
         </div>
       )}
     </div>

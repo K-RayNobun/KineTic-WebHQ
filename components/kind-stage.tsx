@@ -1,26 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { onFrame, pinProgress } from "@/lib/scroll-engine";
-import { usePrefs, maquetteOpacity } from "@/lib/prefs";
+import { usePrefs, maquetteOpacity, maquetteScale, maquetteX, sceneAnim } from "@/lib/prefs";
 import { CONTENT, type Section } from "@/lib/content";
 
 /* =====================================================================
    KIND — LE SIÈGE, la scène épinglée de la page d'accueil.
 
-   Le bâtiment 3D ne quitte jamais l'écran :
-   • pendant le hero, il se tient à droite (moitié texte / moitié
-     maquette), en pleine opacité ;
-   • une fois la portion de scroll du hero consommée, il glisse vers
-     le centre-bas du fond, translucide au niveau choisi dans le dock
-     (défaut 75 %) — et y reste jusqu'au bout de la page ;
-   • pendant ce temps, le scroll fait passer la journée (07:40 →
-     21:20) : soleil, couchant, nuit, fenêtres allumées ;
-   • le contenu change par CUT NET : chaque section a sa propre
-     structure (stats, split, grille, timeline, citation, tableau,
-     FAQ, CTA plein) et le bâtiment prend un léger kick de parallaxe
-     à chaque changement de chapitre.
+   Le bâtiment 3D ne quitte jamais l'écran, mais après le hero il
+   n'est plus la pièce centrale : les chapitres sont de vraies affiches
+   plein écran qui le recouvrent, avec une fenêtre en bas où la scène
+   continue de vivre.
+
+   • hero : le siège à droite, en pleine opacité ;
+   • 8 chapitres : une structure différente à chaque fois (chiffres,
+     split, colonnes, frise, citation, comparatif, FAQ, CTA), chacune
+     occupant tout l'écran ;
+   • le scroll fait passer la journée (07:40 → 21:20) ;
+   • transitions : store vertical + entrées échelonnées + parallaxe
+     interne, avec une intensité réglable dans le dock.
    ===================================================================== */
 
 /* Courbe jour→nuit : 9 sections égales, du matin à la nuit. */
@@ -90,6 +90,133 @@ function clockLabel(p: number): string {
   return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 }
 
+/* Délai d'entrée échelonné. */
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+
+const LIGHT_BG: CSSProperties = {
+  background:
+    "linear-gradient(to bottom, #f1f2f4 0%, #f1f2f4 74%, rgba(241,242,244,0.9) 100%)",
+};
+const DARK_BG: CSSProperties = {
+  background:
+    "linear-gradient(to bottom, #0b1120 0%, #0b1120 74%, rgba(11,17,32,0.92) 100%)",
+};
+
+/* ---------- Petits composants de chapitre ---------- */
+
+function MaskedWords({
+  text,
+  base = 80,
+  step = 45,
+  className = "",
+}: {
+  text: string;
+  base?: number;
+  step?: number;
+  className?: string;
+}) {
+  return (
+    <span className={className}>
+      {text.split(" ").map((w, i) => (
+        <span key={`${w}-${i}`} className="ch-word" style={{ marginRight: "0.24em" }}>
+          <span style={d(base + i * step)}>{w}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function CountUp({ value, active }: { value: string; active: boolean }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const m = value.match(/^(\d+)/);
+    const target = m ? Number(m[1]) : 0;
+    if (reduced) {
+      setN(target);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const dur = 1000;
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / dur);
+      setN(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [active, value]);
+  return <>{n}</>;
+}
+
+/** Valeur de statistique : le nombre en très grand, l'unité plus petite
+    sur la même ligne — jamais de retour à la ligne au milieu. */
+function StatValue({ value, active }: { value: string; active: boolean }) {
+  const m = value.match(/^(\d+)\s*(.*)$/);
+  if (!m) return <>{value}</>;
+  return (
+    <span className="whitespace-nowrap">
+      <CountUp value={value} active={active} />
+      {m[2] && (
+        <span className="ml-1 text-[0.34em] font-extrabold tracking-[-0.01em]">
+          {m[2]}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function Marquee({
+  light = false,
+  items,
+}: {
+  light?: boolean;
+  items?: string[];
+}) {
+  const { lang } = usePrefs();
+  const row =
+    (items ??
+      (lang === "fr"
+        ? ["Sites sur mesure", "Contenu chaque semaine", "Réseaux animés", "Diagnostic gratuit", "Douala · Cameroun"]
+        : ["Custom websites", "Weekly content", "Social media", "Free diagnostic", "Douala · Cameroon"])
+    ).join("   ·   ");
+  return (
+    <div
+      className={`ch-marquee overflow-hidden whitespace-nowrap ${
+        light ? "text-white/45" : "text-[#33415e]"
+      }`}
+      aria-hidden="true"
+    >
+      <div className="animate-marquee inline-flex w-max font-mono text-[10px] uppercase tracking-[0.22em]">
+        <span className="pr-10">{row}   ·   </span>
+        <span className="pr-10">{row}   ·   </span>
+      </div>
+    </div>
+  );
+}
+
+function ChapterHead({ i, s, light = false }: { i: number; s: Section; light?: boolean }) {
+  return (
+    <div
+      className={`flex items-start justify-between gap-6 border-b pb-4 ${
+        light ? "border-white/15" : "border-[#0d1526]/15"
+      }`}
+    >
+      <p className="mono-xs font-semibold text-accent">
+        <span className={light ? "text-white/35" : "text-[#0d1526]/35"}>
+          {String(i + 1).padStart(2, "0")} / 09
+        </span>
+        <span className="mx-2">·</span>
+        {s.clock} — {s.kicker}
+      </p>
+    </div>
+  );
+}
+
+/* ===================================================================== */
+
 export function HomeStage() {
   const { lang } = usePrefs();
   const sections = CONTENT[lang].landing.chapters;
@@ -100,7 +227,9 @@ export function HomeStage() {
   const sunRef = useRef<HTMLDivElement>(null);
   const sunIconRef = useRef<SVGSVGElement>(null);
   const endFadeRef = useRef<HTMLDivElement>(null);
+  const sectionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [chapter, setChapter] = useState(0);
+  const [wipe, setWipe] = useState(0);
   const [faqOpen, setFaqOpen] = useState(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -125,10 +254,18 @@ export function HomeStage() {
 
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        /* Récupère l'opacité posée par le script d'amorçage, puis la
-           lit à chaque image (le dock peut la changer à tout moment). */
-        const w = window as unknown as { __kindOpacity?: number };
+        /* Récupère les réglages posés par le script d'amorçage, puis les
+           lit à chaque image (le dock peut les changer à tout moment). */
+        const w = window as unknown as {
+          __kindOpacity?: number;
+          __kindScale?: number;
+          __kindX?: number;
+          __kindAnim?: number;
+        };
         if (typeof w.__kindOpacity === "number") maquetteOpacity.value = w.__kindOpacity;
+        if (typeof w.__kindScale === "number") maquetteScale.value = w.__kindScale;
+        if (typeof w.__kindX === "number") maquetteX.value = w.__kindX;
+        if (typeof w.__kindAnim === "number") sceneAnim.value = w.__kindAnim;
 
         /* ---------- Renderer ---------- */
         const width = mount.clientWidth || innerWidth;
@@ -156,6 +293,7 @@ export function HomeStage() {
         maquette.group.rotation.y = -Math.PI / 4;
         scene.add(maquette.group);
         const maq = maquette.group;
+        maq.scale.setScalar(maquetteScale.value);
 
         /* ---------- Souris : parallaxe douce ---------- */
         let tx = 0;
@@ -181,9 +319,9 @@ export function HomeStage() {
         const clock = new THREE.Clock();
         let dayT = 0;
         let az = -0.42;
-        let rad = 15.4;
-        let elev = 0.44;
-        let maqX = 2.2; // position du bâtiment : à droite pendant le hero
+        let rad = 15.8;
+        let elev = 0.46;
+        let maqX = 2.45; // position du bâtiment : à droite pendant le hero
         let kick = 0; // impulsion de parallaxe au cut de section
         let lastIdx = 0;
         let lastClockText = "";
@@ -197,14 +335,24 @@ export function HomeStage() {
           const progress = reduced ? 0.3 : Math.min(1, Math.max(0, p));
           dayT = dayCurve(progress);
 
-          /* Le cut net : changement de chapitre → kick de parallaxe. */
+          /* Le cut net : changement de chapitre → store + kick. */
           const idx = chapterIndex(progress);
           if (idx !== lastIdx) {
             lastIdx = idx;
             if (!reduced) kick = 1;
             setChapter((prev) => (prev === idx ? prev : idx));
+            setWipe((w) => w + 1);
           }
           kick *= 0.9;
+
+          const anim = reduced ? 0 : sceneAnim.value;
+
+          // Progression interne au chapitre, pour la parallaxe CSS.
+          const b0 = CHAPTER_BOUNDS[idx];
+          const b1 = CHAPTER_BOUNDS[idx + 1];
+          const u = b1 > b0 ? Math.min(1, Math.max(0, (progress - b0) / (b1 - b0))) : 0;
+          const sectionEl = sectionRefs.current[idx];
+          if (sectionEl) sectionEl.style.setProperty("--u", u.toFixed(4));
 
           // Horloge (DOM direct, sans re-render)
           const label = clockLabel(progress);
@@ -212,7 +360,7 @@ export function HomeStage() {
             clockRef.current.textContent = label;
             lastClockText = label;
           }
-          const clockLight = dayT > 0.62;
+          const clockLight = dayT > 0.45;
           if (clockLight !== lastClockLight) {
             lastClockLight = clockLight;
             if (clockRef.current) {
@@ -234,14 +382,13 @@ export function HomeStage() {
           }
           if (sunIconRef.current) {
             const isMoon = dayT > 0.62;
-            sunIconRef.current.style.opacity = isMoon ? "1" : "1";
             sunIconRef.current.style.transform = isMoon ? "rotate(-30deg) scale(0.85)" : "none";
             sunIconRef.current.style.color = isMoon ? "#c6cede" : "#ffb35c";
           }
 
           // Fondu de fin : la nuit s'efface doucement vers le footer
           if (endFadeRef.current) {
-            const f = Math.min(1, Math.max(0, (progress - 0.945) / 0.05));
+            const f = Math.min(1, Math.max(0, (progress - 0.962) / 0.038));
             endFadeRef.current.style.opacity = String(f);
           }
 
@@ -253,19 +400,21 @@ export function HomeStage() {
              restent allumés : effet lanterne. */
           const heroShare = 1 / SECTION_COUNT;
           const toCenter = Math.min(1, Math.max(0, (progress - heroShare) / 0.1));
-          const xTarget = (small ? 0.55 : 2.2) * (1 - toCenter);
+          const xTarget = (small ? 0.5 : 2.45) * (1 - toCenter);
           maqX += (xTarget - maqX) * (reduced ? 1 : 0.06);
-          maq.position.x = maqX;
+          maq.position.x = maqX + maquetteX.value * 1.7;
           const op = maquetteOpacity.value;
           maquette.setGhost(1 - (1 - op) * toCenter);
+          maq.scale.setScalar(maquetteScale.value);
 
           /* Caméra : lente orbite + kick au cut. Le bâtiment, lui,
              ne bouge plus. Après le hero, la visée remonte : le
              siège descend vers le centre-bas du cadre. */
-          const azTarget = -0.42 + progress * 0.75 + (reduced ? 0 : cx * 0.06);
-          const elevTarget =
-            (small ? 0.55 : 0.52) - progress * 0.05 - (reduced ? 0 : cy * 0.04);
-          const radTarget = (small ? 19.5 : 16.2 + toCenter * 1.6) + progress * 0.6 - kick * 0.45;
+          const azTarget = -0.42 + progress * 0.75 + cx * 0.06 * anim;
+          const elevTarget = (small ? 0.56 : 0.5) - progress * 0.05 - cy * 0.04 * anim;
+          const radTarget =
+            (small ? 17.0 : 15.8 + toCenter * 1.0 + progress * 0.4) -
+            kick * 0.35 * anim;
           az += (azTarget - az) * 0.05;
           elev += (elevTarget - elev) * 0.05;
           rad += (radTarget - rad) * (reduced ? 1 : 0.08);
@@ -273,12 +422,12 @@ export function HomeStage() {
             cx += (tx - cx) * 0.04;
             cy += (ty - cy) * 0.04;
           }
-          const focusY = small ? 2.2 : 1.95 + toCenter * 0.75;
+          const focusY = small ? 1.75 : 1.55 + toCenter * 0.55;
           /* Sur mobile, la caméra suit le bâtiment : la tour reste
              entière et centrée. Sur grand écran, l'orbite reste
              centrée sur l'écran : le bâtiment se tient à droite
              pendant le hero, puis descend au centre-bas. */
-          const lookX = small ? maqX : 0;
+          const lookX = small ? maqX + maquetteX.value * 1.7 : 0;
           camera.position.set(
             lookX + Math.sin(az) * rad,
             focusY + Math.sin(elev) * rad,
@@ -286,6 +435,7 @@ export function HomeStage() {
           );
           camera.lookAt(lookX, focusY, 0);
 
+          maq.rotation.y = -Math.PI / 4 + Math.sin(clock.getElapsedTime() * 0.07) * 0.02 * anim;
           maquette.update(clock.getElapsedTime(), dayT);
           scene.background = maquette.sky;
           renderer.render(scene, camera);
@@ -319,76 +469,99 @@ export function HomeStage() {
     };
   }, []);
 
-  /* Le soir, le texte passe en clair. */
-  const isNight = (i: number) => i >= 5;
-
-  const dayVeil = (wide = false) =>
-    `absolute -inset-x-6 -inset-y-6 rounded-3xl bg-gradient-to-r ${
-      wide ? "from-[#eef1f6]/92 via-[#eef1f6]/72 to-[#eef1f6]/30" : "from-[#eef1f6]/88 via-[#eef1f6]/55 to-transparent"
-    } -z-10 backdrop-blur-[2px]`;
-  const nightVeil = (wide = false) =>
-    `absolute -inset-x-6 -inset-y-6 rounded-3xl bg-gradient-to-r ${
-      wide ? "from-[#0c1226]/95 via-[#0c1226]/80 to-[#0c1226]/40" : "from-[#0c1226]/95 via-[#0c1226]/75 to-transparent"
-    } -z-10 backdrop-blur-[2px]`;
-
-  const kickerCls = (i: number) =>
-    `mono-xs font-semibold ${isNight(i) ? "text-[#ffb35c]" : "text-[#b34a10]"}`;
-  const titleCls = (i: number) =>
-    `mt-3 font-display text-2xl font-extrabold leading-[1.08] sm:text-4xl ${
-      isNight(i) ? "text-[#f4f6fb]" : "text-[#0d1526]"
-    }`;
-  const bodyCls = (i: number) =>
-    `mt-4 max-w-md leading-relaxed ${isNight(i) ? "text-[#c6cede]" : "text-[#33415e]"}`;
-
-  const ctaCls = (i: number) =>
-    `pointer-events-auto inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] transition-transform hover:-translate-y-0.5 ${
-      isNight(i) ? "bg-[#ffb35c] text-[#1c1206]" : "bg-[#0d1526] text-white"
-    }`;
-
-  /* Rendu d'une section selon sa structure — chaque kind a sa
-     propre mise en page, rien ne se répète. */
+  /* ---------- Rendu d'une section ---------- */
   function renderSection(s: Section, i: number) {
     const active = chapter === i;
-    const cut = active ? "" : "hidden"; // cut net : visible ou pas, pas de fondu
+    const cut = active ? "" : "hidden";
+    const sectionProps = {
+      ref: (el: HTMLDivElement | null) => {
+        sectionRefs.current[i] = el;
+      },
+      "data-active": active ? "1" : "0",
+    };
 
     switch (s.kind) {
       case "hero":
         return (
-          <div key="hero" className={`absolute inset-x-0 bottom-0 pb-28 pt-28 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:pb-0 sm:left-10 sm:max-w-xl lg:left-20 lg:max-w-2xl ${cut}`}>
-            <div className={dayVeil()} aria-hidden="true" />
-            <div className="px-5 sm:px-0">
-              <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
-              <h2 className="mt-3 font-display text-3xl font-extrabold leading-[1.05] sm:text-5xl text-[#0d1526]">
-                {s.title}
-              </h2>
-              <p className="mt-4 max-w-md leading-relaxed text-[#33415e]">{s.text}</p>
-              <div className="mt-6">
-                <Link href={s.cta.href} className={`pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[#0d1526] px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-white transition-transform hover:-translate-y-0.5`}>
-                  {s.cta.label}
-                </Link>
-                {s.micro && <p className="mono-xs mt-2.5 text-[#5b6577]">{s.micro}</p>}
+          <div key="hero" {...sectionProps} className={`absolute inset-0 overflow-hidden ${cut}`}>
+            <div className="giant-num" style={{ right: "-5%", bottom: "-9%" }} aria-hidden="true">
+              KIND
+            </div>
+            <div className="relative flex h-full flex-col justify-end px-5 pb-40 pt-28 sm:justify-center sm:px-10 sm:pb-16 lg:px-16">
+              {/* Voile clair : le texte reste lisible sur la place sombre */}
+              <div
+                className="absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-[#e9eef7]/96 via-[#e9eef7]/70 to-transparent sm:inset-y-0 sm:left-0 sm:w-[54%] sm:bg-gradient-to-r"
+                aria-hidden="true"
+              />
+              <div className="relative max-w-[46rem]">
+                <p className="mono-xs ch-rise font-semibold text-accent" style={d(0)}>
+                  {s.clock} — {s.kicker}
+                </p>
+                <h1 className="mt-4 font-display text-[clamp(2.35rem,5.6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.035em] text-[#0d1526]">
+                  <MaskedWords text={s.title} base={90} step={55} />
+                </h1>
+                <p
+                  className="mt-6 max-w-lg ch-rise text-[0.98rem] leading-relaxed text-[#33415e] sm:text-[1.05rem]"
+                  style={d(520)}
+                >
+                  {s.text}
+                </p>
+                <div className="mt-8 ch-rise" style={d(660)}>
+                  <Link
+                    href={s.cta.href}
+                    className="group inline-flex items-center gap-3 rounded-full bg-[#0d1526] px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-white transition-transform hover:-translate-y-0.5"
+                  >
+                    {s.cta.label}
+                    <svg
+                      viewBox="0 0 20 20"
+                      className="size-4 transition-transform group-hover:translate-x-1"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 10h13m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </Link>
+                  {s.micro && <p className="mono-xs mt-3 text-[#5b6577]">{s.micro}</p>}
+                </div>
               </div>
+            </div>
+            <div className="absolute inset-x-0 bottom-0 border-t border-[#0d1526]/10 bg-[#f1f2f4]/75 py-3 backdrop-blur-[2px]">
+              <Marquee />
             </div>
           </div>
         );
 
       case "stats":
         return (
-          <div key="stats" className={`absolute inset-0 flex flex-col ${cut}`}>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f6]/85 via-transparent to-[#eef1f6]/70" aria-hidden="true" />
-            <div className="relative px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
-              <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
-              <h2 className={`${titleCls(i)} max-w-2xl`}>{s.title}</h2>
-              <p className="mono-xs mt-2 text-[#3c4a66]">{s.note}</p>
+          <div
+            key="stats"
+            {...sectionProps}
+            className={`absolute inset-0 overflow-hidden text-[#0d1526] ${cut}`}
+            style={LIGHT_BG}
+          >
+            <div className="giant-num giant-num--faint" style={{ right: "0%", top: "42%", fontSize: "clamp(6rem,17vw,15rem)" }} aria-hidden="true">
+              83%
             </div>
-            <div className="relative mt-auto px-5 pb-14 sm:px-10 lg:px-16">
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                {s.items.map((it) => (
-                  <div key={it.value} className="pointer-events-auto rounded-2xl border border-[#0d1526]/10 bg-[#eef1f6]/92 p-4 backdrop-blur-sm sm:p-5">
-                    <p className="font-display text-2xl font-extrabold tabnums leading-none text-[#0d1526] sm:text-4xl">
-                      {it.value}
+            <div className="relative flex h-full flex-col px-5 pb-12 pt-24 sm:px-10 sm:pt-20 lg:px-16">
+              <ChapterHead i={i} s={s} />
+              <h2 className="ch-parallax mt-8 max-w-4xl font-display text-[clamp(2.2rem,5.4vw,5.4rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
+                <MaskedWords text={s.title} base={120} step={50} />
+              </h2>
+              <p className="mono-xs mt-4 ch-rise" style={d(620)}>
+                {s.note}
+              </p>
+              <div className="mt-auto grid grid-cols-2 gap-x-5 gap-y-5 border-t border-[#0d1526]/15 pt-5 lg:grid-cols-4 lg:gap-x-8">
+                {s.items.map((it, k) => (
+                  <div key={it.value} className="ch-rise" style={d(700 + k * 90)}>
+                    <span className="mono-xs text-accent">0{k + 1}</span>
+                    <p className="mt-1 font-display text-[clamp(2rem,4.6vw,4.6rem)] font-extrabold leading-none tracking-[-0.04em]">
+                      <StatValue value={it.value} active={active} />
                     </p>
-                    <p className="mt-2 text-xs leading-snug text-[#33415e] sm:text-sm">{it.label}</p>
+                    <p className="mt-2 max-w-[16rem] text-xs leading-snug text-[#33415e] sm:text-sm">
+                      {it.label}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -398,34 +571,57 @@ export function HomeStage() {
 
       case "split":
         return (
-          <div key="split" className={`absolute inset-0 ${cut}`}>
-            <div className="absolute inset-0 bg-gradient-to-r from-[#eef1f6]/90 via-[#eef1f6]/45 to-transparent" aria-hidden="true" />
-            <div className="relative flex h-full flex-col px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
-              <div className="max-w-md">
-                <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
-                <h2 className={titleCls(i)}>{s.title}</h2>
-                <p className={bodyCls(i)}>{s.text}</p>
-                <div className="mt-5">
-                  <Link href={s.cta.href} className={ctaCls(i)}>{s.cta.label}</Link>
-                </div>
+          <div key="split" {...sectionProps} className={`absolute inset-0 flex flex-col overflow-hidden lg:flex-row ${cut}`}>
+            <div className="relative flex flex-col justify-between overflow-hidden bg-[#0d1526] px-5 pb-7 pt-24 text-[#f4f6fb] sm:px-10 sm:pt-20 lg:w-[43%] lg:px-12">
+              <div
+                className="giant-num giant-num--light giant-num--faint"
+                style={{ right: "-8%", bottom: "-18%", fontSize: "clamp(6rem,16vw,14rem)" }}
+                aria-hidden="true"
+              >
+                03
               </div>
-              <div className="mt-auto mb-14 hidden max-w-lg gap-2 self-end lg:flex lg:flex-col">
-                {s.bullets.map((b, k) => (
-                  <div key={b} className="pointer-events-auto flex items-start gap-3 rounded-xl border border-[#0d1526]/10 bg-[#eef1f6]/92 px-4 py-3 backdrop-blur-sm">
-                    <span className="font-mono text-[10px] font-bold tabnums text-[#b34a10]">0{k + 1}</span>
-                    <p className="text-sm leading-snug text-[#33415e]">{b}</p>
-                  </div>
-                ))}
+              <div className="relative">
+                <ChapterHead i={i} s={s} light />
+                <h2 className="mt-5 font-display text-[clamp(1.9rem,4.1vw,4.3rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
+                  <MaskedWords text={s.title} base={110} step={55} />
+                </h2>
+                <p
+                  className="mt-5 hidden max-w-md ch-rise text-[0.95rem] leading-relaxed text-[#c6cede] sm:block"
+                  style={d(520)}
+                >
+                  {s.text}
+                </p>
               </div>
-              <ul className="mt-6 mb-10 space-y-2 text-sm text-[#33415e] lg:hidden">
-                {s.bullets.map((b) => (
-                  <li key={b} className="flex items-start gap-2.5">
-                    <svg viewBox="0 0 20 20" className="mt-0.5 size-4 shrink-0 text-[#b34a10]" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                      <path d="M4 10.5 8 14.5 16 5.5" />
-                    </svg>
-                    {b}
-                  </li>
-                ))}
+              <Link
+                href={s.cta.href}
+                className="ch-rise mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-accent px-6 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-accent-ink transition-transform hover:-translate-y-0.5"
+                style={d(640)}
+              >
+                {s.cta.label}
+              </Link>
+            </div>
+            <div className="relative flex flex-1 flex-col justify-center bg-[#f1f2f4] px-5 py-6 sm:px-10 lg:px-12">
+              <ul>
+                {s.bullets.map((b, k) => {
+                  const [label, ...rest] = b.split(" — ");
+                  return (
+                    <li
+                      key={b}
+                      className="ch-rise flex items-start gap-4 border-t border-[#0d1526]/15 py-3.5 last:border-b sm:gap-5 sm:py-5"
+                      style={d(300 + k * 90)}
+                    >
+                      <span className="mt-1 font-mono text-[10px] font-bold tabnums text-accent">0{k + 1}</span>
+                      <div>
+                        <p className="font-heading text-[clamp(1.15rem,2.2vw,2.1rem)] font-bold leading-tight text-[#0d1526]">
+                          {label}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#33415e] sm:text-sm">
+                          {rest.join(" — ")}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
@@ -433,59 +629,108 @@ export function HomeStage() {
 
       case "grid":
         return (
-          <div key="grid" className={`absolute inset-0 flex flex-col ${cut}`}>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f6]/85 via-transparent to-[#eef1f6]/70" aria-hidden="true" />
-            <div className="relative flex flex-wrap items-end justify-between gap-3 px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
-              <div className="max-w-xl">
-                <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
-                <h2 className={titleCls(i)}>{s.title}</h2>
-              </div>
-              <Link href={s.cta.href} className={ctaCls(i)}>{s.cta.label}</Link>
+          <div
+            key="grid"
+            {...sectionProps}
+            className={`absolute inset-0 flex flex-col overflow-hidden text-[#0d1526] ${cut}`}
+            style={LIGHT_BG}
+          >
+            <div className="giant-num giant-num--faint" style={{ left: "-5%", top: "10%", fontSize: "clamp(7rem,20vw,18rem)" }} aria-hidden="true">
+              04
             </div>
-            <div className="relative mt-auto px-5 pb-14 sm:px-10 lg:px-16">
-              <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
-                {s.cards.map((card) => (
-                  <Link
-                    key={card.tag}
-                    href={card.href}
-                    className="pointer-events-auto group rounded-2xl border border-[#0d1526]/10 bg-[#eef1f6]/92 p-5 backdrop-blur-sm"
-                  >
-                    <p className="mono-xs text-[#b34a10]">{card.tag}</p>
-                    <p className="mt-2 font-heading text-xl font-bold text-[#0d1526] group-hover:text-[#b34a10]">
-                      {card.title}
-                    </p>
-                    <p className="mt-2 text-sm leading-snug text-[#33415e]">{card.text}</p>
-                  </Link>
-                ))}
+            <div className="relative px-5 pt-24 sm:px-10 sm:pt-20 lg:px-16">
+              <ChapterHead i={i} s={s} />
+              <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+                <h2 className="max-w-2xl font-display text-[clamp(1.85rem,4.1vw,4.1rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
+                  <MaskedWords text={s.title} base={100} step={50} />
+                </h2>
+                <Link
+                  href={s.cta.href}
+                  className="ch-rise inline-flex items-center gap-2 rounded-full border border-[#0d1526]/20 px-5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d1526] transition-colors hover:border-accent hover:text-accent"
+                  style={d(520)}
+                >
+                  {s.cta.label}
+                </Link>
               </div>
+            </div>
+            <div className="no-scrollbar relative mt-6 flex flex-1 snap-x snap-mandatory gap-0 overflow-x-auto border-t border-[#0d1526]/15 pb-6 md:grid md:grid-cols-3 md:overflow-visible">
+              {s.cards.map((card, k) => (
+                <Link
+                  key={card.tag}
+                  href={card.href}
+                  className="group relative flex min-w-[78vw] snap-start flex-col justify-between border-b border-[#0d1526]/15 px-5 py-6 last:border-b-0 ch-clip md:min-w-0 md:border-b-0 md:border-r md:px-8 md:py-9 md:last:border-r-0"
+                  style={d(360 + k * 120)}
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="font-display text-[clamp(3rem,7vw,7.5rem)] font-extrabold leading-none text-[#0d1526]/12 transition-colors group-hover:text-accent">
+                        0{k + 1}
+                      </span>
+                      <span className="mono-xs text-accent">{card.tag}</span>
+                    </div>
+                    <h3 className="mt-5 font-display text-[clamp(1.9rem,3.6vw,3.6rem)] font-extrabold leading-none tracking-[-0.02em]">
+                      {card.title}
+                    </h3>
+                  </div>
+                  <div className="mt-8">
+                    <p className="max-w-sm text-sm leading-relaxed text-[#33415e]">{card.text}</p>
+                    <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0d1526]/55 transition-colors group-hover:text-accent">
+                      {lang === "fr" ? "Découvrir" : "Explore"}
+                      <svg viewBox="0 0 20 20" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                        <path d="M3 10h13m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         );
 
       case "timeline":
         return (
-          <div key="timeline" className={`absolute inset-0 flex flex-col ${cut}`}>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f6]/88 via-[#eef1f6]/35 to-[#eef1f6]/92" aria-hidden="true" />
-            <div className="relative px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
-              <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
-              <h2 className={titleCls(i)}>{s.title}</h2>
+          <div
+            key="timeline"
+            {...sectionProps}
+            className={`absolute inset-0 overflow-hidden text-[#f4f6fb] ${cut}`}
+            style={DARK_BG}
+          >
+            <div
+              className="giant-num giant-num--light giant-num--faint"
+              style={{ right: "0%", top: "34%", fontSize: "clamp(5rem,12vw,11rem)" }}
+              aria-hidden="true"
+            >
+              15:00
             </div>
-            <div className="no-scrollbar relative mt-auto mb-14 overflow-x-auto px-5 pb-4 sm:px-10 lg:px-16">
-              <div className="min-w-max rounded-2xl bg-[#eef1f6]/85 p-5 backdrop-blur-[3px] lg:min-w-0">
-              <div className="grid min-w-[860px] grid-cols-5 gap-4 lg:min-w-0">
-                {s.steps.map((st, k) => (
-                  <div key={st.title} className="pointer-events-auto">
-                    <div className="flex items-center gap-2" aria-hidden="true">
-                      <span className="flex size-7 items-center justify-center rounded-full bg-[#0d1526] font-mono text-[10px] font-bold text-white">
+            <div className="relative flex h-full flex-col px-5 pb-12 pt-24 sm:px-10 sm:pt-20 lg:px-16">
+              <ChapterHead i={i} s={s} light />
+              <h2 className="ch-parallax mt-6 max-w-4xl font-display text-[clamp(1.95rem,4.8vw,4.8rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
+                <MaskedWords text={s.title} base={110} step={55} />
+              </h2>
+              <div className="mt-8 border-y border-white/10 py-3">
+                <Marquee light items={["Diagnostic", "Plan", "Construction", "Vie", "Croissance"]} />
+              </div>
+              <div className="relative my-auto">
+                <div
+                  className="ch-draw h-px w-full bg-gradient-to-r from-accent via-white/45 to-transparent"
+                  style={d(400)}
+                  aria-hidden="true"
+                />
+                <ol className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-5 sm:gap-4">
+                  {s.steps.map((st, k) => (
+                    <li key={st.title} className="relative ch-rise pt-5" style={d(460 + k * 110)}>
+                      <span
+                        className="absolute left-0 top-[-3px] size-1.5 rounded-full bg-accent"
+                        aria-hidden="true"
+                      />
+                      <span className="font-display text-[clamp(1.9rem,4.1vw,3.5rem)] font-extrabold leading-none text-accent">
                         {String(k + 1).padStart(2, "0")}
                       </span>
-                      <span className={`h-px flex-1 ${k < s.steps.length - 1 ? "bg-[#0d1526]/25" : "bg-transparent"}`} />
-                    </div>
-                    <p className="mt-3 font-heading text-[1rem] font-bold text-[#0d1526]">{st.title}</p>
-                    <p className="mt-1.5 text-xs font-medium leading-snug text-[#26304e] sm:text-sm">{st.text}</p>
-                  </div>
-                ))}
-              </div>
+                      <p className="mt-2 font-heading text-[1rem] font-bold leading-tight">{st.title}</p>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#a7b2c7] sm:text-sm">{st.text}</p>
+                    </li>
+                  ))}
+                </ol>
               </div>
             </div>
           </div>
@@ -493,47 +738,97 @@ export function HomeStage() {
 
       case "quote":
         return (
-          <div key="quote" className={`absolute inset-0 flex flex-col items-center justify-start ${cut}`}>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0c1226]/78 via-[#0c1226]/40 to-[#0c1226]/60" aria-hidden="true" />
-            <figure className="relative mt-20 max-w-3xl rounded-3xl bg-[#0c1226]/78 px-8 py-8 text-center backdrop-blur-[3px] sm:mt-24 sm:px-12">
-              <p className="mono-xs font-semibold text-[#ffb35c]">{s.clock} — {s.kicker}</p>
-              <blockquote className="mt-5 font-display text-xl font-bold leading-snug text-[#f4f6fb] sm:text-3xl">
-                «&nbsp;{s.quote}&nbsp;»
+          <div
+            key="quote"
+            {...sectionProps}
+            className={`absolute inset-0 overflow-hidden bg-[#191009] text-[#f4f6fb] ${cut}`}
+          >
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse 72% 62% at 50% 38%, rgba(255,138,42,0.30), transparent 72%)",
+              }}
+              aria-hidden="true"
+            />
+            <div className="giant-num giant-num--light" style={{ left: "-4%", top: "-10%" }} aria-hidden="true">
+              «
+            </div>
+            <div className="relative flex h-full flex-col items-center justify-center px-5 py-24 text-center sm:px-10">
+              <p className="mono-xs ch-rise font-semibold text-accent" style={d(0)}>
+                {s.clock} — {s.kicker}
+              </p>
+              <blockquote className="mt-6 max-w-5xl font-display text-[clamp(1.5rem,4.3vw,4.3rem)] font-bold leading-[1.06] tracking-[-0.025em]">
+                <MaskedWords text={`« ${s.quote} »`} base={120} step={32} />
               </blockquote>
-              <figcaption className="mt-5">
-                <p className="font-heading text-sm font-bold text-[#f4f6fb]">{s.author}</p>
+              <figcaption className="mt-8 ch-rise" style={d(820)}>
+                <p className="font-heading text-[1rem] font-bold">{s.author}</p>
                 <p className="mono-xs mt-1 text-[#c6cede]">{s.role}</p>
               </figcaption>
-              <Link href={s.cta.href} className={`mt-7 ${ctaCls(i)}`}>{s.cta.label}</Link>
-            </figure>
+              <Link
+                href={s.cta.href}
+                className="mt-8 inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#f4f6fb] transition-colors hover:border-accent hover:text-accent"
+                style={d(920)}
+              >
+                {s.cta.label}
+              </Link>
+            </div>
           </div>
         );
 
       case "table":
         return (
-          <div key="table" className={`absolute inset-0 flex flex-col items-center ${cut}`}>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0c1226]/80 via-[#0c1226]/35 to-[#0c1226]/60" aria-hidden="true" />
-            <div className="relative mt-28 w-full max-w-4xl px-5 sm:mt-24">
-              <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
-              <h2 className={`${titleCls(i)} text-center sm:text-3xl`}>{s.title}</h2>
-              <div className="no-scrollbar mt-8 overflow-x-auto rounded-2xl border border-white/15 bg-[#0c1226]/70 backdrop-blur-sm">
-                <table className="w-full min-w-[560px] text-left">
+          <div
+            key="table"
+            {...sectionProps}
+            className={`absolute inset-0 flex flex-col overflow-hidden text-[#f4f6fb] ${cut}`}
+            style={DARK_BG}
+          >
+            <div
+              className="giant-num giant-num--light giant-num--faint"
+              style={{ right: "0%", top: "22%", fontSize: "clamp(5rem,12vw,11rem)" }}
+              aria-hidden="true"
+            >
+              18:40
+            </div>
+            <div className="relative px-5 pt-24 sm:px-10 sm:pt-20 lg:px-16">
+              <ChapterHead i={i} s={s} light />
+              <h2 className="ch-parallax mt-6 max-w-4xl font-display text-[clamp(1.85rem,4.3vw,4.3rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
+                <MaskedWords text={s.title} base={110} step={50} />
+              </h2>
+            </div>
+            <div className="relative my-auto px-5 pb-8 sm:px-10 lg:px-16">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[640px] border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-white/15">
+                    <tr className="border-b border-white/20">
                       {s.columns.map((col, k) => (
-                        <th key={k} className={`px-3 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] sm:px-4 sm:text-xs ${k === 3 ? "text-[#ffb35c]" : "text-[#c6cede]"}`}>
+                        <th
+                          key={k}
+                          className={`px-3 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.16em] sm:px-4 sm:text-xs ${
+                            k === 3 ? "text-accent" : "text-[#a7b2c7]"
+                          }`}
+                        >
                           {col}
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {s.rows.map((row) => (
-                      <tr key={row[0]} className="border-b border-white/8 last:border-0">
-                        <th scope="row" className="px-3 py-2.5 text-xs font-semibold text-[#c6cede] sm:px-4 sm:text-sm">{row[0]}</th>
-                        <td className="px-3 py-2.5 text-xs text-[#93a0b8] sm:px-4 sm:text-sm">{row[1]}</td>
-                        <td className="px-3 py-2.5 text-xs text-[#93a0b8] sm:px-4 sm:text-sm">{row[2]}</td>
-                        <td className="px-3 py-2.5 text-xs font-semibold text-[#f4f6fb] sm:px-4 sm:text-sm">{row[3]}</td>
+                    {s.rows.map((row, k) => (
+                      <tr
+                        key={row[0]}
+                        className="ch-rise border-b border-white/10 last:border-0"
+                        style={d(320 + k * 75)}
+                      >
+                        <th scope="row" className="px-3 py-4 text-xs font-semibold text-[#f4f6fb] sm:px-4 sm:text-sm">
+                          {row[0]}
+                        </th>
+                        <td className="px-3 py-4 text-xs text-[#a7b2c7] sm:px-4 sm:text-sm">{row[1]}</td>
+                        <td className="px-3 py-4 text-xs text-[#a7b2c7] sm:px-4 sm:text-sm">{row[2]}</td>
+                        <td className="bg-accent/10 px-3 py-4 text-xs font-semibold text-accent sm:px-4 sm:text-sm">
+                          {row[3]}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -545,44 +840,68 @@ export function HomeStage() {
 
       case "faq":
         return (
-          <div key="faq" className={`absolute inset-0 ${cut}`}>
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0c1226]/92 via-[#0c1226]/70 to-transparent" aria-hidden="true" />
-            <div className="relative h-full px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
-              <div className="max-w-xl">
-                <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
-                <h2 className={titleCls(i)}>{s.title}</h2>
-                <div className="mt-6 space-y-2">
-                  {s.items.map((item, k) => (
+          <div
+            key="faq"
+            {...sectionProps}
+            className={`absolute inset-0 overflow-hidden text-[#f4f6fb] ${cut}`}
+            style={DARK_BG}
+          >
+            <div className="grid h-full grid-cols-1 lg:grid-cols-[43%_57%]">
+              <div className="relative flex flex-col justify-between overflow-hidden px-5 pb-5 pt-24 sm:px-10 sm:pt-20 lg:px-12">
+                <div className="relative">
+                  <ChapterHead i={i} s={s} light />
+                  <h2 className="mt-5 font-display text-[clamp(1.95rem,4.3vw,4.3rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
+                    <MaskedWords text={s.title} base={110} step={55} />
+                  </h2>
+                </div>
+                <span
+                  className="giant-num giant-num--light giant-num--faint"
+                  style={{ right: "-8%", bottom: "-20%", fontSize: "clamp(8rem,22vw,20rem)" }}
+                  aria-hidden="true"
+                >
+                  ?
+                </span>
+              </div>
+              <div className="relative flex flex-col justify-center px-5 py-7 sm:px-10 lg:px-12">
+                {s.items.map((item, k) => {
+                  const open = faqOpen === k;
+                  return (
                     <div
                       key={item.q}
-                      className={`pointer-events-auto rounded-xl border transition-colors ${
-                        faqOpen === k ? "border-[#ffb35c]/60 bg-[#0c1226]/80" : "border-white/15 bg-[#0c1226]/60"
-                      }`}
+                      className="ch-rise border-t border-white/15 last:border-b"
+                      style={d(300 + k * 90)}
                     >
                       <button
                         type="button"
-                        onClick={() => setFaqOpen(faqOpen === k ? -1 : k)}
-                        aria-expanded={faqOpen === k}
-                        className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left"
+                        onClick={() => setFaqOpen(open ? -1 : k)}
+                        aria-expanded={open}
+                        className="flex w-full items-center justify-between gap-5 py-4 text-left sm:py-5"
                       >
-                        <span className="text-sm font-semibold text-[#f4f6fb] sm:text-[1rem]">{item.q}</span>
-                        <svg
-                          viewBox="0 0 20 20"
-                          className={`size-4 shrink-0 text-[#ffb35c] transition-transform duration-300 ${faqOpen === k ? "rotate-45" : ""}`}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
+                        <span className="font-heading text-[clamp(0.95rem,1.45vw,1.28rem)] font-semibold leading-snug">
+                          {item.q}
+                        </span>
+                        <span
+                          className={`relative flex size-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
+                            open ? "rotate-45 border-accent bg-accent text-accent-ink" : "border-white/25 text-accent"
+                          }`}
                           aria-hidden="true"
                         >
-                          <path d="M10 4v12M4 10h12" strokeLinecap="round" />
-                        </svg>
+                          <svg viewBox="0 0 20 20" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5">
+                            <path d="M10 4v12M4 10h12" strokeLinecap="round" />
+                          </svg>
+                        </span>
                       </button>
-                      {faqOpen === k && (
-                        <p className="px-4 pb-4 text-sm leading-relaxed text-[#c6cede]">{item.a}</p>
-                      )}
+                      <div
+                        className="grid transition-[grid-template-rows] duration-500 ease-out"
+                        style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
+                      >
+                        <div className="overflow-hidden">
+                          <p className="max-w-xl pb-5 text-sm leading-relaxed text-[#a7b2c7]">{item.a}</p>
+                        </div>
+                      </div>
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -590,29 +909,69 @@ export function HomeStage() {
 
       case "cta":
         return (
-          <div key="cta" className={`absolute inset-0 flex flex-col items-center justify-center ${cut}`}>
+          <div
+            key="cta"
+            {...sectionProps}
+            className={`absolute inset-0 overflow-hidden bg-[#070c16] text-[#f4f6fb] ${cut}`}
+          >
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 62% 55% at 50% 52%, rgba(10,16,32,0.92), rgba(10,16,32,0.66))",
+                  "radial-gradient(ellipse 58% 55% at 50% 46%, rgba(255,179,92,0.26), transparent 72%)",
               }}
               aria-hidden="true"
             />
-            <div className="relative max-w-2xl px-6 text-center">
-              <p className="mono-xs font-semibold text-[#ffb35c]">{s.clock} — {s.kicker}</p>
-              <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.05] text-[#f4f6fb] sm:text-6xl">
-                {s.title}
+            <div
+              className="ch-spin absolute left-1/2 top-1/2 size-[80vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/8"
+              aria-hidden="true"
+            />
+            <div
+              className="absolute left-1/2 top-1/2 size-[58vmin] -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/15"
+              aria-hidden="true"
+            />
+            <div
+              className="giant-num giant-num--light giant-num--faint"
+              style={{ left: "-6%", bottom: "-18%", fontSize: "clamp(6rem,16vw,14rem)" }}
+              aria-hidden="true"
+            >
+              21:20
+            </div>
+            <div className="relative flex h-full flex-col items-center justify-center px-5 py-24 text-center">
+              <p className="mono-xs ch-rise font-semibold text-accent" style={d(0)}>
+                {s.clock} — {s.kicker}
+              </p>
+              <h2 className="mt-5 max-w-5xl font-display text-[clamp(2.3rem,6.8vw,6.8rem)] font-extrabold leading-[0.92] tracking-[-0.04em]">
+                <MaskedWords text={s.title} base={120} step={65} />
               </h2>
-              <p className="mx-auto mt-5 max-w-md leading-relaxed text-[#c6cede]">{s.text}</p>
-              <div className="mt-8">
+              <p
+                className="mx-auto mt-6 max-w-xl ch-rise text-[0.98rem] leading-relaxed text-[#c6cede] sm:text-[1.05rem]"
+                style={d(760)}
+              >
+                {s.text}
+              </p>
+              <div className="mt-9 ch-rise" style={d(900)}>
                 <Link
                   href={s.cta.href}
-                  className="pointer-events-auto inline-flex items-center gap-3 rounded-full bg-[#ffb35c] px-9 py-4.5 font-mono text-sm font-bold uppercase tracking-[0.12em] text-[#1c1206] transition-transform hover:-translate-y-1"
+                  className="group inline-flex items-center gap-3 rounded-full bg-accent px-9 py-4 font-mono text-xs font-bold uppercase tracking-[0.16em] text-accent-ink transition-transform hover:-translate-y-1 sm:text-sm"
                 >
                   {s.cta.label}
+                  <svg
+                    viewBox="0 0 20 20"
+                    className="size-4 transition-transform group-hover:translate-x-1"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 10h13m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </Link>
+                {s.micro && <p className="mono-xs mt-4 text-[#8b96ab]">{s.micro}</p>}
               </div>
+            </div>
+            <div className="absolute inset-x-0 bottom-0 border-t border-white/10 bg-black/20 py-3">
+              <Marquee light />
             </div>
           </div>
         );
@@ -636,11 +995,18 @@ export function HomeStage() {
 
         {/* L'horloge de la journée — à gauche sur mobile, en haut à
             droite sur grand écran */}
-        <div className={`absolute left-4 top-20 z-20 text-left transition-opacity duration-700 sm:left-auto sm:right-8 sm:text-right ${ready || failed ? "opacity-100" : "opacity-0"}`}>
-          <span ref={clockRef} className="font-mono text-2xl font-bold tabnums tracking-tight text-[#101a30] mix-blend-multiply">
+        <div
+          className={`absolute left-4 top-24 z-20 text-left transition-opacity duration-700 sm:left-auto sm:right-8 sm:top-20 sm:text-right ${
+            ready || failed ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <span
+            ref={clockRef}
+            className="font-mono text-2xl font-bold tabnums tracking-tight text-[#101a30] mix-blend-multiply"
+          >
             07:40
           </span>
-          <p ref={clockHintRef} className="mono-xs mt-0.5 text-[#3c4a66] mix-blend-multiply">
+          <p ref={clockHintRef} className="mono-xs mt-0.5 hidden text-[#3c4a66] mix-blend-multiply sm:block">
             {CONTENT[lang].landing.clockHint}
           </p>
         </div>
@@ -650,9 +1016,26 @@ export function HomeStage() {
           {sections.map((s, i) => renderSection(s, i))}
         </div>
 
+        {/* Rail des chapitres */}
+        <div
+          className="absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 flex-col items-center gap-1.5 lg:flex"
+          aria-hidden="true"
+        >
+          {sections.map((_, k) => (
+            <span
+              key={k}
+              className={`h-1.5 w-6 rounded-full transition-all duration-500 ${
+                chapter === k
+                  ? "w-9 bg-accent"
+                  : "bg-white/40 mix-blend-difference"
+              }`}
+            />
+          ))}
+        </div>
+
         {/* Indication de scroll (hero uniquement) */}
         <div
-          className={`absolute bottom-6 left-1/2 z-10 -translate-x-1/2 transition-opacity duration-500 ${
+          className={`absolute bottom-20 left-1/2 z-10 -translate-x-1/2 transition-opacity duration-500 ${
             chapter === 0 ? "opacity-100" : "opacity-0"
           }`}
           aria-hidden="true"
@@ -692,10 +1075,19 @@ export function HomeStage() {
           </div>
         </div>
 
+        {/* Transition de chapitre : store qui se lève */}
+        {wipe > 0 && (
+          <div key={`wipe-${wipe}`} className="ch-wipe" aria-hidden="true">
+            {Array.from({ length: 6 }).map((_, k) => (
+              <span key={k} style={{ "--i": k } as CSSProperties} />
+            ))}
+          </div>
+        )}
+
         {/* Fondu de fin : la scène nocturne rejoint le footer sans coupure */}
         <div
           ref={endFadeRef}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-44 bg-gradient-to-b from-transparent to-base opacity-0"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-28 bg-gradient-to-b from-transparent to-base opacity-0"
           aria-hidden="true"
         />
       </div>

@@ -346,6 +346,201 @@ html.js .reveal.revealed {
   transform: rotate(-90deg);
 }
 
+/* =====================================================================
+   Chapitres — mouvements d'entrée, transition en store, parallaxe.
+   --anim (0..1) est posé sur <html> par le widget de préférences ;
+   0 fige tout (aucune animation, aucun déplacement).
+   --u (0..1) est la progression à l'intérieur du chapitre, posée sur
+   chaque section par la boucle de scroll.
+   ===================================================================== */
+:root {
+  --anim: 1;
+}
+
+[data-anim="0"] .ch-rise,
+[data-anim="0"] .ch-mask > *,
+[data-anim="0"] .ch-word > span,
+[data-anim="0"] .ch-clip,
+[data-anim="0"] .ch-pop,
+[data-anim="0"] .ch-draw,
+[data-anim="0"] .ch-wipe,
+[data-anim="0"] .ch-parallax,
+[data-anim="0"] .ch-spin {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+
+.ch-rise {
+  opacity: 0;
+  animation: ch-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+  will-change: transform, opacity;
+}
+@keyframes ch-rise {
+  from { opacity: 0; transform: translate3d(0, calc(42px * var(--anim)), 0); }
+  to { opacity: 1; transform: none; }
+}
+
+.ch-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.ch-mask > * {
+  display: block;
+  transform: translate3d(0, 112%, 0);
+  animation: ch-mask 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+  will-change: transform;
+}
+@keyframes ch-mask {
+  to { transform: none; }
+}
+
+/* Mot masqué (titres découpés mot à mot) */
+.ch-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.ch-word > span {
+  display: inline-block;
+  transform: translate3d(0, 112%, 0);
+  animation: ch-mask 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+  will-change: transform;
+}
+
+.ch-clip {
+  animation: ch-clip 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+  will-change: clip-path, opacity;
+}
+@keyframes ch-clip {
+  from { clip-path: inset(0 0 100% 0); opacity: 0; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+.ch-pop {
+  animation: ch-pop 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes ch-pop {
+  from { opacity: 0; transform: scale(0.86) translate3d(0, calc(12px * var(--anim)), 0); }
+  to { opacity: 1; transform: none; }
+}
+
+.ch-draw {
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: ch-draw 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+  will-change: transform;
+}
+@keyframes ch-draw {
+  to { transform: scaleX(1); }
+}
+
+.ch-spin {
+  animation: ch-spin 26s linear infinite;
+}
+@keyframes ch-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Parallaxe interne au chapitre (pilotée par --u) */
+.ch-parallax {
+  transform: translate3d(0, calc(var(--u, 0) * -26px), 0);
+  will-change: transform;
+}
+
+/* Grand numéro / mot de fond */
+.giant-num {
+  position: absolute;
+  z-index: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(9rem, 30vw, 28rem);
+  line-height: 0.78;
+  letter-spacing: -0.05em;
+  color: rgba(13, 21, 38, 0.15);
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+  pointer-events: none;
+  user-select: none;
+  transform: translate3d(0, calc(var(--u, 0) * 70px), 0);
+  will-change: transform;
+}
+.giant-num--light {
+  color: rgba(244, 246, 251, 0.17);
+}
+.giant-num--faint {
+  color: rgba(13, 21, 38, 0.09);
+}
+.giant-num--light.giant-num--faint {
+  color: rgba(244, 246, 251, 0.1);
+}
+
+/* Bandeau défilant */
+.ch-marquee {
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+/* Transition entre chapitres : store vertical qui se lève. */
+.ch-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ch-wipe > span {
+  position: relative;
+  flex: 1 1 0;
+  background: var(--wipe, #0d1526);
+  animation: ch-wipe 0.68s cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation-delay: calc(var(--i, 0) * 42ms);
+  will-change: transform;
+}
+.ch-wipe > span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--c-accent);
+}
+@keyframes ch-wipe {
+  0% { transform: translateY(0); }
+  38% { transform: translateY(0); }
+  100% { transform: translateY(-101%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-rise,
+  .ch-mask > *,
+  .ch-word > span,
+  .ch-clip,
+  .ch-pop,
+  .ch-draw,
+  .ch-wipe,
+  .ch-parallax,
+  .ch-spin {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
+
 /* ---------- Scrollbar ---------- */
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: var(--c-base); }

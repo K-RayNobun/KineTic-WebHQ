@@ -24,18 +24,34 @@ import {
 
 export type Lang = "fr" | "en";
 
-/* Partagé avec la scène 3D : lu à chaque image, sans re-render.
-   Amoré avant la première peinture par le script du layout. */
+/* Valeurs partagées avec la scène 3D : lues à chaque image, sans
+   re-render. Amorcées avant la première peinture par le script du
+   layout (window.__kind*). */
 export const maquetteOpacity = { value: 0.75 };
+/** Échelle de la maquette (1 = taille d'origine). Défaut : 60 %. */
+export const maquetteScale = { value: 0.6 };
+/** Décalage horizontal de la maquette, -1 (gauche) → +1 (droite). */
+export const maquetteX = { value: 0 };
+/** Intensité des animations de la page : 0 = figé, 1 = plein. */
+export const sceneAnim = { value: 1 };
 
 const clampOpacity = (v: unknown) =>
   typeof v === "number" && v >= 0.3 && v <= 1 ? v : 0.75;
+const clampScale = (v: unknown) =>
+  typeof v === "number" && v >= 0.3 && v <= 1 ? v : 0.6;
+const clampPosX = (v: unknown) =>
+  typeof v === "number" && v >= -1 && v <= 1 ? v : 0;
+const clampAnim = (v: unknown) =>
+  typeof v === "number" && v >= 0 && v <= 1 ? v : 1;
 
 type Prefs = {
   lang: Lang;
   palette: number;
   typography: number;
   opacity: number;
+  scale: number;
+  posX: number;
+  anim: number;
 };
 
 type PrefsContextValue = Prefs & {
@@ -43,11 +59,22 @@ type PrefsContextValue = Prefs & {
   setPalette: (p: number) => void;
   setTypography: (t: number) => void;
   setOpacity: (o: number) => void;
+  setScale: (s: number) => void;
+  setPosX: (x: number) => void;
+  setAnim: (a: number) => void;
 };
 
 const PrefsContext = createContext<PrefsContextValue | null>(null);
 
-const DEFAULTS: Prefs = { lang: "fr", palette: 1, typography: 1, opacity: 0.75 };
+const DEFAULTS: Prefs = {
+  lang: "fr",
+  palette: 1,
+  typography: 1,
+  opacity: 0.75,
+  scale: 0.6,
+  posX: 0,
+  anim: 1,
+};
 
 function readStored(): Prefs {
   try {
@@ -60,6 +87,9 @@ function readStored(): Prefs {
       typography:
         typeof p.typography === "number" && p.typography >= 1 && p.typography <= 4 ? p.typography : 1,
       opacity: clampOpacity(p.opacity),
+      scale: clampScale(p.scale),
+      posX: clampPosX(p.posX),
+      anim: clampAnim(p.anim),
     };
   } catch {
     return DEFAULTS;
@@ -75,6 +105,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     const stored = readStored();
     setPrefs(stored);
     maquetteOpacity.value = stored.opacity;
+    maquetteScale.value = stored.scale;
+    maquetteX.value = stored.posX;
+    sceneAnim.value = stored.anim;
   }, []);
 
   /* Toute modification : état + attributs <html> + persistance. */
@@ -83,7 +116,12 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     root.setAttribute("data-palette", String(next.palette));
     root.setAttribute("data-typography", String(next.typography));
     root.setAttribute("lang", next.lang);
+    root.setAttribute("data-anim", next.anim <= 0.001 ? "0" : "1");
+    root.style.setProperty("--anim", String(next.anim));
     maquetteOpacity.value = next.opacity;
+    maquetteScale.value = next.scale;
+    maquetteX.value = next.posX;
+    sceneAnim.value = next.anim;
     try {
       localStorage.setItem("kind-prefs", JSON.stringify(next));
     } catch {
@@ -122,6 +160,27 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
           return next;
         });
       },
+      setScale: (scale) => {
+        setPrefs((p) => {
+          const next = { ...p, scale: clampScale(scale) };
+          apply(next);
+          return next;
+        });
+      },
+      setPosX: (posX) => {
+        setPrefs((p) => {
+          const next = { ...p, posX: clampPosX(posX) };
+          apply(next);
+          return next;
+        });
+      },
+      setAnim: (anim) => {
+        setPrefs((p) => {
+          const next = { ...p, anim: clampAnim(anim) };
+          apply(next);
+          return next;
+        });
+      },
     }),
     [prefs, apply]
   );
@@ -149,8 +208,31 @@ export const TYPOGRAPHY_LABELS: Record<Lang, string[]> = {
 
 export const TYPOGRAPHY_SAMPLES = ["Aa", "Aa", "Aa", "Aa"];
 
-/* Libellés du curseur d'opacité du bâtiment. */
+/* Libellés des curseurs de la scène 3D. */
 export const OPACITY_LABELS = {
   fr: { title: "Bâtiment — opacité", hint: "Plus le curseur est haut, plus le siège est opaque" },
   en: { title: "Building — opacity", hint: "The higher, the more solid the headquarters" },
+} as const;
+
+export const SCENE_LABELS = {
+  fr: {
+    title: "Scène & mouvements",
+    anim: "Animations",
+    animHint: "Amplitude des transitions et des parallaxe",
+    scale: "Taille du bâtiment",
+    scaleHint: "Échelle de la maquette dans la scène",
+    pos: "Position horizontale",
+    posHint: "Glisse le bâtiment à gauche ou à droite",
+    center: "Centré",
+  },
+  en: {
+    title: "Scene & motion",
+    anim: "Animations",
+    animHint: "Amplitude of transitions and parallax",
+    scale: "Building size",
+    scaleHint: "Scale of the model in the scene",
+    pos: "Horizontal position",
+    posHint: "Slide the building left or right",
+    center: "Centered",
+  },
 } as const;

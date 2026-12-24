@@ -50,8 +50,9 @@ export const metadata: Metadata = {
     "KIND construit et fait vivre le siège digital de votre entreprise : diagnostic gratuit en 3 minutes, sites web, contenus, réseaux sociaux. Douala, Cameroun.",
 };
 
-/* Restaure les préférences (palette, typo, langue, opacité du bâtiment)
-   avant la première peinture pour éviter tout flash. */
+/* Restaure les préférences (palette, typo, langue, opacité, taille,
+   position, animations) avant la première peinture pour éviter tout
+   flash et toute animation de démarrage parasites. */
 const prefsBoot = `(function(){try{
   var p = JSON.parse(localStorage.getItem("kind-prefs") || "{}");
   var r = document.documentElement;
@@ -59,8 +60,17 @@ const prefsBoot = `(function(){try{
   r.setAttribute("data-typography", p.typography >= 1 && p.typography <= 4 ? p.typography : "1");
   if (p.lang === "en" || p.lang === "fr") r.setAttribute("lang", p.lang);
   window.__kindOpacity = (typeof p.opacity === "number" && p.opacity >= 0.3 && p.opacity <= 1) ? p.opacity : 0.75;
+  window.__kindScale = (typeof p.scale === "number" && p.scale >= 0.3 && p.scale <= 1) ? p.scale : 0.6;
+  window.__kindX = (typeof p.posX === "number" && p.posX >= -1 && p.posX <= 1) ? p.posX : 0;
+  var anim = (typeof p.anim === "number" && p.anim >= 0 && p.anim <= 1) ? p.anim : 1;
+  window.__kindAnim = anim;
+  r.setAttribute("data-anim", anim <= 0.001 ? "0" : "1");
+  r.style.setProperty("--anim", String(anim));
 }catch(e){
   window.__kindOpacity = 0.75;
+  window.__kindScale = 0.6;
+  window.__kindX = 0;
+  window.__kindAnim = 1;
 }})();`;
 
 export default function RootLayout({
