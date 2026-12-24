@@ -19,9 +19,9 @@ import { CONTENT } from "@/lib/content";
 
 const SWATCHES: Array<{ base: string; accent: string }> = [
   { base: "#f1f2f4", accent: "#f07d1e" }, // 1 Bureau
-  { base: "#0f1522", accent: "#ffb35c" }, // 2 Bleu nuit
-  { base: "#101d15", accent: "#d3a95c" }, // 3 Vert forêt
-  { base: "#111113", accent: "#ffd400" }, // 4 Jaune signal
+  { base: "#f7f3ea", accent: "#d8432c" }, // 2 Papier
+  { base: "#eef3fa", accent: "#2563eb" }, // 3 Azur
+  { base: "#edf5f0", accent: "#0c9a68" }, // 4 Menthe
 ];
 
 function Slider({

@@ -10,9 +10,9 @@
    Le tout piloté par le widget de préférences (localStorage).
    ===================================================================== */
 
-/* ---------- Palettes (jour) ----------
-   Quatre ambiances franchement différentes : lumière de bureau
-   orangée, bleu nocturne ambre, vert forêt laiton, noir mat jaune. */
+/* ---------- Palettes — quatre thèmes CLAIRS ----------
+   Même famille d'esprit (papier, encre, couleur signal), quatre
+   ambiances franchement différentes, toutes lisibles en plein jour. */
 :root, [data-palette="1"] {
   /* P1 « Bureau » — ivoire gris, encre, orange lampe (défaut) */
   --c-base: #f1f2f4;
@@ -29,73 +29,56 @@
   --c-veil: rgba(241, 242, 244, 0.82);
 }
 [data-palette="2"] {
-  /* P2 « Bleu nuit » — bleu profond, lumière ambre */
-  --c-base: #0f1522;
-  --c-surface: #162030;
-  --c-surface2: #1b283c;
-  --c-line: #2b3a52;
-  --c-line-soft: #233146;
-  --c-fog: #e9eef7;
-  --c-muted: #93a3ba;
-  --c-accent: #ffb35c;
-  --c-accent-ink: #221503;
-  --c-accent-dim: #ffb35c26;
-  --c-glow: rgba(255, 179, 92, 0.16);
-  --c-veil: rgba(15, 21, 34, 0.82);
+  /* P2 « Papier » — papier chaud, encre presse, vermillon */
+  --c-base: #f7f3ea;
+  --c-surface: #fffdf6;
+  --c-surface2: #f3efe3;
+  --c-line: #ddd5c2;
+  --c-line-soft: #e9e2d1;
+  --c-fog: #221d13;
+  --c-muted: #6e6552;
+  --c-accent: #d8432c;
+  --c-accent-ink: #fff4ef;
+  --c-accent-dim: #d8432c26;
+  --c-glow: rgba(216, 67, 44, 0.12);
+  --c-veil: rgba(247, 243, 234, 0.82);
 }
 [data-palette="3"] {
-  /* P3 « Vert forêt » — vert profond, laiton */
-  --c-base: #101d15;
-  --c-surface: #16281d;
-  --c-surface2: #1b3123;
-  --c-line: #2c4634;
-  --c-line-soft: #243a2b;
-  --c-fog: #e9efe6;
-  --c-muted: #9cb0a0;
-  --c-accent: #d3a95c;
-  --c-accent-ink: #231a05;
-  --c-accent-dim: #d3a95c26;
-  --c-glow: rgba(211, 169, 92, 0.15);
-  --c-veil: rgba(16, 29, 21, 0.82);
+  /* P3 « Azur » — blanc frais, encre marine, cobalt */
+  --c-base: #eef3fa;
+  --c-surface: #ffffff;
+  --c-surface2: #f5f9fd;
+  --c-line: #d2dcea;
+  --c-line-soft: #e2eaf3;
+  --c-fog: #0f2038;
+  --c-muted: #5a6c82;
+  --c-accent: #2563eb;
+  --c-accent-ink: #f0f6ff;
+  --c-accent-dim: #2563eb26;
+  --c-glow: rgba(37, 99, 235, 0.13);
+  --c-veil: rgba(238, 243, 250, 0.82);
 }
 [data-palette="4"] {
-  /* P4 « Jaune signal » — noir mat, jaune chantier */
-  --c-base: #111113;
-  --c-surface: #191a1e;
-  --c-surface2: #202127;
-  --c-line: #34363e;
-  --c-line-soft: #2a2c33;
-  --c-fog: #f2f3f5;
-  --c-muted: #9a9ea8;
-  --c-accent: #ffd400;
-  --c-accent-ink: #221f00;
-  --c-accent-dim: #ffd40026;
-  --c-glow: rgba(255, 212, 0, 0.15);
-  --c-veil: rgba(17, 17, 19, 0.82);
+  /* P4 « Menthe » — porcelaine verte, encre forêt, émeraude */
+  --c-base: #edf5f0;
+  --c-surface: #ffffff;
+  --c-surface2: #f3f9f5;
+  --c-line: #cfe2d6;
+  --c-line-soft: #e0eee6;
+  --c-fog: #10231a;
+  --c-muted: #5c7267;
+  --c-accent: #0c9a68;
+  --c-accent-ink: #effcf6;
+  --c-accent-dim: #0c9a6826;
+  --c-glow: rgba(12, 154, 104, 0.13);
+  --c-veil: rgba(237, 245, 240, 0.82);
 }
 
-/* ---------- Typographies (jour) — un set = 4 rôles : display XL,
-   heading, body, mono. Sets modernes / futuristes, jamais illisibles. */
+/* ---------- Typographies — un set = 4 rôles : display XL,
+   heading, body, mono. Les deux préférés du client d'abord
+   (Chrome, Signal), puis deux variantes cousines. */
 :root, [data-typography="1"] {
-  /* T1 « Orbite » — Unbounded / Space Grotesk / Outfit / IBM Plex Mono */
-  --kind-display: var(--font-unbounded), "Unbounded", system-ui, sans-serif;
-  --kind-heading: var(--font-grotesk), "Space Grotesk", system-ui, sans-serif;
-  --kind-body: var(--font-outfit), "Outfit", system-ui, sans-serif;
-  --kind-mono: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
-  --kind-track: -0.015em;
-  --kind-display-spacing: -0.02em;
-}
-[data-typography="2"] {
-  /* T2 « Syne » — Syne / Archivo / Manrope / Space Mono */
-  --kind-display: var(--font-syne), "Syne", system-ui, sans-serif;
-  --kind-heading: var(--font-archivo), "Archivo", system-ui, sans-serif;
-  --kind-body: var(--font-manrope), "Manrope", system-ui, sans-serif;
-  --kind-mono: var(--font-spacemono), "Space Mono", ui-monospace, monospace;
-  --kind-track: -0.01em;
-  --kind-display-spacing: -0.01em;
-}
-[data-typography="3"] {
-  /* T3 « Chrome » — Orbitron / Sora / Epilogue / IBM Plex Mono */
+  /* T1 « Chrome » — Orbitron / Sora / Epilogue / IBM Plex Mono */
   --kind-display: var(--font-orbitron), "Orbitron", system-ui, sans-serif;
   --kind-heading: var(--font-sora), "Sora", system-ui, sans-serif;
   --kind-body: var(--font-epilogue), "Epilogue", system-ui, sans-serif;
@@ -103,14 +86,34 @@
   --kind-track: -0.01em;
   --kind-display-spacing: 0em;
 }
-[data-typography="4"] {
-  /* T4 « Signal » — Anton / Chivo / Figtree / Space Mono */
+[data-typography="2"] {
+  /* T2 « Signal » — Anton / Chivo / Figtree / Space Mono */
   --kind-display: var(--font-anton), "Anton", Impact, system-ui, sans-serif;
   --kind-heading: var(--font-chivo), "Chivo", system-ui, sans-serif;
   --kind-body: var(--font-figtree), "Figtree", system-ui, sans-serif;
   --kind-mono: var(--font-spacemono), "Space Mono", ui-monospace, monospace;
   --kind-track: 0em;
   --kind-display-spacing: 0.01em;
+}
+[data-typography="3"] {
+  /* T3 « Radar » — Michroma / Chakra Petch / Asap / JetBrains Mono
+     Cousin de Chrome : mêmes capitales carrées, esprit tableau de bord. */
+  --kind-display: var(--font-michroma), "Michroma", system-ui, sans-serif;
+  --kind-heading: var(--font-chakra), "Chakra Petch", system-ui, sans-serif;
+  --kind-body: var(--font-asap), "Asap", system-ui, sans-serif;
+  --kind-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --kind-track: -0.005em;
+  --kind-display-spacing: 0.015em;
+}
+[data-typography="4"] {
+  /* T4 « Béton » — Archivo Black / Oswald / Barlow / IBM Plex Mono
+     Cousin de Signal : même graisse de presse, Archivo est né de Chivo. */
+  --kind-display: var(--font-archivoblack), "Archivo Black", Impact, system-ui, sans-serif;
+  --kind-heading: var(--font-oswald), "Oswald", system-ui, sans-serif;
+  --kind-body: var(--font-barlow), "Barlow", system-ui, sans-serif;
+  --kind-mono: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+  --kind-track: -0.005em;
+  --kind-display-spacing: -0.015em;
 }
 
 @theme inline {
@@ -468,7 +471,7 @@ html.js .reveal.revealed {
   font-size: clamp(9rem, 30vw, 28rem);
   line-height: 0.78;
   letter-spacing: -0.05em;
-  color: rgba(13, 21, 38, 0.15);
+  color: color-mix(in srgb, var(--c-fog) 15%, transparent);
   -webkit-text-fill-color: transparent;
   -webkit-text-stroke: 1.5px currentColor;
   pointer-events: none;
@@ -480,7 +483,7 @@ html.js .reveal.revealed {
   color: rgba(244, 246, 251, 0.17);
 }
 .giant-num--faint {
-  color: rgba(13, 21, 38, 0.09);
+  color: color-mix(in srgb, var(--c-fog) 9%, transparent);
 }
 .giant-num--light.giant-num--faint {
   color: rgba(244, 246, 251, 0.1);

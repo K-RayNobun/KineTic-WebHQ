@@ -146,6 +146,250 @@ type Worker = {
   sitting?: boolean;
 };
 
+/* Postes des collaborateurs, par étage. */
+const workerAnchors: Record<number, Array<[number, number]>> = {
+  0: [[-0.35, 0.6], [0.85, 0.7]],
+  1: [
+    [-1.15, 0.78], [-0.35, 0.78], [0.45, 0.78], [1.25, 0.78],
+    [-1.15, -0.32], [-0.35, -0.32], [0.45, -0.32],
+  ],
+  2: [[-0.5, -0.14], [1.05, 0.97], [1.05, -0.53]],
+  3: [[-1.05, 0.82], [-0.25, 0.82], [0.55, 0.82], [-0.25, -0.72]],
+  4: [[-0.45, 0.15], [0.45, 0.15], [0, -0.68], [-0.45, -0.68]],
+};
+
+/* ---------- Kit partagé : meubles + personnes articulées ----------
+   Servi à la fois par la maquette complète (hero) et par la vue
+   d'étage flottante (pages services) : mêmes bureaux, mêmes gens. */
+type Track = <T extends { dispose(): void }>(x: T) => T;
+
+function createSharedKit(track: Track) {
+  const matTreeTrunk = track(new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.9, transparent: true }));
+  const matLeaf = track(new THREE.MeshStandardMaterial({ color: 0x4d8f5d, roughness: 0.85, transparent: true }));
+  const matLeaf2 = track(new THREE.MeshStandardMaterial({ color: 0x6aa86a, roughness: 0.85, transparent: true }));
+  const matFurnWhite = track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, transparent: true }));
+  const matFurnDark = track(new THREE.MeshStandardMaterial({ color: 0x2b3242, roughness: 0.6, transparent: true }));
+  const matSkin = track(new THREE.MeshStandardMaterial({ color: COLORS.skin, roughness: 0.62, transparent: true }));
+  const matHair = track(new THREE.MeshStandardMaterial({ color: COLORS.hair, roughness: 0.8, transparent: true }));
+  const matShadow = track(new THREE.MeshBasicMaterial({ color: 0x05080f, transparent: true, opacity: 0.26, depthWrite: false }));
+  const personMats = PERSON_COLORS.map((c) =>
+    track(new THREE.MeshStandardMaterial({ color: c, roughness: 0.72, transparent: true }))
+  );
+  const pantsMats = PANTS_COLORS.map((c) =>
+    track(new THREE.MeshStandardMaterial({ color: c, roughness: 0.78, transparent: true }))
+  );
+
+  const mkPerson = (colorIdx: number): PersonRig => {
+    const g = new THREE.Group();
+    const shirt = personMats[colorIdx % personMats.length];
+    const pants = pantsMats[colorIdx % pantsMats.length];
+
+    const torso = new THREE.Mesh(TORSO_GEO, shirt);
+    torso.position.y = 0.3;
+    g.add(torso);
+
+    const head = new THREE.Mesh(HEAD_GEO, matSkin);
+    head.position.y = 0.43;
+    g.add(head);
+
+    const hair = new THREE.Mesh(HAIR_GEO, matHair);
+    hair.position.y = 0.435;
+    hair.rotation.x = -0.08;
+    g.add(hair);
+
+    const hipL = new THREE.Group();
+    hipL.position.set(-0.03, 0.22, 0);
+    hipL.add(new THREE.Mesh(LIMB_GEO, pants));
+    g.add(hipL);
+
+    const hipR = new THREE.Group();
+    hipR.position.set(0.03, 0.22, 0);
+    hipR.add(new THREE.Mesh(LIMB_GEO, pants));
+    g.add(hipR);
+
+    const shoulderL = new THREE.Group();
+    shoulderL.position.set(-0.068, 0.36, 0);
+    shoulderL.add(new THREE.Mesh(ARM_GEO, shirt));
+    g.add(shoulderL);
+
+    const shoulderR = new THREE.Group();
+    shoulderR.position.set(0.068, 0.36, 0);
+    shoulderR.add(new THREE.Mesh(ARM_GEO, shirt));
+    g.add(shoulderR);
+
+    const shadow = new THREE.Mesh(SHADOW_GEO, matShadow);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.006;
+    g.add(shadow);
+
+    return { group: g, hipL, hipR, shoulderL, shoulderR, torso, head, shadow };
+  };
+
+  /* Meubles par étage */
+  const deskGeo = track(new THREE.BoxGeometry(0.3, 0.035, 0.2));
+  const deskLegGeo = track(new THREE.BoxGeometry(0.28, 0.11, 0.02));
+  const screenGeo = track(new THREE.BoxGeometry(0.22, 0.14, 0.012));
+  const chairGeo = track(new THREE.BoxGeometry(0.11, 0.11, 0.11));
+  const bigTableGeo = track(new THREE.BoxGeometry(0.9, 0.045, 0.45));
+  const sofaGeo = track(new THREE.BoxGeometry(0.5, 0.13, 0.24));
+  const plantPotGeo = track(new THREE.CylinderGeometry(0.06, 0.05, 0.1, 8));
+  const softboxGeo = track(new THREE.BoxGeometry(0.5, 0.55, 0.05));
+  const leaf2Geo = track(new THREE.SphereGeometry(0.13, 8, 6));
+
+  const mkDesk = (x: number, z: number, ry = 0, withScreen = true) => {
+    const g = new THREE.Group();
+    const top = new THREE.Mesh(deskGeo, matFurnWhite);
+    top.position.y = 0.36;
+    g.add(top);
+    const leg = new THREE.Mesh(deskLegGeo, matFurnWhite);
+    leg.position.y = 0.19;
+    g.add(leg);
+    if (withScreen) {
+      const s1 = new THREE.Mesh(screenGeo, matFurnDark);
+      s1.position.set(-0.06, 0.46, -0.04);
+      g.add(s1);
+      const s2 = new THREE.Mesh(screenGeo, matFurnDark);
+      s2.position.set(0.08, 0.44, -0.03);
+      s2.rotation.y = -0.3;
+      g.add(s2);
+    }
+    const ch = new THREE.Mesh(chairGeo, matFurnDark);
+    ch.position.set(0, 0.2, 0.19);
+    g.add(ch);
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  const mkPlant = (x: number, z: number) => {
+    const g = new THREE.Group();
+    const pot = new THREE.Mesh(plantPotGeo, matFurnWhite);
+    pot.position.y = 0.05;
+    g.add(pot);
+    const leaf = new THREE.Mesh(leaf2Geo, matLeaf);
+    leaf.position.y = 0.2;
+    g.add(leaf);
+    g.position.set(x, 0, z);
+    return g;
+  };
+
+  const furnish = (floor: number): THREE.Group => {
+    const g = new THREE.Group();
+    g.position.y = floorY(floor) + 0.08;
+    if (floor === 0) {
+      // Hall d'accueil : la porte débouche ici
+      const counter = new THREE.Mesh(track(new THREE.BoxGeometry(1.15, 0.3, 0.32)), matFurnWhite);
+      counter.position.set(-0.35, 0.15, 0.25);
+      g.add(counter);
+      for (const sz of [0.9, 0.35]) {
+        const sofa = new THREE.Mesh(sofaGeo, matFurnDark);
+        sofa.position.set(0.85, 0.07, sz);
+        sofa.rotation.y = -Math.PI / 2;
+        g.add(sofa);
+      }
+      const lowTable = new THREE.Mesh(track(new THREE.BoxGeometry(0.3, 0.05, 0.3)), matFurnWhite);
+      lowTable.position.set(0.55, 0.05, 0.62);
+      g.add(lowTable);
+      g.add(mkPlant(-1.25, -1.1));
+      g.add(mkPlant(1.35, -1.2));
+      g.add(mkPlant(1.45, 1.15));
+    } else if (floor === 1) {
+      // Création : rangées de postes de travail
+      const spots: Array<[number, number, number]> = [
+        [-1.15, 0.55, 0], [-0.35, 0.55, 0], [0.45, 0.55, 0], [1.25, 0.55, 0],
+        [-1.15, -0.55, Math.PI], [-0.35, -0.55, Math.PI], [0.45, -0.55, Math.PI], [1.25, -0.55, Math.PI],
+        [-1.3, 1.15, Math.PI / 2], [1.3, 1.15, -Math.PI / 2],
+      ];
+      spots.forEach(([x, z, ry]) => g.add(mkDesk(x, z, ry)));
+      g.add(mkPlant(-1.45, -1.15));
+      g.add(mkPlant(1.5, -1.1));
+    } else if (floor === 2) {
+      // Contenu : studio photo + table de montage
+      const table = new THREE.Mesh(bigTableGeo, matFurnWhite);
+      table.position.set(-0.5, 0.36, -0.4);
+      g.add(table);
+      for (const cz of [-0.62, -0.18]) {
+        const ch = new THREE.Mesh(chairGeo, matFurnDark);
+        ch.position.set(-0.5, 0.2, cz);
+        g.add(ch);
+      }
+      g.add(mkDesk(1.05, 0.75, -0.5));
+      g.add(mkDesk(1.05, -0.75, 0.5));
+      const softbox = new THREE.Mesh(
+        softboxGeo,
+        track(
+          new THREE.MeshStandardMaterial({
+            color: 0xffffff, emissive: 0xfff0d8, emissiveIntensity: 1.4,
+          })
+        )
+      );
+      softbox.position.set(-1.35, 0.6, 0.75);
+      softbox.rotation.y = Math.PI / 3;
+      g.add(softbox);
+      g.add(mkPlant(1.5, 1.2));
+    } else if (floor === 3) {
+      // Community : postes + coin détente
+      g.add(mkDesk(-1.05, 0.6, 0.25));
+      g.add(mkDesk(-0.25, 0.6, 0.25));
+      g.add(mkDesk(0.55, 0.6, 0.25));
+      g.add(mkDesk(1.35, 0.6, 0.25));
+      const sofa = new THREE.Mesh(sofaGeo, matFurnDark);
+      sofa.position.set(-0.4, 0.07, -0.95);
+      g.add(sofa);
+      const lowTable = new THREE.Mesh(track(new THREE.BoxGeometry(0.32, 0.05, 0.32)), matFurnWhite);
+      lowTable.position.set(-0.4, 0.05, -0.55);
+      g.add(lowTable);
+      g.add(mkPlant(1.45, -1.05));
+      g.add(mkPlant(-1.5, 1.2));
+    } else {
+      // Direction : grande salle de réunion
+      const table = new THREE.Mesh(bigTableGeo, matFurnWhite);
+      table.position.set(0, 0.37, 0);
+      table.scale.set(1.25, 1, 1.5);
+      g.add(table);
+      for (const [tx, tz] of [
+        [-0.45, 0.42], [0, 0.42], [0.45, 0.42],
+        [-0.45, -0.42], [0, -0.42], [0.45, -0.42],
+      ] as const) {
+        const ch = new THREE.Mesh(chairGeo, matFurnDark);
+        ch.position.set(tx, 0.2, tz);
+        g.add(ch);
+      }
+      g.add(mkPlant(-1.4, -1.1));
+      g.add(mkPlant(1.4, -1.1));
+      g.add(mkPlant(-1.4, 1.15));
+    }
+    return g;
+  };
+
+  return { matTreeTrunk, matLeaf, matLeaf2, matFurnWhite, matFurnDark, mkPerson, furnish };
+}
+
+/* Poses partagées : marche et travail sur place. */
+const poseWalk = (rig: PersonRig, phase: number, amp = 1) => {
+  const s = Math.sin(phase);
+  rig.hipL.rotation.x = s * 0.58 * amp;
+  rig.hipR.rotation.x = -s * 0.58 * amp;
+  rig.shoulderL.rotation.x = -s * 0.5 * amp;
+  rig.shoulderR.rotation.x = s * 0.5 * amp;
+  rig.torso.rotation.z = Math.sin(phase) * 0.03 * amp;
+  rig.head.rotation.y = Math.sin(phase * 0.5) * 0.08;
+  return Math.abs(Math.sin(phase)) * 0.012 * amp;
+};
+
+const poseIdle = (rig: PersonRig, seconds: number, phase: number) => {
+  const b = Math.sin(seconds * 1.6 + phase);
+  rig.hipL.rotation.x = 0.02;
+  rig.hipR.rotation.x = -0.02;
+  rig.shoulderL.rotation.x = -1.05 + b * 0.06;
+  rig.shoulderR.rotation.x = -1.05 - b * 0.06;
+  rig.shoulderL.rotation.z = 0.08;
+  rig.shoulderR.rotation.z = -0.08;
+  rig.torso.rotation.x = 0.06;
+  rig.head.rotation.y = Math.sin(seconds * 0.5 + phase) * 0.22;
+  return Math.abs(b) * 0.004;
+};
+
 /* ---------- Étage : tout ce qui s'estompe ensemble ---------- */
 type FloorParts = {
   glassMeshes: THREE.Mesh[];
@@ -180,13 +424,14 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
       roughness: 0.7, transparent: true,
     })
   );
-  const matTreeTrunk = track(new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 0.9, transparent: true }));
-  const matLeaf = track(new THREE.MeshStandardMaterial({ color: 0x4d8f5d, roughness: 0.85, transparent: true }));
-  const matLeaf2 = track(new THREE.MeshStandardMaterial({ color: 0x6aa86a, roughness: 0.85, transparent: true }));
-  const matFurnWhite = track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, transparent: true }));
-  const matFurnDark = track(new THREE.MeshStandardMaterial({ color: 0x2b3242, roughness: 0.6, transparent: true }));
   const matHVAC = track(new THREE.MeshStandardMaterial({ color: 0xc4cad4, roughness: 0.5, metalness: 0.3, transparent: true }));
   const matVent = track(new THREE.MeshStandardMaterial({ color: 0x6a7688, roughness: 0.6, metalness: 0.4, transparent: true }));
+
+  /* Meubles et personnes : kit partagé avec la vue d'étage. */
+  const {
+    matTreeTrunk, matLeaf, matLeaf2, matFurnWhite, matFurnDark,
+    mkPerson, furnish,
+  } = createSharedKit(track);
 
   /* Coque : matériaux qui fondent quand le bâtiment passe au fond
      (les intérieurs chauds, eux, restent à pleine puissance). */
@@ -195,19 +440,22 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     matTreeTrunk, matLeaf, matLeaf2, matFurnWhite, matFurnDark, matHVAC, matVent,
   ];
 
-  /* ---------- Sol : place sombre, base de maquette ---------- */
-  const ground = new THREE.Mesh(track(new THREE.CircleGeometry(8.2, 72)), matPlaza);
+  /* ---------- Sol : place sombre, base de maquette ----------
+     Surface réduite à 60 % de la version d'origine (rayon × √0,6) :
+     la place noire ne doit rester qu'une assise autour du socle. */
+  const PLAZA_R = 8.2 * Math.sqrt(0.6); // ≈ 6,35
+  const ground = new THREE.Mesh(track(new THREE.CircleGeometry(PLAZA_R, 72)), matPlaza);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   group.add(ground);
 
-  // Anneaux de repérage (esprit maquette d'architecte)
-  const ringGeoA = track(new THREE.RingGeometry(7.5, 7.64, 96));
+  // Anneaux de repérage (esprit maquette d'architecte), à la même échelle
+  const ringGeoA = track(new THREE.RingGeometry(PLAZA_R * 0.915, PLAZA_R * 0.932, 96));
   const ringA = new THREE.Mesh(ringGeoA, matPlazaRim);
   ringA.rotation.x = -Math.PI / 2;
   ringA.position.y = 0.006;
   group.add(ringA);
-  const ringGeoB = track(new THREE.RingGeometry(4.85, 4.96, 96));
+  const ringGeoB = track(new THREE.RingGeometry(PLAZA_R * 0.591, PLAZA_R * 0.605, 96));
   const ringB = new THREE.Mesh(ringGeoB, matPlazaRim);
   ringB.rotation.x = -Math.PI / 2;
   ringB.position.y = 0.006;
@@ -218,19 +466,19 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2;
     const tick = new THREE.Mesh(tickGeo, matPlazaRim);
-    tick.position.set(Math.sin(a) * 7.88, 0.008, Math.cos(a) * 7.88);
+    tick.position.set(Math.sin(a) * (PLAZA_R - 0.24), 0.008, Math.cos(a) * (PLAZA_R - 0.24));
     tick.rotation.y = a;
     group.add(tick);
   }
 
-  // Chemin d'accès ambré, de la rue aux marches
-  const path = new THREE.Mesh(track(new THREE.BoxGeometry(1.15, 0.014, 2.1)), matPath);
-  path.position.set(DOOR_X, 0.012, 4.55);
+  // Chemin d'accès ambré, des marches vers la rue
+  const path = new THREE.Mesh(track(new THREE.BoxGeometry(1.15, 0.014, 1.6)), matPath);
+  path.position.set(DOOR_X, 0.012, 4.3);
   group.add(path);
-  const pathLineGeo = track(new THREE.BoxGeometry(0.02, 0.012, 2.1));
+  const pathLineGeo = track(new THREE.BoxGeometry(0.02, 0.012, 1.6));
   for (const dx of [-0.62, 0.62]) {
     const line = new THREE.Mesh(pathLineGeo, matPlazaRim);
-    line.position.set(DOOR_X + dx, 0.01, 4.55);
+    line.position.set(DOOR_X + dx, 0.01, 4.3);
     group.add(line);
   }
 
@@ -618,198 +866,7 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
     group.add(p1);
   }
 
-  /* ---------- Meubles par étage ---------- */
-  const deskGeo = track(new THREE.BoxGeometry(0.3, 0.035, 0.2));
-  const deskLegGeo = track(new THREE.BoxGeometry(0.28, 0.11, 0.02));
-  const screenGeo = track(new THREE.BoxGeometry(0.22, 0.14, 0.012));
-  const chairGeo = track(new THREE.BoxGeometry(0.11, 0.11, 0.11));
-  const bigTableGeo = track(new THREE.BoxGeometry(0.9, 0.045, 0.45));
-  const sofaGeo = track(new THREE.BoxGeometry(0.5, 0.13, 0.24));
-  const plantPotGeo = track(new THREE.CylinderGeometry(0.06, 0.05, 0.1, 8));
-  const softboxGeo = track(new THREE.BoxGeometry(0.5, 0.55, 0.05));
-
-  const mkDesk = (x: number, z: number, ry = 0, withScreen = true) => {
-    const g = new THREE.Group();
-    const top = new THREE.Mesh(deskGeo, matFurnWhite);
-    top.position.y = 0.36;
-    g.add(top);
-    const leg = new THREE.Mesh(deskLegGeo, matFurnWhite);
-    leg.position.y = 0.19;
-    g.add(leg);
-    if (withScreen) {
-      const s1 = new THREE.Mesh(screenGeo, matFurnDark);
-      s1.position.set(-0.06, 0.46, -0.04);
-      g.add(s1);
-      const s2 = new THREE.Mesh(screenGeo, matFurnDark);
-      s2.position.set(0.08, 0.44, -0.03);
-      s2.rotation.y = -0.3;
-      g.add(s2);
-    }
-    const ch = new THREE.Mesh(chairGeo, matFurnDark);
-    ch.position.set(0, 0.2, 0.19);
-    g.add(ch);
-    g.position.set(x, 0, z);
-    g.rotation.y = ry;
-    return g;
-  };
-
-  const mkPlant = (x: number, z: number) => {
-    const g = new THREE.Group();
-    const pot = new THREE.Mesh(plantPotGeo, matFurnWhite);
-    pot.position.y = 0.05;
-    g.add(pot);
-    const leaf = new THREE.Mesh(leaf2Geo, matLeaf);
-    leaf.position.y = 0.2;
-    g.add(leaf);
-    g.position.set(x, 0, z);
-    return g;
-  };
-
-  const furnish = (floor: number): THREE.Group => {
-    const g = new THREE.Group();
-    g.position.y = floorY(floor) + 0.08;
-    if (floor === 0) {
-      // Hall d'accueil : la porte débouche ici
-      const counter = new THREE.Mesh(track(new THREE.BoxGeometry(1.15, 0.3, 0.32)), matFurnWhite);
-      counter.position.set(-0.35, 0.15, 0.25);
-      g.add(counter);
-      for (const sz of [0.9, 0.35]) {
-        const sofa = new THREE.Mesh(sofaGeo, matFurnDark);
-        sofa.position.set(0.85, 0.07, sz);
-        sofa.rotation.y = -Math.PI / 2;
-        g.add(sofa);
-      }
-      const lowTable = new THREE.Mesh(track(new THREE.BoxGeometry(0.3, 0.05, 0.3)), matFurnWhite);
-      lowTable.position.set(0.55, 0.05, 0.62);
-      g.add(lowTable);
-      g.add(mkPlant(-1.25, -1.1));
-      g.add(mkPlant(1.35, -1.2));
-      g.add(mkPlant(1.45, 1.15));
-    } else if (floor === 1) {
-      // Création : rangées de postes de travail
-      const spots: Array<[number, number, number]> = [
-        [-1.15, 0.55, 0], [-0.35, 0.55, 0], [0.45, 0.55, 0], [1.25, 0.55, 0],
-        [-1.15, -0.55, Math.PI], [-0.35, -0.55, Math.PI], [0.45, -0.55, Math.PI], [1.25, -0.55, Math.PI],
-        [-1.3, 1.15, Math.PI / 2], [1.3, 1.15, -Math.PI / 2],
-      ];
-      spots.forEach(([x, z, ry]) => g.add(mkDesk(x, z, ry)));
-      g.add(mkPlant(-1.45, -1.15));
-      g.add(mkPlant(1.5, -1.1));
-    } else if (floor === 2) {
-      // Contenu : studio photo + table de montage
-      const table = new THREE.Mesh(bigTableGeo, matFurnWhite);
-      table.position.set(-0.5, 0.36, -0.4);
-      g.add(table);
-      for (const cz of [-0.62, -0.18]) {
-        const ch = new THREE.Mesh(chairGeo, matFurnDark);
-        ch.position.set(-0.5, 0.2, cz);
-        g.add(ch);
-      }
-      g.add(mkDesk(1.05, 0.75, -0.5));
-      g.add(mkDesk(1.05, -0.75, 0.5));
-      const softbox = new THREE.Mesh(
-        softboxGeo,
-        track(
-          new THREE.MeshStandardMaterial({
-            color: 0xffffff, emissive: 0xfff0d8, emissiveIntensity: 1.4,
-          })
-        )
-      );
-      softbox.position.set(-1.35, 0.6, 0.75);
-      softbox.rotation.y = Math.PI / 3;
-      g.add(softbox);
-      g.add(mkPlant(1.5, 1.2));
-    } else if (floor === 3) {
-      // Community : postes + coin détente
-      g.add(mkDesk(-1.05, 0.6, 0.25));
-      g.add(mkDesk(-0.25, 0.6, 0.25));
-      g.add(mkDesk(0.55, 0.6, 0.25));
-      g.add(mkDesk(1.35, 0.6, 0.25));
-      const sofa = new THREE.Mesh(sofaGeo, matFurnDark);
-      sofa.position.set(-0.4, 0.07, -0.95);
-      g.add(sofa);
-      const lowTable = new THREE.Mesh(track(new THREE.BoxGeometry(0.32, 0.05, 0.32)), matFurnWhite);
-      lowTable.position.set(-0.4, 0.05, -0.55);
-      g.add(lowTable);
-      g.add(mkPlant(1.45, -1.05));
-      g.add(mkPlant(-1.5, 1.2));
-    } else {
-      // Direction : grande salle de réunion
-      const table = new THREE.Mesh(bigTableGeo, matFurnWhite);
-      table.position.set(0, 0.37, 0);
-      table.scale.set(1.25, 1, 1.5);
-      g.add(table);
-      for (const [tx, tz] of [
-        [-0.45, 0.42], [0, 0.42], [0.45, 0.42],
-        [-0.45, -0.42], [0, -0.42], [0.45, -0.42],
-      ] as const) {
-        const ch = new THREE.Mesh(chairGeo, matFurnDark);
-        ch.position.set(tx, 0.2, tz);
-        g.add(ch);
-      }
-      g.add(mkPlant(-1.4, -1.1));
-      g.add(mkPlant(1.4, -1.1));
-      g.add(mkPlant(-1.4, 1.15));
-    }
-    return g;
-  };
-
-  /* ---------- Personnes articulées ---------- */
-  const matSkin = track(new THREE.MeshStandardMaterial({ color: COLORS.skin, roughness: 0.62, transparent: true }));
-  const matHair = track(new THREE.MeshStandardMaterial({ color: COLORS.hair, roughness: 0.8, transparent: true }));
-  const matShadow = track(new THREE.MeshBasicMaterial({ color: 0x05080f, transparent: true, opacity: 0.26, depthWrite: false }));
-  const personMats = PERSON_COLORS.map((c) =>
-    track(new THREE.MeshStandardMaterial({ color: c, roughness: 0.72, transparent: true }))
-  );
-  const pantsMats = PANTS_COLORS.map((c) =>
-    track(new THREE.MeshStandardMaterial({ color: c, roughness: 0.78, transparent: true }))
-  );
-
-  const mkPerson = (colorIdx: number): PersonRig => {
-    const g = new THREE.Group();
-    const shirt = personMats[colorIdx % personMats.length];
-    const pants = pantsMats[colorIdx % pantsMats.length];
-
-    const torso = new THREE.Mesh(TORSO_GEO, shirt);
-    torso.position.y = 0.3;
-    g.add(torso);
-
-    const head = new THREE.Mesh(HEAD_GEO, matSkin);
-    head.position.y = 0.43;
-    g.add(head);
-
-    const hair = new THREE.Mesh(HAIR_GEO, matHair);
-    hair.position.y = 0.435;
-    hair.rotation.x = -0.08;
-    g.add(hair);
-
-    const hipL = new THREE.Group();
-    hipL.position.set(-0.03, 0.22, 0);
-    hipL.add(new THREE.Mesh(LIMB_GEO, pants));
-    g.add(hipL);
-
-    const hipR = new THREE.Group();
-    hipR.position.set(0.03, 0.22, 0);
-    hipR.add(new THREE.Mesh(LIMB_GEO, pants));
-    g.add(hipR);
-
-    const shoulderL = new THREE.Group();
-    shoulderL.position.set(-0.068, 0.36, 0);
-    shoulderL.add(new THREE.Mesh(ARM_GEO, shirt));
-    g.add(shoulderL);
-
-    const shoulderR = new THREE.Group();
-    shoulderR.position.set(0.068, 0.36, 0);
-    shoulderR.add(new THREE.Mesh(ARM_GEO, shirt));
-    g.add(shoulderR);
-
-    const shadow = new THREE.Mesh(SHADOW_GEO, matShadow);
-    shadow.rotation.x = -Math.PI / 2;
-    shadow.position.y = 0.006;
-    g.add(shadow);
-
-    return { group: g, hipL, hipR, shoulderL, shoulderR, torso, head, shadow };
-  };
+  /* Meubles et personnes : voir le kit partagé createSharedKit. */
 
   /* Passants : ils traversent VRAIMENT la porte.
      Chemin entrant : rue → marches → terrasse → porte → hall (fondu).
@@ -854,16 +911,7 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   };
 
   /* Collaborateurs au travail (étage exposé) */
-  const workerAnchors: Record<number, Array<[number, number]>> = {
-    0: [[-0.35, 0.6], [0.85, 0.7]],
-    1: [
-      [-1.15, 0.78], [-0.35, 0.78], [0.45, 0.78], [1.25, 0.78],
-      [-1.15, -0.32], [-0.35, -0.32], [0.45, -0.32],
-    ],
-    2: [[-0.5, -0.14], [1.05, 0.97], [1.05, -0.53]],
-    3: [[-1.05, 0.82], [-0.25, 0.82], [0.55, 0.82], [-0.25, -0.72]],
-    4: [[-0.45, 0.15], [0.45, 0.15], [0, -0.68], [-0.45, -0.68]],
-  };
+
   const workers: Worker[] = [];
   const ensureWorkers = (floor: number) => {
     if (workers.length) return;
@@ -991,30 +1039,6 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   const v2b = new THREE.Vector2();
   let lastSeconds = 0;
   let doorAngle = 0;
-
-  const poseWalk = (rig: PersonRig, phase: number, amp = 1) => {
-    const s = Math.sin(phase);
-    rig.hipL.rotation.x = s * 0.58 * amp;
-    rig.hipR.rotation.x = -s * 0.58 * amp;
-    rig.shoulderL.rotation.x = -s * 0.5 * amp;
-    rig.shoulderR.rotation.x = s * 0.5 * amp;
-    rig.torso.rotation.z = Math.sin(phase) * 0.03 * amp;
-    rig.head.rotation.y = Math.sin(phase * 0.5) * 0.08;
-    return Math.abs(Math.sin(phase)) * 0.012 * amp;
-  };
-
-  const poseIdle = (rig: PersonRig, seconds: number, phase: number) => {
-    const b = Math.sin(seconds * 1.6 + phase);
-    rig.hipL.rotation.x = 0.02;
-    rig.hipR.rotation.x = -0.02;
-    rig.shoulderL.rotation.x = -1.05 + b * 0.06;
-    rig.shoulderR.rotation.x = -1.05 - b * 0.06;
-    rig.shoulderL.rotation.z = 0.08;
-    rig.shoulderR.rotation.z = -0.08;
-    rig.torso.rotation.x = 0.06;
-    rig.head.rotation.y = Math.sin(seconds * 0.5 + phase) * 0.22;
-    return Math.abs(b) * 0.004;
-  };
 
   const update = (seconds: number, dayT: number) => {
     const day = sampleDay(dayT);
@@ -1182,4 +1206,196 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
   };
 
   return { group, sky, update, setCutaway, setGhost, dispose };
+}
+
+/* =====================================================================
+   VUE D'ÉTAGE — le département seul, posé comme une maquette flottante.
+
+   Conformément à l'esquisse : on ne montre QUE l'étage concerné (pas
+   le bas du bâtiment) : la dalle blanche en contrebas, les piédroits
+   coupés aux angles, un rappel de verre azur sur les deux côtés du
+   fond, les meubles du département, les collaborateurs au travail et
+   un visiteur qui traverse. La dalle flotte doucement au-dessus de son
+   ombre. Rendu sur fond transparent : la page place son propre décor.
+   ===================================================================== */
+
+export type FloorStage = {
+  group: THREE.Group;
+  /** Fait vivre l'étage (collaborateurs, visiteur, flottement). */
+  update: (seconds: number) => void;
+  dispose: () => void;
+};
+
+export function createFloorStage(floor: number): FloorStage {
+  const group = new THREE.Group();
+  const disposables: Array<{ dispose(): void }> = [];
+  const track = <T extends { dispose(): void }>(x: T): T => {
+    disposables.push(x);
+    return x;
+  };
+  const { mkPerson, furnish } = createSharedKit(track);
+
+  /* ---------- La dalle de l'étage ---------- */
+  const matSlab = track(new THREE.MeshStandardMaterial({ color: COLORS.white, roughness: 0.6, metalness: 0.02 }));
+  const matSlabTrim = track(new THREE.MeshStandardMaterial({ color: COLORS.whiteDeep, roughness: 0.55, metalness: 0.05 }));
+  const matPier = track(new THREE.MeshStandardMaterial({ color: COLORS.pier, roughness: 0.5, metalness: 0.04 }));
+  const matMullion = track(new THREE.MeshStandardMaterial({ color: COLORS.mullion, roughness: 0.32, metalness: 0.3 }));
+  const matGlass = track(
+    new THREE.MeshStandardMaterial({
+      color: COLORS.glass, metalness: 0.7, roughness: 0.14,
+      transparent: true, opacity: 0.3, envMapIntensity: 0.9, side: THREE.DoubleSide, depthWrite: false,
+    })
+  );
+  const matMark = track(
+    new THREE.MeshStandardMaterial({
+      color: COLORS.accent, emissive: new THREE.Color(COLORS.accent), emissiveIntensity: 0.55, roughness: 0.6,
+    })
+  );
+
+  const SLAB_H = 0.16;
+  const slab = new THREE.Mesh(track(new THREE.BoxGeometry(TOWER + 0.14, SLAB_H, TOWER + 0.14)), matSlab);
+  slab.position.y = 0;
+  slab.castShadow = true;
+  slab.receiveShadow = true;
+  group.add(slab);
+
+  // Bandeau blanc qui court sous la dalle (détail de façade de la tour)
+  const trim = new THREE.Mesh(
+    track(new THREE.BoxGeometry(TOWER + 0.2, 0.05, TOWER + 0.2)),
+    matSlabTrim
+  );
+  trim.position.y = -SLAB_H / 2 - 0.015;
+  group.add(trim);
+
+  // Piédroits d'angle coupés : la signature de la tour, tronquée
+  const PIER_H = 0.5;
+  const pierGeo = track(new THREE.BoxGeometry(0.13, PIER_H, 0.13));
+  const cornerXY = [TOWER / 2 - 0.065, -TOWER / 2 + 0.065];
+  for (const cx of cornerXY) {
+    for (const cz of cornerXY) {
+      const pier = new THREE.Mesh(pierGeo, matPier);
+      pier.position.set(cx, SLAB_H / 2 + PIER_H / 2, cz);
+      pier.castShadow = true;
+      group.add(pier);
+    }
+  }
+
+  // Verre azur + meneaux sur les deux côtés du fond (-z et -x)
+  const GLASS_H = 0.46;
+  const glassZ = new THREE.Mesh(track(new THREE.BoxGeometry(TOWER - 0.06, GLASS_H, 0.035)), matGlass);
+  glassZ.position.set(0, SLAB_H / 2 + GLASS_H / 2, -TOWER / 2 + 0.03);
+  glassZ.renderOrder = 2;
+  group.add(glassZ);
+  const glassX = new THREE.Mesh(track(new THREE.BoxGeometry(0.035, GLASS_H, TOWER - 0.06)), matGlass);
+  glassX.position.set(-TOWER / 2 + 0.03, SLAB_H / 2 + GLASS_H / 2, 0);
+  glassX.renderOrder = 2;
+  group.add(glassX);
+  const mullGeo = track(new THREE.BoxGeometry(0.04, GLASS_H, 0.05));
+  for (let i = 1; i <= 5; i++) {
+    const along = -TOWER / 2 + (TOWER * i) / 6;
+    const mZ = new THREE.Mesh(mullGeo, matMullion);
+    mZ.position.set(along, SLAB_H / 2 + GLASS_H / 2, -TOWER / 2 + 0.03);
+    group.add(mZ);
+    const mX = new THREE.Mesh(mullGeo, matMullion);
+    mX.rotation.y = Math.PI / 2;
+    mX.position.set(-TOWER / 2 + 0.03, SLAB_H / 2 + GLASS_H / 2, along);
+    group.add(mX);
+  }
+
+  // Marqueur d'étage ambré, sur l'arête avant de la dalle
+  const mark = new THREE.Mesh(track(new THREE.BoxGeometry(0.66, 0.035, 0.055)), matMark);
+  mark.position.set(TOWER / 2 + 0.055, SLAB_H / 2, -TOWER / 2 + 0.42);
+  mark.rotation.y = Math.PI / 2;
+  group.add(mark);
+
+  /* ---------- Le contenu de l'étage ---------- */
+  const kit = furnish(floor);
+  kit.position.y = SLAB_H / 2; // pose les meubles sur la dalle
+  group.add(kit);
+
+  /* Collaborateurs au travail */
+  const anchors = workerAnchors[floor] ?? workerAnchors[1];
+  const workers: Worker[] = [];
+  anchors.forEach(([x, z], i) => {
+    const rig = mkPerson(i + 3);
+    rig.group.scale.multiplyScalar(1.45);
+    group.add(rig.group);
+    workers.push({ rig, phase: i * 1.7, x, z });
+  });
+
+  /* Un visiteur traverse l'étage en boucle */
+  const visitorRig = mkPerson(1);
+  const visitor = { rig: visitorRig };
+  group.add(visitor.rig.group);
+  const loop: Array<[number, number]> = [
+    [-TOWER / 2 + 0.42, TOWER / 2 - 0.42],
+    [TOWER / 2 - 0.42, TOWER / 2 - 0.42],
+    [TOWER / 2 - 0.42, -TOWER / 2 + 0.42],
+    [-TOWER / 2 + 0.42, -TOWER / 2 + 0.42],
+  ];
+  let visitorT = 0;
+
+  /* ---------- Lumière : fin d'après-midi douce ---------- */
+  const key = new THREE.DirectionalLight(0xffe3c0, 2.0);
+  key.position.set(3.4, 5.2, 2.6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -4;
+  key.shadow.camera.right = 4;
+  key.shadow.camera.top = 4;
+  key.shadow.camera.bottom = -4;
+  key.shadow.camera.far = 20;
+  key.shadow.bias = -0.0015;
+  group.add(key);
+  const fill = new THREE.HemisphereLight(0xdfeaff, 0xb9bec9, 0.85);
+  group.add(fill);
+
+  /* Ombre portée de la dalle flottante */
+  const shadowMat = track(
+    new THREE.MeshBasicMaterial({ color: 0x05080f, transparent: true, opacity: 0.16, depthWrite: false })
+  );
+  const shadowDisc = new THREE.Mesh(track(new THREE.CircleGeometry(TOWER * 0.68, 40)), shadowMat);
+  shadowDisc.rotation.x = -Math.PI / 2;
+  shadowDisc.position.y = -1.0;
+  group.add(shadowDisc);
+
+  const update = (seconds: number) => {
+    // Flottement très doux de la dalle
+    const bob = Math.sin(seconds * 0.5) * 0.03;
+    group.position.y = bob;
+    shadowDisc.position.y = -1.0 - bob * 0.4;
+    shadowMat.opacity = 0.16 - bob * 0.6;
+
+    // Collaborateurs au travail
+    workers.forEach((w) => {
+      const b = poseIdle(w.rig, seconds, w.phase);
+      w.rig.group.position.set(w.x, SLAB_H / 2 + 0.04 + b, w.z);
+      w.rig.shadow.position.y = -b + 0.006;
+      w.rig.group.rotation.y = Math.sin(seconds * 0.4 + w.phase) * 0.2;
+    });
+
+    // Le visiteur fait le tour de l'étage
+    visitorT = (visitorT + 0.0011) % 1;
+    const segF = visitorT * loop.length;
+    const seg = Math.floor(segF) % loop.length;
+    const lt = segF - Math.floor(segF);
+    const [x0, z0] = loop[seg];
+    const [x1, z1] = loop[(seg + 1) % loop.length];
+    const vx = lerp(x0, x1, smooth(lt));
+    const vz = lerp(z0, z1, smooth(lt));
+    const vb = poseWalk(visitor.rig, seconds * 5.2);
+    visitor.rig.group.position.set(vx, SLAB_H / 2 + 0.04 + vb, vz);
+    visitor.rig.shadow.position.y = -vb + 0.006;
+    const dx = x1 - x0;
+    const dz = z1 - z0;
+    if (Math.abs(dx) + Math.abs(dz) > 0.0001) {
+      visitor.rig.group.rotation.y = Math.atan2(dx, dz);
+    }
+  };
+
+  const dispose = () => {
+    disposables.forEach((d) => d.dispose());
+  };
+
+  return { group, update, dispose };
 }

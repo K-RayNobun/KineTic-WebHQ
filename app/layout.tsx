@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import {
-  Unbounded,
-  Space_Grotesk,
-  Outfit,
-  Syne,
-  Archivo,
-  Manrope,
   Orbitron,
   Sora,
   Epilogue,
   Anton,
   Chivo,
   Figtree,
+  Michroma,
+  Chakra_Petch,
+  Asap,
+  Archivo_Black,
+  Oswald,
+  Barlow,
   IBM_Plex_Mono,
   Space_Mono,
+  JetBrains_Mono,
 } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
@@ -24,22 +25,24 @@ import { ScrollInit } from "@/components/scroll-init";
 import { PrefsDock } from "@/components/prefs-dock";
 import { PrefsProvider } from "@/lib/prefs";
 
-/* Quatre sets typographiques modernes / futuristes, un par section :
-   display (XL), heading (titres de section), body (texte), mono (données). */
-const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], display: "swap" });
-const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], display: "swap" });
-const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], display: "swap" });
-const syne = Syne({ variable: "--font-syne", subsets: ["latin"], display: "swap" });
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], display: "swap" });
-const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], display: "swap" });
+/* Quatre sets typographiques — les deux préférés du client
+   (Chrome, Signal) puis deux variantes cousines (Radar, Béton).
+   Un set = display (XL), heading (titres), body (texte), mono (données). */
 const orbitron = Orbitron({ variable: "--font-orbitron", subsets: ["latin"], display: "swap" });
 const sora = Sora({ variable: "--font-sora", subsets: ["latin"], display: "swap" });
 const epilogue = Epilogue({ variable: "--font-epilogue", subsets: ["latin"], display: "swap" });
 const anton = Anton({ variable: "--font-anton", subsets: ["latin"], weight: "400", display: "swap" });
 const chivo = Chivo({ variable: "--font-chivo", subsets: ["latin"], display: "swap" });
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], display: "swap" });
+const michroma = Michroma({ variable: "--font-michroma", subsets: ["latin"], weight: "400", display: "swap" });
+const chakra = Chakra_Petch({ variable: "--font-chakra", subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
+const asap = Asap({ variable: "--font-asap", subsets: ["latin"], display: "swap" });
+const archivoblack = Archivo_Black({ variable: "--font-archivoblack", subsets: ["latin"], weight: "400", display: "swap" });
+const oswald = Oswald({ variable: "--font-oswald", subsets: ["latin"], display: "swap" });
+const barlow = Barlow({ variable: "--font-barlow", subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap" });
 const plexmono = IBM_Plex_Mono({ variable: "--font-plex", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 const spacemono = Space_Mono({ variable: "--font-spacemono", subsets: ["latin"], weight: ["400", "700"], display: "swap" });
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -83,7 +86,7 @@ export default function RootLayout({
       lang="fr"
       data-palette="1"
       data-typography="1"
-      className={`${unbounded.variable} ${grotesk.variable} ${outfit.variable} ${syne.variable} ${archivo.variable} ${manrope.variable} ${orbitron.variable} ${sora.variable} ${epilogue.variable} ${anton.variable} ${chivo.variable} ${figtree.variable} ${plexmono.variable} ${spacemono.variable} h-full antialiased`}
+      className={`${orbitron.variable} ${sora.variable} ${epilogue.variable} ${anton.variable} ${chivo.variable} ${figtree.variable} ${michroma.variable} ${chakra.variable} ${asap.variable} ${archivoblack.variable} ${oswald.variable} ${barlow.variable} ${plexmono.variable} ${spacemono.variable} ${jetbrains.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

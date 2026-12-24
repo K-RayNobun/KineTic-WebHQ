@@ -197,13 +197,13 @@ export function usePrefs(): PrefsContextValue {
 /* ---------- Libellés du widget, bilingues ---------- */
 
 export const PALETTE_LABELS: Record<Lang, string[]> = {
-  fr: ["Bureau", "Bleu nuit", "Vert forêt", "Jaune signal"],
-  en: ["Office", "Midnight blue", "Forest green", "Signal yellow"],
+  fr: ["Bureau", "Papier", "Azur", "Menthe"],
+  en: ["Office", "Paper", "Cobalt", "Mint"],
 };
 
 export const TYPOGRAPHY_LABELS: Record<Lang, string[]> = {
-  fr: ["Orbite", "Syne", "Chrome", "Signal"],
-  en: ["Orbit", "Syne", "Chrome", "Signal"],
+  fr: ["Chrome", "Signal", "Radar", "Béton"],
+  en: ["Chrome", "Signal", "Radar", "Concrete"],
 };
 
 export const TYPOGRAPHY_SAMPLES = ["Aa", "Aa", "Aa", "Aa"];

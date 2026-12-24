@@ -23,10 +23,23 @@ export function DepartmentView({ id }: { id: string }) {
 
   return (
     <>
-      {/* ============ LA VUE ÉCORCHÉE DU DÉPARTEMENT ============ */}
+      {/* ============ LA VUE EN COUPE DE L'ÉTAGE ============
+          Esquisse de référence : la maquette de l'étage à gauche,
+          le titre, les lignes et les deux boutons à droite. */}
       <section className="relative">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:px-8">
-          <div>
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:px-8">
+          {/* La maquette de l'étage — à gauche, comme sur l'esquisse */}
+          <div className="order-2 lg:order-1">
+            <DepartmentCanvas
+              floor={dept.floor}
+              label={dept.floorLabel}
+              className="h-[420px] rounded-2xl border border-line sm:h-[520px] lg:h-[600px]"
+            />
+            <p className="mono-xs mt-3 text-center text-muted">{ui.canvasHint}</p>
+          </div>
+
+          {/* Le texte et les deux boutons — à droite */}
+          <div className="order-1 lg:order-2">
             <p className="mono-xs font-medium text-accent">
               {dept.num} · {dept.floorLabel}
             </p>
@@ -51,15 +64,6 @@ export function DepartmentView({ id }: { id: string }) {
                 {ui.ctaAll}
               </Link>
             </div>
-          </div>
-
-          <div className="relative">
-            <DepartmentCanvas
-              floor={dept.floor}
-              label={dept.floorLabel}
-              className="h-[420px] rounded-2xl sm:h-[520px] lg:h-[600px]"
-            />
-            <p className="mono-xs mt-3 text-center text-muted">{ui.canvasHint}</p>
           </div>
         </div>
       </section>

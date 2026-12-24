@@ -93,13 +93,16 @@ function clockLabel(p: number): string {
 /* Délai d'entrée échelonné. */
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
+/* Voiles translucides : après le hero, le bâtiment reste visible
+   derrière chaque chapitre (même à 100 % d'opacité) — le texte
+   reste lisible grâce au voile + au léger flou d'arrière-plan. */
 const LIGHT_BG: CSSProperties = {
   background:
-    "linear-gradient(to bottom, #f1f2f4 0%, #f1f2f4 74%, rgba(241,242,244,0.9) 100%)",
+    "linear-gradient(to bottom, color-mix(in srgb, var(--c-base) 86%, transparent) 0%, color-mix(in srgb, var(--c-base) 74%, transparent) 74%, color-mix(in srgb, var(--c-base) 60%, transparent) 100%)",
 };
 const DARK_BG: CSSProperties = {
   background:
-    "linear-gradient(to bottom, #0b1120 0%, #0b1120 74%, rgba(11,17,32,0.92) 100%)",
+    "linear-gradient(to bottom, rgba(11, 17, 32, 0.82) 0%, rgba(11, 17, 32, 0.70) 74%, rgba(11, 17, 32, 0.56) 100%)",
 };
 
 /* ---------- Petits composants de chapitre ---------- */
@@ -185,7 +188,7 @@ function Marquee({
   return (
     <div
       className={`ch-marquee overflow-hidden whitespace-nowrap ${
-        light ? "text-white/45" : "text-[#33415e]"
+        light ? "text-white/45" : "text-muted"
       }`}
       aria-hidden="true"
     >
@@ -201,11 +204,11 @@ function ChapterHead({ i, s, light = false }: { i: number; s: Section; light?: b
   return (
     <div
       className={`flex items-start justify-between gap-6 border-b pb-4 ${
-        light ? "border-white/15" : "border-[#0d1526]/15"
+        light ? "border-white/15" : "border-fog/15"
       }`}
     >
       <p className="mono-xs font-semibold text-accent">
-        <span className={light ? "text-white/35" : "text-[#0d1526]/35"}>
+        <span className={light ? "text-white/35" : "text-fog/35"}>
           {String(i + 1).padStart(2, "0")} / 09
         </span>
         <span className="mx-2">·</span>
@@ -413,7 +416,7 @@ export function HomeStage() {
           const azTarget = -0.42 + progress * 0.75 + cx * 0.06 * anim;
           const elevTarget = (small ? 0.56 : 0.5) - progress * 0.05 - cy * 0.04 * anim;
           const radTarget =
-            (small ? 17.0 : 15.8 + toCenter * 1.0 + progress * 0.4) -
+            (small ? 20.0 : 15.8 + toCenter * 1.0 + progress * 0.4) -
             kick * 0.35 * anim;
           az += (azTarget - az) * 0.05;
           elev += (elevTarget - elev) * 0.05;
@@ -490,18 +493,18 @@ export function HomeStage() {
             <div className="relative flex h-full flex-col justify-end px-5 pb-40 pt-28 sm:justify-center sm:px-10 sm:pb-16 lg:px-16">
               {/* Voile clair : le texte reste lisible sur la place sombre */}
               <div
-                className="absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-[#e9eef7]/96 via-[#e9eef7]/70 to-transparent sm:inset-y-0 sm:left-0 sm:w-[54%] sm:bg-gradient-to-r"
+                className="absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-surface/95 via-surface/70 to-transparent sm:inset-y-0 sm:left-0 sm:w-[54%] sm:bg-gradient-to-r"
                 aria-hidden="true"
               />
               <div className="relative max-w-[46rem]">
                 <p className="mono-xs ch-rise font-semibold text-accent" style={d(0)}>
                   {s.clock} — {s.kicker}
                 </p>
-                <h1 className="mt-4 font-display text-[clamp(2.35rem,5.6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.035em] text-[#0d1526]">
+                <h1 className="mt-4 font-display text-[clamp(2.35rem,5.6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.035em] text-fog">
                   <MaskedWords text={s.title} base={90} step={55} />
                 </h1>
                 <p
-                  className="mt-6 max-w-lg ch-rise text-[0.98rem] leading-relaxed text-[#33415e] sm:text-[1.05rem]"
+                  className="mt-6 max-w-lg ch-rise text-[0.98rem] leading-relaxed text-muted sm:text-[1.05rem]"
                   style={d(520)}
                 >
                   {s.text}
@@ -509,7 +512,7 @@ export function HomeStage() {
                 <div className="mt-8 ch-rise" style={d(660)}>
                   <Link
                     href={s.cta.href}
-                    className="group inline-flex items-center gap-3 rounded-full bg-[#0d1526] px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-white transition-transform hover:-translate-y-0.5"
+                    className="group inline-flex items-center gap-3 rounded-full bg-fog px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.14em] text-base transition-transform hover:-translate-y-0.5"
                   >
                     {s.cta.label}
                     <svg
@@ -523,11 +526,11 @@ export function HomeStage() {
                       <path d="M3 10h13m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </Link>
-                  {s.micro && <p className="mono-xs mt-3 text-[#5b6577]">{s.micro}</p>}
+                  {s.micro && <p className="mono-xs mt-3 text-muted">{s.micro}</p>}
                 </div>
               </div>
             </div>
-            <div className="absolute inset-x-0 bottom-0 border-t border-[#0d1526]/10 bg-[#f1f2f4]/75 py-3 backdrop-blur-[2px]">
+            <div className="absolute inset-x-0 bottom-0 border-t border-fog/10 bg-base/75 py-3 backdrop-blur-[2px]">
               <Marquee />
             </div>
           </div>
@@ -538,7 +541,7 @@ export function HomeStage() {
           <div
             key="stats"
             {...sectionProps}
-            className={`absolute inset-0 overflow-hidden text-[#0d1526] ${cut}`}
+            className={`absolute inset-0 overflow-hidden text-fog backdrop-blur-[2px] ${cut}`}
             style={LIGHT_BG}
           >
             <div className="giant-num giant-num--faint" style={{ right: "0%", top: "42%", fontSize: "clamp(6rem,17vw,15rem)" }} aria-hidden="true">
@@ -552,14 +555,14 @@ export function HomeStage() {
               <p className="mono-xs mt-4 ch-rise" style={d(620)}>
                 {s.note}
               </p>
-              <div className="mt-auto grid grid-cols-2 gap-x-5 gap-y-5 border-t border-[#0d1526]/15 pt-5 lg:grid-cols-4 lg:gap-x-8">
+              <div className="mt-auto grid grid-cols-2 gap-x-5 gap-y-5 border-t border-fog/15 pt-5 lg:grid-cols-4 lg:gap-x-8">
                 {s.items.map((it, k) => (
                   <div key={it.value} className="ch-rise" style={d(700 + k * 90)}>
                     <span className="mono-xs text-accent">0{k + 1}</span>
                     <p className="mt-1 font-display text-[clamp(2rem,4.6vw,4.6rem)] font-extrabold leading-none tracking-[-0.04em]">
                       <StatValue value={it.value} active={active} />
                     </p>
-                    <p className="mt-2 max-w-[16rem] text-xs leading-snug text-[#33415e] sm:text-sm">
+                    <p className="mt-2 max-w-[16rem] text-xs leading-snug text-muted sm:text-sm">
                       {it.label}
                     </p>
                   </div>
@@ -572,7 +575,7 @@ export function HomeStage() {
       case "split":
         return (
           <div key="split" {...sectionProps} className={`absolute inset-0 flex flex-col overflow-hidden lg:flex-row ${cut}`}>
-            <div className="relative flex flex-col justify-between overflow-hidden bg-[#0d1526] px-5 pb-7 pt-24 text-[#f4f6fb] sm:px-10 sm:pt-20 lg:w-[43%] lg:px-12">
+            <div className="relative flex flex-col justify-between overflow-hidden bg-[#0d1526]/85 px-5 pb-7 pt-24 text-[#f4f6fb] backdrop-blur-[2px] sm:px-10 sm:pt-20 lg:w-[43%] lg:px-12">
               <div
                 className="giant-num giant-num--light giant-num--faint"
                 style={{ right: "-8%", bottom: "-18%", fontSize: "clamp(6rem,16vw,14rem)" }}
@@ -600,22 +603,22 @@ export function HomeStage() {
                 {s.cta.label}
               </Link>
             </div>
-            <div className="relative flex flex-1 flex-col justify-center bg-[#f1f2f4] px-5 py-6 sm:px-10 lg:px-12">
+            <div className="relative flex flex-1 flex-col justify-center bg-base/78 px-5 py-6 backdrop-blur-[2px] sm:px-10 lg:px-12">
               <ul>
                 {s.bullets.map((b, k) => {
                   const [label, ...rest] = b.split(" — ");
                   return (
                     <li
                       key={b}
-                      className="ch-rise flex items-start gap-4 border-t border-[#0d1526]/15 py-3.5 last:border-b sm:gap-5 sm:py-5"
+                      className="ch-rise flex items-start gap-4 border-t border-fog/15 py-3.5 last:border-b sm:gap-5 sm:py-5"
                       style={d(300 + k * 90)}
                     >
                       <span className="mt-1 font-mono text-[10px] font-bold tabnums text-accent">0{k + 1}</span>
                       <div>
-                        <p className="font-heading text-[clamp(1.15rem,2.2vw,2.1rem)] font-bold leading-tight text-[#0d1526]">
+                        <p className="font-heading text-[clamp(1.15rem,2.2vw,2.1rem)] font-bold leading-tight text-fog">
                           {label}
                         </p>
-                        <p className="mt-1 text-xs leading-relaxed text-[#33415e] sm:text-sm">
+                        <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
                           {rest.join(" — ")}
                         </p>
                       </div>
@@ -632,7 +635,7 @@ export function HomeStage() {
           <div
             key="grid"
             {...sectionProps}
-            className={`absolute inset-0 flex flex-col overflow-hidden text-[#0d1526] ${cut}`}
+            className={`absolute inset-0 flex flex-col overflow-hidden text-fog backdrop-blur-[2px] ${cut}`}
             style={LIGHT_BG}
           >
             <div className="giant-num giant-num--faint" style={{ left: "-5%", top: "10%", fontSize: "clamp(7rem,20vw,18rem)" }} aria-hidden="true">
@@ -646,24 +649,24 @@ export function HomeStage() {
                 </h2>
                 <Link
                   href={s.cta.href}
-                  className="ch-rise inline-flex items-center gap-2 rounded-full border border-[#0d1526]/20 px-5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0d1526] transition-colors hover:border-accent hover:text-accent"
+                  className="ch-rise inline-flex items-center gap-2 rounded-full border border-fog/20 px-5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-fog transition-colors hover:border-accent hover:text-accent"
                   style={d(520)}
                 >
                   {s.cta.label}
                 </Link>
               </div>
             </div>
-            <div className="no-scrollbar relative mt-6 flex flex-1 snap-x snap-mandatory gap-0 overflow-x-auto border-t border-[#0d1526]/15 pb-6 md:grid md:grid-cols-3 md:overflow-visible">
+            <div className="no-scrollbar relative mt-6 flex flex-1 snap-x snap-mandatory gap-0 overflow-x-auto border-t border-fog/15 pb-6 md:grid md:grid-cols-3 md:overflow-visible">
               {s.cards.map((card, k) => (
                 <Link
                   key={card.tag}
                   href={card.href}
-                  className="group relative flex min-w-[78vw] snap-start flex-col justify-between border-b border-[#0d1526]/15 px-5 py-6 last:border-b-0 ch-clip md:min-w-0 md:border-b-0 md:border-r md:px-8 md:py-9 md:last:border-r-0"
+                  className="group relative flex min-w-[78vw] snap-start flex-col justify-between border-b border-fog/15 px-5 py-6 last:border-b-0 ch-clip md:min-w-0 md:border-b-0 md:border-r md:px-8 md:py-9 md:last:border-r-0"
                   style={d(360 + k * 120)}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
-                      <span className="font-display text-[clamp(3rem,7vw,7.5rem)] font-extrabold leading-none text-[#0d1526]/12 transition-colors group-hover:text-accent">
+                      <span className="font-display text-[clamp(3rem,7vw,7.5rem)] font-extrabold leading-none text-fog/12 transition-colors group-hover:text-accent">
                         0{k + 1}
                       </span>
                       <span className="mono-xs text-accent">{card.tag}</span>
@@ -673,8 +676,8 @@ export function HomeStage() {
                     </h3>
                   </div>
                   <div className="mt-8">
-                    <p className="max-w-sm text-sm leading-relaxed text-[#33415e]">{card.text}</p>
-                    <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0d1526]/55 transition-colors group-hover:text-accent">
+                    <p className="max-w-sm text-sm leading-relaxed text-muted">{card.text}</p>
+                    <span className="mt-5 inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-fog/55 transition-colors group-hover:text-accent">
                       {lang === "fr" ? "Découvrir" : "Explore"}
                       <svg viewBox="0 0 20 20" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                         <path d="M3 10h13m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
@@ -692,7 +695,7 @@ export function HomeStage() {
           <div
             key="timeline"
             {...sectionProps}
-            className={`absolute inset-0 overflow-hidden text-[#f4f6fb] ${cut}`}
+            className={`absolute inset-0 overflow-hidden text-[#f4f6fb] backdrop-blur-[2px] ${cut}`}
             style={DARK_BG}
           >
             <div
@@ -741,7 +744,7 @@ export function HomeStage() {
           <div
             key="quote"
             {...sectionProps}
-            className={`absolute inset-0 overflow-hidden bg-[#191009] text-[#f4f6fb] ${cut}`}
+            className={`absolute inset-0 overflow-hidden bg-[#191009]/85 text-[#f4f6fb] backdrop-blur-[2px] ${cut}`}
           >
             <div
               className="absolute inset-0"
@@ -781,7 +784,7 @@ export function HomeStage() {
           <div
             key="table"
             {...sectionProps}
-            className={`absolute inset-0 flex flex-col overflow-hidden text-[#f4f6fb] ${cut}`}
+            className={`absolute inset-0 flex flex-col overflow-hidden text-[#f4f6fb] backdrop-blur-[2px] ${cut}`}
             style={DARK_BG}
           >
             <div
@@ -843,7 +846,7 @@ export function HomeStage() {
           <div
             key="faq"
             {...sectionProps}
-            className={`absolute inset-0 overflow-hidden text-[#f4f6fb] ${cut}`}
+            className={`absolute inset-0 overflow-hidden text-[#f4f6fb] backdrop-blur-[2px] ${cut}`}
             style={DARK_BG}
           >
             <div className="grid h-full grid-cols-1 lg:grid-cols-[43%_57%]">
@@ -912,7 +915,7 @@ export function HomeStage() {
           <div
             key="cta"
             {...sectionProps}
-            className={`absolute inset-0 overflow-hidden bg-[#070c16] text-[#f4f6fb] ${cut}`}
+            className={`absolute inset-0 overflow-hidden bg-[#070c16]/85 text-[#f4f6fb] backdrop-blur-[2px] ${cut}`}
           >
             <div
               className="absolute inset-0"
@@ -1012,7 +1015,7 @@ export function HomeStage() {
         </div>
 
         {/* Les sections : le contenu change par cut net, le bâtiment reste */}
-        <div className="pointer-events-none absolute inset-0 z-10">
+        <div className="absolute inset-0 z-10">
           {sections.map((s, i) => renderSection(s, i))}
         </div>
 
@@ -1041,8 +1044,8 @@ export function HomeStage() {
           aria-hidden="true"
         >
           <div className="flex flex-col items-center gap-1.5">
-            <span className="mono-xs text-[#33415e]">{CONTENT[lang].landing.scrollHint}</span>
-            <svg viewBox="0 0 24 24" className="size-4 animate-bounce text-[#33415e]" fill="none" stroke="currentColor" strokeWidth="2.5">
+            <span className="mono-xs text-muted">{CONTENT[lang].landing.scrollHint}</span>
+            <svg viewBox="0 0 24 24" className="size-4 animate-bounce text-muted" fill="none" stroke="currentColor" strokeWidth="2.5">
               <path d="M12 5v14m0 0 6-6m-6 6-6-6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>

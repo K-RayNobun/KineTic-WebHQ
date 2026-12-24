@@ -196,7 +196,7 @@ export const SERVICES_UI = {
   fr: {
     ctaProject: "Discuter de votre projet",
     ctaAll: "Tous les départements",
-    canvasHint: "Le bâtiment s'ouvre sur l'étage du département — déplacez la souris pour l'orienter.",
+    canvasHint: "L'étage du département, seul, posé comme une maquette flottante — déplacez la souris pour l'orienter.",
     itemsTitle: "Ce qui se passe à cet étage",
     itemsHint: "Les livrables concrets du département, tels qu'ils apparaissent dans le contrat.",
     calendarKicker: "Le calendrier",
@@ -210,7 +210,7 @@ export const SERVICES_UI = {
   en: {
     ctaProject: "Discuss your project",
     ctaAll: "All departments",
-    canvasHint: "The building opens on the department's floor — move the mouse to look around.",
+    canvasHint: "The department's floor on its own, as a floating model — move the mouse to look around.",
     itemsTitle: "What happens on this floor",
     itemsHint: "The department's concrete deliverables, as they appear in the contract.",
     calendarKicker: "The calendar",
