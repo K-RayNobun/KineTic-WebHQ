@@ -99,6 +99,7 @@ export function HomeStage() {
   const fillRef = useRef<HTMLDivElement>(null);
   const sunRef = useRef<HTMLDivElement>(null);
   const sunIconRef = useRef<SVGSVGElement>(null);
+  const endFadeRef = useRef<HTMLDivElement>(null);
   const [chapter, setChapter] = useState(0);
   const [faqOpen, setFaqOpen] = useState(0);
   const [ready, setReady] = useState(false);
@@ -238,6 +239,12 @@ export function HomeStage() {
             sunIconRef.current.style.color = isMoon ? "#c6cede" : "#ffb35c";
           }
 
+          // Fondu de fin : la nuit s'efface doucement vers le footer
+          if (endFadeRef.current) {
+            const f = Math.min(1, Math.max(0, (progress - 0.945) / 0.05));
+            endFadeRef.current.style.opacity = String(f);
+          }
+
           const small = (mount.clientWidth || 800) < 768;
 
           /* Le bâtiment : à droite pendant le hero, puis au centre-bas
@@ -368,16 +375,16 @@ export function HomeStage() {
       case "stats":
         return (
           <div key="stats" className={`absolute inset-0 flex flex-col ${cut}`}>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f6]/85 via-transparent to-[#eef1f6]/55" aria-hidden="true" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f6]/85 via-transparent to-[#eef1f6]/70" aria-hidden="true" />
             <div className="relative px-5 pt-20 sm:px-10 lg:px-16">
               <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
               <h2 className={`${titleCls(i)} max-w-2xl`}>{s.title}</h2>
-              <p className="mono-xs mt-2 text-[#5b6577]">{s.note}</p>
+              <p className="mono-xs mt-2 text-[#3c4a66]">{s.note}</p>
             </div>
             <div className="relative mt-auto px-5 pb-14 sm:px-10 lg:px-16">
               <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 {s.items.map((it) => (
-                  <div key={it.value} className="edge pointer-events-auto rounded-2xl p-4 sm:p-5">
+                  <div key={it.value} className="pointer-events-auto rounded-2xl border border-[#0d1526]/10 bg-[#eef1f6]/92 p-4 backdrop-blur-sm sm:p-5">
                     <p className="font-display text-2xl font-extrabold tabnums leading-none text-[#0d1526] sm:text-4xl">
                       {it.value}
                     </p>
@@ -404,7 +411,7 @@ export function HomeStage() {
               </div>
               <div className="mt-auto mb-14 hidden max-w-lg gap-2 self-end lg:flex lg:flex-col">
                 {s.bullets.map((b, k) => (
-                  <div key={b} className="edge pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3">
+                  <div key={b} className="pointer-events-auto flex items-start gap-3 rounded-xl border border-[#0d1526]/10 bg-[#eef1f6]/92 px-4 py-3 backdrop-blur-sm">
                     <span className="font-mono text-[10px] font-bold tabnums text-[#b34a10]">0{k + 1}</span>
                     <p className="text-sm leading-snug text-[#33415e]">{b}</p>
                   </div>
@@ -441,7 +448,7 @@ export function HomeStage() {
                   <Link
                     key={card.tag}
                     href={card.href}
-                    className="edge pointer-events-auto group rounded-2xl p-5"
+                    className="pointer-events-auto group rounded-2xl border border-[#0d1526]/10 bg-[#eef1f6]/92 p-5 backdrop-blur-sm"
                   >
                     <p className="mono-xs text-[#b34a10]">{card.tag}</p>
                     <p className="mt-2 font-heading text-xl font-bold text-[#0d1526] group-hover:text-[#b34a10]">
@@ -458,25 +465,27 @@ export function HomeStage() {
       case "timeline":
         return (
           <div key="timeline" className={`absolute inset-0 flex flex-col ${cut}`}>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f6]/85 via-transparent to-[#eef1f6]/60" aria-hidden="true" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#eef1f6]/88 via-[#eef1f6]/35 to-[#eef1f6]/92" aria-hidden="true" />
             <div className="relative px-5 pt-20 sm:px-10 lg:px-16">
               <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
               <h2 className={titleCls(i)}>{s.title}</h2>
             </div>
             <div className="no-scrollbar relative mt-auto mb-14 overflow-x-auto px-5 pb-4 sm:px-10 lg:px-16">
-              <div className="flex min-w-max gap-4 lg:min-w-0">
+              <div className="min-w-max rounded-2xl bg-[#eef1f6]/85 p-5 backdrop-blur-[3px] lg:min-w-0">
+              <div className="grid min-w-[860px] grid-cols-5 gap-4 lg:min-w-0">
                 {s.steps.map((st, k) => (
-                  <div key={st.title} className="pointer-events-auto w-56 shrink-0 lg:w-auto lg:flex-1">
+                  <div key={st.title} className="pointer-events-auto">
                     <div className="flex items-center gap-2" aria-hidden="true">
                       <span className="flex size-7 items-center justify-center rounded-full bg-[#0d1526] font-mono text-[10px] font-bold text-white">
                         {String(k + 1).padStart(2, "0")}
                       </span>
                       <span className={`h-px flex-1 ${k < s.steps.length - 1 ? "bg-[#0d1526]/25" : "bg-transparent"}`} />
                     </div>
-                    <p className="mt-3 font-heading text-base font-bold text-[#0d1526]">{st.title}</p>
-                    <p className="mt-1.5 text-xs leading-snug text-[#33415e] sm:text-sm">{st.text}</p>
+                    <p className="mt-3 font-heading text-[1rem] font-bold text-[#0d1526]">{st.title}</p>
+                    <p className="mt-1.5 text-xs font-medium leading-snug text-[#26304e] sm:text-sm">{st.text}</p>
                   </div>
                 ))}
+              </div>
               </div>
             </div>
           </div>
@@ -485,8 +494,8 @@ export function HomeStage() {
       case "quote":
         return (
           <div key="quote" className={`absolute inset-0 flex flex-col items-center justify-start ${cut}`}>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0c1226]/70 via-[#0c1226]/25 to-[#0c1226]/55" aria-hidden="true" />
-            <figure className="relative mt-24 max-w-3xl px-6 text-center sm:mt-28">
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0c1226]/78 via-[#0c1226]/40 to-[#0c1226]/60" aria-hidden="true" />
+            <figure className="relative mt-20 max-w-3xl rounded-3xl bg-[#0c1226]/78 px-8 py-8 text-center backdrop-blur-[3px] sm:mt-24 sm:px-12">
               <p className="mono-xs font-semibold text-[#ffb35c]">{s.clock} — {s.kicker}</p>
               <blockquote className="mt-5 font-display text-xl font-bold leading-snug text-[#f4f6fb] sm:text-3xl">
                 «&nbsp;{s.quote}&nbsp;»
@@ -507,7 +516,7 @@ export function HomeStage() {
             <div className="relative mt-20 w-full max-w-4xl px-5 sm:mt-24">
               <p className={kickerCls(i)}>{s.clock} — {s.kicker}</p>
               <h2 className={`${titleCls(i)} text-center sm:text-3xl`}>{s.title}</h2>
-              <div className="no-scrollbar mt-6 overflow-x-auto rounded-2xl border border-white/15 bg-[#0c1226]/70 backdrop-blur-sm">
+              <div className="no-scrollbar mt-8 overflow-x-auto rounded-2xl border border-white/15 bg-[#0c1226]/70 backdrop-blur-sm">
                 <table className="w-full min-w-[560px] text-left">
                   <thead>
                     <tr className="border-b border-white/15">
@@ -556,7 +565,7 @@ export function HomeStage() {
                         aria-expanded={faqOpen === k}
                         className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left"
                       >
-                        <span className="text-sm font-semibold text-[#f4f6fb] sm:text-base">{item.q}</span>
+                        <span className="text-sm font-semibold text-[#f4f6fb] sm:text-[1rem]">{item.q}</span>
                         <svg
                           viewBox="0 0 20 20"
                           className={`size-4 shrink-0 text-[#ffb35c] transition-transform duration-300 ${faqOpen === k ? "rotate-45" : ""}`}
@@ -582,7 +591,14 @@ export function HomeStage() {
       case "cta":
         return (
           <div key="cta" className={`absolute inset-0 flex flex-col items-center justify-center ${cut}`}>
-            <div className="absolute inset-0 bg-[#0a1020]/72" aria-hidden="true" />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse 62% 55% at 50% 52%, rgba(10,16,32,0.92), rgba(10,16,32,0.66))",
+              }}
+              aria-hidden="true"
+            />
             <div className="relative max-w-2xl px-6 text-center">
               <p className="mono-xs font-semibold text-[#ffb35c]">{s.clock} — {s.kicker}</p>
               <h2 className="mt-4 font-display text-3xl font-extrabold leading-[1.05] text-[#f4f6fb] sm:text-6xl">
@@ -675,6 +691,13 @@ export function HomeStage() {
             </svg>
           </div>
         </div>
+
+        {/* Fondu de fin : la scène nocturne rejoint le footer sans coupure */}
+        <div
+          ref={endFadeRef}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-44 bg-gradient-to-b from-transparent to-base opacity-0"
+          aria-hidden="true"
+        />
       </div>
     </section>
   );

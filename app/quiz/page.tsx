@@ -198,7 +198,7 @@ export default function QuizPage() {
                 aria-pressed={a.practices[practiceIndex] === false}
                 className={`flex items-center justify-center rounded-2xl border px-6 py-5 font-mono text-sm font-bold uppercase tracking-[0.12em] transition-all ${
                   a.practices[practiceIndex] === false
-                    ? "border-fog bg-fog text-base"
+                    ? "border-fog bg-fog text-surface"
                     : "border-line bg-surface text-muted hover:border-fog hover:text-fog"
                 }`}
               >
@@ -282,7 +282,7 @@ export default function QuizPage() {
             <button
               type="button"
               onClick={isLast ? submit : next}
-              className="ml-auto rounded-full bg-fog px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-base transition-transform hover:-translate-y-0.5"
+              className="ml-auto rounded-full bg-fog px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-surface transition-transform hover:-translate-y-0.5"
             >
               {isLast ? c.submit : c.next}
             </button>

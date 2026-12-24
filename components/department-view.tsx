@@ -98,7 +98,7 @@ export function DepartmentView({ id }: { id: string }) {
                 <p className="font-display text-3xl font-extrabold text-line" aria-hidden="true">
                   {w.num}
                 </p>
-                <h3 className="mt-2 font-display text-base font-bold leading-snug">{w.title}</h3>
+                <h3 className="mt-2 font-display text-[1rem] font-bold leading-snug">{w.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{w.text}</p>
               </div>
             ))}
