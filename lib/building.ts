@@ -143,19 +143,62 @@ type Worker = {
   phase: number;
   x: number;
   z: number;
-  sitting?: boolean;
+  cap: number;
+  /** Hauteur d'assise ; 0 = debout. */
+  seat: number;
 };
 
-/* Postes des collaborateurs, par étage. */
-const workerAnchors: Record<number, Array<[number, number]>> = {
+/* Postes des collaborateurs, par étage — alignés sur le plan
+   d'ameublement de furnish(). Chaque poste : [x, z, cap, assise]
+   (cap = orientation en radians ; assise = hauteur du siège,
+   0 = debout — 0.225 chaise, 0.16 sofa, 0.37 tabouret haut). */
+type WorkerAnchor = [number, number, number?, number?];
+const workerAnchors: Record<number, WorkerAnchor[]> = {
   0: [[-0.35, 0.6], [0.85, 0.7]],
   1: [
-    [-1.15, 0.78], [-0.35, 0.78], [0.45, 0.78], [1.25, 0.78],
-    [-1.15, -0.32], [-0.35, -0.32], [0.45, -0.32],
+    [-1.15, -1.13, Math.PI, 0.225], [-0.55, -1.13, Math.PI, 0.225], [0.05, -1.13, Math.PI, 0.225],
+    [-1.15, -0.5, Math.PI, 0.225], [-0.55, -0.5, Math.PI, 0.225], [0.05, -0.5, Math.PI, 0.225],
+    [0.77, -0.58, Math.PI, 0.225], [1.53, -0.58, Math.PI, 0.225],
+    [1.08, 1.05, Math.PI / 2, 0],
+    [-1.52, 0.85, Math.PI / 2, 0.16],
+    [2.25, -0.3, -Math.PI / 2, 0],
   ],
-  2: [[-0.5, -0.14], [1.05, 0.97], [1.05, -0.53]],
-  3: [[-1.05, 0.82], [-0.25, 0.82], [0.55, 0.82], [-0.25, -0.72]],
-  4: [[-0.45, 0.15], [0.45, 0.15], [0, -0.68], [-0.45, -0.68]],
+  2: [
+    [0.25, -0.58, 0, 0.225], [0.75, -0.58, 0, 0.225],
+    [0.25, 0.22, Math.PI, 0.225], [0.75, 0.22, Math.PI, 0.225],
+    [-0.5, -0.55, Math.PI, 0],
+    [0.15, -1.05, 0, 0],
+    [1.22, 0.9, Math.PI / 2, 0],
+    [-1.1, -0.42, -Math.PI / 2, 0.225],
+    [-1.5, 0.27, Math.PI / 2, 0.16],
+  ],
+  3: [
+    [-1.03, -1.3, -Math.PI / 2, 0.225], [-0.47, -1.3, Math.PI / 2, 0.225],
+    [0.67, -1.3, -Math.PI / 2, 0.225], [1.23, -1.3, Math.PI / 2, 0.225],
+    [1.48, -0.42, -Math.PI / 2, 0.37],
+    [1.18, 0.55, Math.PI / 2, 0],
+    [-1.5, 0.8, Math.PI / 2, 0.16],
+    [2.3, 0.2, -Math.PI / 2, 0],
+  ],
+  4: [
+    [-0.38, 0.19, Math.PI, 0.225], [0, 0.19, Math.PI, 0.225], [0.38, 0.19, Math.PI, 0.225],
+    [-0.38, -0.69, 0, 0.225], [0, -0.69, 0, 0.225], [0.38, -0.69, 0, 0.225],
+    [0.9, -1.2, Math.PI, 0],
+  ],
+};
+
+/* Ronde du visiteur, par étage : un couloir qui évite les cloisons. */
+const visitorLoops: Record<number, Array<[number, number]>> = {
+  0: [
+    [-TOWER / 2 + 0.42, TOWER / 2 - 0.42],
+    [TOWER / 2 - 0.42, TOWER / 2 - 0.42],
+    [TOWER / 2 - 0.42, -TOWER / 2 + 0.42],
+    [-TOWER / 2 + 0.42, -TOWER / 2 + 0.42],
+  ],
+  1: [[-1.28, 0.32], [1.25, 0.32], [1.25, 1.56], [-1.28, 1.56]],
+  2: [[-1.3, 0.62], [0.92, 0.62], [0.92, 1.55], [-1.3, 1.55]],
+  3: [[-1.25, 0.3], [1.3, 0.3], [1.3, 1.55], [-1.25, 1.55]],
+  4: [[-1.3, 0.55], [1.3, 0.55], [1.3, 1.5], [-1.3, 1.5]],
 };
 
 /* ---------- Kit partagé : meubles + personnes articulées ----------
@@ -225,37 +268,235 @@ function createSharedKit(track: Track) {
     return { group: g, hipL, hipR, shoulderL, shoulderR, torso, head, shadow };
   };
 
-  /* Meubles par étage */
-  const deskGeo = track(new THREE.BoxGeometry(0.3, 0.035, 0.2));
-  const deskLegGeo = track(new THREE.BoxGeometry(0.28, 0.11, 0.02));
-  const screenGeo = track(new THREE.BoxGeometry(0.22, 0.14, 0.012));
-  const chairGeo = track(new THREE.BoxGeometry(0.11, 0.11, 0.11));
-  const bigTableGeo = track(new THREE.BoxGeometry(0.9, 0.045, 0.45));
-  const sofaGeo = track(new THREE.BoxGeometry(0.5, 0.13, 0.24));
+  /* ---------- L'arsenal d'ameublement (image de référence : étages
+     denses — cloisons, salles de réunion vitrées, coin cuisine,
+     salon, tapis, plantes partout, touches de bois chaud) ---------- */
+  const matFurnMid = track(new THREE.MeshStandardMaterial({ color: 0x8b93a5, roughness: 0.55, transparent: true }));
+  const matWood = track(new THREE.MeshStandardMaterial({ color: 0xc9915c, roughness: 0.62, transparent: true }));
+  const matRugOat = track(new THREE.MeshStandardMaterial({ color: 0xc9c3b2, roughness: 0.95, transparent: true }));
+  const matRugInk = track(new THREE.MeshStandardMaterial({ color: 0x39445c, roughness: 0.95, transparent: true }));
+  const matGlowLamp = track(
+    new THREE.MeshStandardMaterial({ color: 0xffe3b8, emissive: 0xffb35c, emissiveIntensity: 1.55, roughness: 0.5 })
+  );
+  const matLeafDark = track(new THREE.MeshStandardMaterial({ color: 0x3f7a52, roughness: 0.85, transparent: true }));
+  const matGlassKit = track(
+    new THREE.MeshStandardMaterial({
+      color: COLORS.glass, metalness: 0.7, roughness: 0.14,
+      transparent: true, opacity: 0.3, envMapIntensity: 0.9, side: THREE.DoubleSide, depthWrite: false,
+    })
+  );
+  const matBackdrop = track(
+    new THREE.MeshStandardMaterial({ color: 0xd8d2c6, roughness: 0.9, transparent: true, side: THREE.DoubleSide })
+  );
+  const boxMats = [0xb5471f, 0x2f6b4f, 0x22335c, 0xd8a13f, 0x7a1f33, 0x3d5a80].map(
+    (c) => track(new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, transparent: true }))
+  );
+
+  const deskTopGeo = track(new THREE.BoxGeometry(0.34, 0.035, 0.24));
+  const deskLegGeo = track(new THREE.BoxGeometry(0.3, 0.32, 0.022));
+  const screenGeo = track(new THREE.BoxGeometry(0.2, 0.13, 0.012));
+  const laptopGeo = track(new THREE.BoxGeometry(0.14, 0.012, 0.1));
+  const chairSeatGeo = track(new THREE.BoxGeometry(0.13, 0.035, 0.13));
+  const chairBackGeo = track(new THREE.BoxGeometry(0.13, 0.15, 0.024));
+  const chairPostGeo = track(new THREE.BoxGeometry(0.028, 0.2, 0.028));
+  const bigTableGeo = track(new THREE.BoxGeometry(1.0, 0.045, 0.5));
+  const sofaBaseGeo = track(new THREE.BoxGeometry(0.56, 0.11, 0.26));
+  const sofaBackGeo = track(new THREE.BoxGeometry(0.56, 0.15, 0.07));
+  const sofaArmGeo = track(new THREE.BoxGeometry(0.07, 0.17, 0.26));
+  const cushionGeo = track(new THREE.BoxGeometry(0.24, 0.03, 0.19));
+  const lowTableGeo = track(new THREE.BoxGeometry(0.3, 0.04, 0.3));
   const plantPotGeo = track(new THREE.CylinderGeometry(0.06, 0.05, 0.1, 8));
   const softboxGeo = track(new THREE.BoxGeometry(0.5, 0.55, 0.05));
   const leaf2Geo = track(new THREE.SphereGeometry(0.13, 8, 6));
+  const leafBigGeo = track(new THREE.SphereGeometry(0.2, 10, 8));
+  const trunkGeo = track(new THREE.CylinderGeometry(0.016, 0.022, 0.3, 6));
+  const planterGeo = track(new THREE.BoxGeometry(0.62, 0.1, 0.14));
+  const stoolSeatGeo = track(new THREE.CylinderGeometry(0.062, 0.062, 0.055, 10));
+  const stoolLegGeo = track(new THREE.BoxGeometry(0.05, 0.34, 0.05));
+  const shelfSideGeo = track(new THREE.BoxGeometry(0.035, 0.52, 0.24));
+  const shelfBoardGeo = track(new THREE.BoxGeometry(0.6, 0.028, 0.24));
+  const boxGeoS = track(new THREE.BoxGeometry(0.07, 0.05, 0.07));
+  const counterBaseGeo = track(new THREE.BoxGeometry(1.4, 0.36, 0.42));
+  const counterTopGeo = track(new THREE.BoxGeometry(1.46, 0.045, 0.46));
+  const upperCabGeo = track(new THREE.BoxGeometry(1.4, 0.28, 0.26));
+  const fridgeGeo = track(new THREE.BoxGeometry(0.3, 0.62, 0.34));
+  const partGeo = track(new THREE.BoxGeometry(1, 1, 0.045));
+  const capGeo = track(new THREE.BoxGeometry(1, 0.045, 0.07));
+  const lampPoleGeo = track(new THREE.CylinderGeometry(0.009, 0.009, 0.5, 6));
+  const lampShadeGeo = track(new THREE.ConeGeometry(0.075, 0.1, 12, 1, true));
+  const poleGeo = track(new THREE.CylinderGeometry(0.012, 0.012, 0.9, 6));
+  const tripLegGeo = track(new THREE.BoxGeometry(0.02, 0.5, 0.02));
+  const mullKitGeo = track(new THREE.BoxGeometry(0.03, 0.42, 0.05));
+  const legSlabGeo = track(new THREE.BoxGeometry(0.05, 0.34, 0.34));
 
+  /* — Tapis — */
+  const mkRug = (x: number, z: number, w: number, d2: number, ink = false) => {
+    const rug = new THREE.Mesh(track(new THREE.BoxGeometry(w, 0.012, d2)), ink ? matRugInk : matRugOat);
+    rug.position.set(x, 0.007, z);
+    return rug;
+  };
+
+  /* — Chaise : assise, dossier, quatre pieds — */
+  const mkChair = (x: number, z: number, ry = 0) => {
+    const g = new THREE.Group();
+    const seat = new THREE.Mesh(chairSeatGeo, matFurnDark);
+    seat.position.y = 0.225;
+    g.add(seat);
+    const back = new THREE.Mesh(chairBackGeo, matFurnDark);
+    back.position.set(0, 0.31, -0.055);
+    g.add(back);
+    for (const [lx, lz] of [[-0.045, -0.045], [0.045, -0.045], [-0.045, 0.045], [0.045, 0.045]] as const) {
+      const post = new THREE.Mesh(chairPostGeo, matFurnMid);
+      post.position.set(lx, 0.11, lz);
+      g.add(post);
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Tabouret de bar / de studio — */
+  const mkStool = (x: number, z: number, ry = 0) => {
+    const g = new THREE.Group();
+    const leg = new THREE.Mesh(stoolLegGeo, matFurnMid);
+    leg.position.y = 0.17;
+    g.add(leg);
+    const seat = new THREE.Mesh(stoolSeatGeo, matFurnDark);
+    seat.position.y = 0.365;
+    g.add(seat);
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Poste de travail : plateau, écrans, ordinateur, chaise — */
   const mkDesk = (x: number, z: number, ry = 0, withScreen = true) => {
     const g = new THREE.Group();
-    const top = new THREE.Mesh(deskGeo, matFurnWhite);
+    const top = new THREE.Mesh(deskTopGeo, matFurnWhite);
     top.position.y = 0.36;
+    top.castShadow = true;
     g.add(top);
     const leg = new THREE.Mesh(deskLegGeo, matFurnWhite);
     leg.position.y = 0.19;
     g.add(leg);
     if (withScreen) {
       const s1 = new THREE.Mesh(screenGeo, matFurnDark);
-      s1.position.set(-0.06, 0.46, -0.04);
+      s1.position.set(-0.05, 0.44, -0.045);
       g.add(s1);
       const s2 = new THREE.Mesh(screenGeo, matFurnDark);
-      s2.position.set(0.08, 0.44, -0.03);
-      s2.rotation.y = -0.3;
+      s2.position.set(0.09, 0.425, -0.03);
+      s2.rotation.y = -0.35;
       g.add(s2);
+      const laptop = new THREE.Mesh(laptopGeo, matFurnMid);
+      laptop.position.set(0.03, 0.384, 0.06);
+      g.add(laptop);
     }
-    const ch = new THREE.Mesh(chairGeo, matFurnDark);
-    ch.position.set(0, 0.2, 0.19);
-    g.add(ch);
+    g.add(mkChair(0, 0.22, Math.PI));
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Salle de réunion : grande table + chaises en vis-à-vis — */
+  const mkMeetingSet = (x: number, z: number, ry = 0, seats = 6) => {
+    const g = new THREE.Group();
+    const top = new THREE.Mesh(bigTableGeo, matWood);
+    top.scale.set(1.1, 1, 0.9);
+    top.position.y = 0.36;
+    top.castShadow = true;
+    g.add(top);
+    for (const lx of [-0.36, 0.36]) {
+      const leg = new THREE.Mesh(legSlabGeo, matFurnWhite);
+      leg.scale.set(0.7, 1, 0.9);
+      leg.position.set(lx, 0.17, 0);
+      g.add(leg);
+    }
+    const perSide = Math.max(2, Math.ceil(seats / 2));
+    for (let i = 0; i < perSide; i++) {
+      const cx = -0.38 + (i * 0.76) / (perSide - 1);
+      g.add(mkChair(cx, 0.44, Math.PI));
+      if (perSide + i < seats) g.add(mkChair(cx, -0.44, 0));
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Sofa trois places, coussins inclus — */
+  const mkSofa = (x: number, z: number, ry = 0, len = 1) => {
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(sofaBaseGeo, matFurnDark);
+    base.scale.x = len;
+    base.position.y = 0.075;
+    base.castShadow = true;
+    g.add(base);
+    const back = new THREE.Mesh(sofaBackGeo, matFurnDark);
+    back.scale.x = len;
+    back.position.set(0, 0.185, -0.1);
+    g.add(back);
+    for (const ax of [-(0.28 * len + 0.03), 0.28 * len + 0.03]) {
+      const arm = new THREE.Mesh(sofaArmGeo, matFurnDark);
+      arm.position.set(ax, 0.12, 0);
+      g.add(arm);
+    }
+    for (const cx of [-0.14 * len, 0.14 * len]) {
+      const cu = new THREE.Mesh(cushionGeo, matFurnMid);
+      cu.position.set(cx, 0.14, 0.015);
+      g.add(cu);
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Lampe d'appoint : le halo chaud de la référence — */
+  const mkFloorLamp = (x: number, z: number) => {
+    const g = new THREE.Group();
+    const pole = new THREE.Mesh(lampPoleGeo, matFurnMid);
+    pole.position.y = 0.27;
+    g.add(pole);
+    const shade = new THREE.Mesh(lampShadeGeo, matGlowLamp);
+    shade.position.y = 0.56;
+    g.add(shade);
+    g.position.set(x, 0, z);
+    return g;
+  };
+
+  /* — Grande plante d'intérieur (arbre en pot) — */
+  const mkPlantBig = (x: number, z: number, s = 1) => {
+    const g = new THREE.Group();
+    const pot = new THREE.Mesh(plantPotGeo, matFurnWhite);
+    pot.scale.set(1.5, 1.8, 1.5);
+    pot.position.y = 0.09;
+    g.add(pot);
+    const trunk = new THREE.Mesh(trunkGeo, matTreeTrunk);
+    trunk.position.y = 0.33;
+    g.add(trunk);
+    const c1 = new THREE.Mesh(leafBigGeo, matLeafDark);
+    c1.position.y = 0.56;
+    g.add(c1);
+    const c2 = new THREE.Mesh(leaf2Geo, matLeaf);
+    c2.scale.setScalar(1.15);
+    c2.position.set(0.11, 0.44, 0.05);
+    g.add(c2);
+    g.position.set(x, 0, z);
+    g.scale.setScalar(s);
+    return g;
+  };
+
+  /* — Jardinière longue : trois arbustes alignés — */
+  const mkPlanter = (x: number, z: number, ry = 0) => {
+    const g = new THREE.Group();
+    const box = new THREE.Mesh(planterGeo, matFurnWhite);
+    box.position.y = 0.05;
+    box.castShadow = true;
+    g.add(box);
+    for (let i = 0; i < 3; i++) {
+      const shrub = new THREE.Mesh(leaf2Geo, i % 2 ? matLeaf : matLeafDark);
+      shrub.scale.setScalar(0.85);
+      shrub.position.set(-0.2 + i * 0.2, 0.17, 0);
+      g.add(shrub);
+    }
     g.position.set(x, 0, z);
     g.rotation.y = ry;
     return g;
@@ -273,6 +514,231 @@ function createSharedKit(track: Track) {
     return g;
   };
 
+  /* — Cloison coupée : mur blanc, chapiteau charbon — */
+  const mkPartition = (x: number, z: number, ry: number, len: number, h = 0.5, wood = false) => {
+    const g = new THREE.Group();
+    const wall = new THREE.Mesh(partGeo, wood ? matWood : matFurnWhite);
+    wall.scale.set(len, h, 1);
+    wall.position.y = h / 2;
+    wall.castShadow = true;
+    g.add(wall);
+    const cap = new THREE.Mesh(capGeo, matFurnDark);
+    cap.scale.x = len + 0.03;
+    cap.position.y = h + 0.0225;
+    g.add(cap);
+    const skirt = new THREE.Mesh(capGeo, matFurnWhite);
+    skirt.scale.set(len + 0.02, 0.55, 1.3);
+    skirt.position.y = 0.013;
+    g.add(skirt);
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Cloison vitrée de salle de réunion : socle, vitre, meneaux — */
+  const mkGlassWall = (x: number, z: number, ry: number, len: number, h = 0.42) => {
+    const g = new THREE.Group();
+    const curb = new THREE.Mesh(partGeo, matFurnWhite);
+    curb.scale.set(len, 0.05, 1.5);
+    curb.position.y = 0.025;
+    g.add(curb);
+    const pane = new THREE.Mesh(partGeo, matGlassKit);
+    pane.scale.set(len, h, 0.55);
+    pane.position.y = 0.05 + h / 2;
+    pane.renderOrder = 2;
+    g.add(pane);
+    const cap = new THREE.Mesh(capGeo, matFurnDark);
+    cap.scale.x = len + 0.03;
+    cap.position.y = 0.05 + h + 0.0225;
+    g.add(cap);
+    for (let i = 0; i <= 2; i++) {
+      const m = new THREE.Mesh(mullKitGeo, matFurnMid);
+      m.position.set(-len / 2 + (i * len) / 2, 0.05 + h / 2, 0);
+      g.add(m);
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Étagère ouverte, boîtes colorées + plante — */
+  const mkShelf = (x: number, z: number, ry = 0) => {
+    const g = new THREE.Group();
+    for (const sx of [-0.29, 0.29]) {
+      const side = new THREE.Mesh(shelfSideGeo, matFurnWhite);
+      side.position.set(sx, 0.26, 0);
+      g.add(side);
+    }
+    for (const by of [0.08, 0.24, 0.4, 0.52]) {
+      const board = new THREE.Mesh(shelfBoardGeo, matFurnWhite);
+      board.position.y = by;
+      g.add(board);
+    }
+    const boxes: Array<[number, number]> = [
+      [-0.2, 0.11], [-0.05, 0.11], [0.12, 0.27], [-0.18, 0.43], [0.03, 0.55], [0.2, 0.55],
+    ];
+    boxes.forEach(([bx, by], i) => {
+      const b = new THREE.Mesh(boxGeoS, boxMats[i % boxMats.length]);
+      b.scale.setScalar(0.8 + (i % 3) * 0.25);
+      b.position.set(bx, by, 0);
+      g.add(b);
+    });
+    g.add(mkPlant(0.22, 0.03));
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Coin cuisine : plan de travail bois, crédence, meubles hauts — */
+  const mkCounter = (x: number, z: number, ry = 0) => {
+    const g = new THREE.Group();
+    const back = new THREE.Mesh(partGeo, matFurnWhite);
+    back.scale.set(1.52, 0.95, 0.6);
+    back.position.set(0, 0.475, -0.215);
+    g.add(back);
+    const base = new THREE.Mesh(counterBaseGeo, matFurnWhite);
+    base.position.y = 0.18;
+    base.castShadow = true;
+    g.add(base);
+    const top = new THREE.Mesh(counterTopGeo, matWood);
+    top.position.y = 0.38;
+    g.add(top);
+    const sink = new THREE.Mesh(track(new THREE.BoxGeometry(0.3, 0.05, 0.26)), matFurnMid);
+    sink.position.set(-0.35, 0.395, 0.02);
+    g.add(sink);
+    const up = new THREE.Mesh(upperCabGeo, matFurnWhite);
+    up.position.set(0.06, 0.74, -0.13);
+    g.add(up);
+    const cap = new THREE.Mesh(capGeo, matFurnDark);
+    cap.scale.x = 1.52;
+    cap.position.set(0, 0.9, -0.215);
+    g.add(cap);
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  const mkFridge = (x: number, z: number) => {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(fridgeGeo, matFurnWhite);
+    body.position.y = 0.31;
+    body.castShadow = true;
+    g.add(body);
+    const handle = new THREE.Mesh(track(new THREE.BoxGeometry(0.016, 0.34, 0.016)), matFurnDark);
+    handle.position.set(-0.1, 0.36, 0.18);
+    g.add(handle);
+    g.position.set(x, 0, z);
+    return g;
+  };
+
+  /* — Tableau blanc sur trépied (salle de réunion) — */
+  const mkWhiteboard = (x: number, z: number, ry = 0) => {
+    const g = new THREE.Group();
+    const board = new THREE.Mesh(track(new THREE.BoxGeometry(0.55, 0.3, 0.024)), matFurnWhite);
+    board.position.y = 0.44;
+    g.add(board);
+    for (const fy of [0.6, 0.29]) {
+      const strip = new THREE.Mesh(track(new THREE.BoxGeometry(0.58, 0.02, 0.032)), matFurnDark);
+      strip.position.y = fy;
+      g.add(strip);
+    }
+    for (const lx of [-0.24, 0.24]) {
+      const leg = new THREE.Mesh(tripLegGeo, matFurnMid);
+      leg.scale.set(1, 0.92, 1);
+      leg.position.set(lx, 0.23, 0);
+      g.add(leg);
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Étagère basse (crédenza) + imprimante — */
+  const mkCredenza = (x: number, z: number, ry = 0, withPrinter = false) => {
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(track(new THREE.BoxGeometry(0.82, 0.36, 0.3)), matFurnWhite);
+    base.position.y = 0.18;
+    base.castShadow = true;
+    g.add(base);
+    const top = new THREE.Mesh(track(new THREE.BoxGeometry(0.86, 0.04, 0.34)), matWood);
+    top.position.y = 0.38;
+    g.add(top);
+    if (withPrinter) {
+      const pr = new THREE.Group();
+      const body = new THREE.Mesh(track(new THREE.BoxGeometry(0.26, 0.15, 0.22)), matFurnMid);
+      body.position.y = 0.075;
+      pr.add(body);
+      const tray = new THREE.Mesh(track(new THREE.BoxGeometry(0.28, 0.02, 0.14)), matFurnWhite);
+      tray.position.set(0, 0.155, 0.04);
+      pr.add(tray);
+      const paper = new THREE.Mesh(track(new THREE.BoxGeometry(0.2, 0.03, 0.16)), matFurnWhite);
+      paper.position.set(0, 0.025, 0.12);
+      pr.add(paper);
+      pr.position.y = 0.4;
+      g.add(pr);
+    } else {
+      g.add(mkPlant(0.28, 0.02));
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Cabine d'appel : trois cloisons, ciel lumineux, tabouret — */
+  const mkBooth = (x: number, z: number, ry = 0) => {
+    const g = new THREE.Group();
+    g.add(mkPartition(0, -0.21, 0, 0.46, 0.44));
+    g.add(mkPartition(-0.23, 0, Math.PI / 2, 0.46, 0.44));
+    g.add(mkPartition(0.23, 0, Math.PI / 2, 0.46, 0.44));
+    const glow = new THREE.Mesh(track(new THREE.BoxGeometry(0.42, 0.028, 0.42)), matGlowLamp);
+    glow.position.y = 0.64;
+    g.add(glow);
+    g.add(mkStool(0, 0.05, ry));
+    g.position.set(x, 0, z);
+    g.rotation.y = ry;
+    return g;
+  };
+
+  /* — Le studio photo du 2ᵉ : fond, softbox, trépied, tabouret — */
+  const mkStudio = () => {
+    const g = new THREE.Group();
+    for (const px of [-0.35, 0.65]) {
+      const pole = new THREE.Mesh(poleGeo, matFurnMid);
+      pole.position.set(px, 0.45, -1.56);
+      g.add(pole);
+    }
+    const bar = new THREE.Mesh(track(new THREE.BoxGeometry(1.06, 0.024, 0.024)), matFurnMid);
+    bar.position.set(0.15, 0.88, -1.56);
+    g.add(bar);
+    const cloth = new THREE.Mesh(track(new THREE.BoxGeometry(1.0, 0.78, 0.012)), matBackdrop);
+    cloth.position.set(0.15, 0.47, -1.54);
+    g.add(cloth);
+    const soft = new THREE.Mesh(softboxGeo, matGlowLamp);
+    soft.position.set(-1.3, 0.6, -1.12);
+    soft.rotation.y = Math.PI / 3.4;
+    g.add(soft);
+    const cam = new THREE.Group();
+    for (const [lx, lz] of [[-0.09, -0.06], [0.09, -0.06], [0, 0.11]] as const) {
+      const leg = new THREE.Mesh(tripLegGeo, matFurnMid);
+      leg.position.set(lx, 0.25, lz);
+      leg.rotation.x = lz > 0 ? -0.32 : 0.22;
+      cam.add(leg);
+    }
+    const body = new THREE.Mesh(track(new THREE.BoxGeometry(0.1, 0.07, 0.055)), matFurnDark);
+    body.position.y = 0.53;
+    cam.add(body);
+    const lens = new THREE.Mesh(track(new THREE.CylinderGeometry(0.02, 0.024, 0.06, 8)), matFurnDark);
+    lens.rotation.x = Math.PI / 2;
+    lens.position.set(0, 0.53, 0.055);
+    cam.add(lens);
+    cam.position.set(-0.5, 0, -0.72);
+    cam.rotation.y = Math.PI;
+    g.add(cam);
+    g.add(mkStool(0.15, -1.22));
+    return g;
+  };
+
+  /* Meubles par étage — les plans « busy » de la référence */
   const furnish = (floor: number): THREE.Group => {
     const g = new THREE.Group();
     g.position.y = floorY(floor) + 0.08;
@@ -282,87 +748,115 @@ function createSharedKit(track: Track) {
       counter.position.set(-0.35, 0.15, 0.25);
       g.add(counter);
       for (const sz of [0.9, 0.35]) {
-        const sofa = new THREE.Mesh(sofaGeo, matFurnDark);
+        const sofa = new THREE.Mesh(sofaBaseGeo, matFurnDark);
         sofa.position.set(0.85, 0.07, sz);
         sofa.rotation.y = -Math.PI / 2;
         g.add(sofa);
       }
-      const lowTable = new THREE.Mesh(track(new THREE.BoxGeometry(0.3, 0.05, 0.3)), matFurnWhite);
+      const lowTable = new THREE.Mesh(lowTableGeo, matFurnWhite);
       lowTable.position.set(0.55, 0.05, 0.62);
       g.add(lowTable);
       g.add(mkPlant(-1.25, -1.1));
       g.add(mkPlant(1.35, -1.2));
       g.add(mkPlant(1.45, 1.15));
     } else if (floor === 1) {
-      // Création : rangées de postes de travail
-      const spots: Array<[number, number, number]> = [
-        [-1.15, 0.55, 0], [-0.35, 0.55, 0], [0.45, 0.55, 0], [1.25, 0.55, 0],
-        [-1.15, -0.55, Math.PI], [-0.35, -0.55, Math.PI], [0.45, -0.55, Math.PI], [1.25, -0.55, Math.PI],
-        [-1.3, 1.15, Math.PI / 2], [1.3, 1.15, -Math.PI / 2],
-      ];
-      spots.forEach(([x, z, ry]) => g.add(mkDesk(x, z, ry)));
-      g.add(mkPlant(-1.45, -1.15));
-      g.add(mkPlant(1.5, -1.1));
+      // Création — studio d'agence : salle de réunion vitrée au
+      // fond, rangées de postes, couloir, salon, repro.
+      g.add(mkGlassWall(0.62, -1.0, Math.PI / 2, 1.44));
+      g.add(mkPartition(1.17, -0.28, 0, 1.1, 0.46));
+      g.add(mkMeetingSet(1.15, -1.02, 0, 6));
+      g.add(mkWhiteboard(1.15, -1.64, 0));
+      g.add(mkFloorLamp(1.6, -0.55));
+      g.add(mkPlantBig(1.58, -1.56, 0.9));
+      for (const rz of [-1.35, -0.72]) {
+        for (const dx of [-1.15, -0.55, 0.05]) g.add(mkDesk(dx, rz, 0));
+      }
+      g.add(mkPlant(-1.62, -0.45));
+      g.add(mkPlanter(-1.55, -1.0, Math.PI / 2));
+      // Couloir sombre qui distribue le plan
+      g.add(mkRug(-0.55, -0.3, 3.15, 0.32, true));
+      // Salon (avant gauche)
+      g.add(mkRug(-0.85, 0.95, 1.55, 1.05));
+      g.add(mkSofa(-1.52, 0.9, Math.PI / 2, 1.05));
+      g.add(mkSofa(-0.32, 0.95, -Math.PI / 2, 0.95));
+      const coffee = new THREE.Mesh(lowTableGeo, matWood);
+      coffee.position.set(-0.92, 0.17, 0.95);
+      g.add(coffee);
+      g.add(mkFloorLamp(-1.58, 1.52));
+      g.add(mkPlantBig(-1.6, 0.12, 0.95));
+      // Repro (droite)
+      g.add(mkCredenza(1.48, 1.05, -Math.PI / 2, true));
+      g.add(mkPlanter(0.2, 1.68, 0));
     } else if (floor === 2) {
-      // Contenu : studio photo + table de montage
-      const table = new THREE.Mesh(bigTableGeo, matFurnWhite);
-      table.position.set(-0.5, 0.36, -0.4);
-      g.add(table);
-      for (const cz of [-0.62, -0.18]) {
-        const ch = new THREE.Mesh(chairGeo, matFurnDark);
-        ch.position.set(-0.5, 0.2, cz);
-        g.add(ch);
+      // Contenu — studio photo, table de montage, cuisine d'atelier
+      g.add(mkStudio());
+      const edit = new THREE.Mesh(bigTableGeo, matWood);
+      edit.scale.set(1.35, 1, 1);
+      edit.position.set(0.55, 0.36, -0.18);
+      edit.castShadow = true;
+      g.add(edit);
+      for (const [cx, cz] of [[0.25, -0.58], [0.75, -0.58]] as const) g.add(mkChair(cx, cz, 0));
+      for (const [cx, cz] of [[0.25, 0.22], [0.75, 0.22]] as const) g.add(mkChair(cx, cz, Math.PI));
+      for (let i = 0; i < 3; i++) {
+        const s = new THREE.Mesh(screenGeo, matFurnDark);
+        s.position.set(0.18 + i * 0.36, 0.44, -0.2 - (i % 2) * 0.09);
+        g.add(s);
       }
-      g.add(mkDesk(1.05, 0.75, -0.5));
-      g.add(mkDesk(1.05, -0.75, 0.5));
-      const softbox = new THREE.Mesh(
-        softboxGeo,
-        track(
-          new THREE.MeshStandardMaterial({
-            color: 0xffffff, emissive: 0xfff0d8, emissiveIntensity: 1.4,
-          })
-        )
-      );
-      softbox.position.set(-1.35, 0.6, 0.75);
-      softbox.rotation.y = Math.PI / 3;
-      g.add(softbox);
-      g.add(mkPlant(1.5, 1.2));
+      const papers = new THREE.Mesh(track(new THREE.BoxGeometry(0.24, 0.016, 0.18)), matFurnWhite);
+      papers.position.set(0.72, 0.385, -0.05);
+      g.add(papers);
+      g.add(mkDesk(-1.32, -0.42, Math.PI / 2));
+      // Cuisine (droite) : plan, frigo, tabourets
+      g.add(mkCounter(1.52, 0.92, -Math.PI / 2));
+      g.add(mkFridge(1.54, 0.16));
+      g.add(mkStool(1.1, 0.62, Math.PI / 2));
+      g.add(mkStool(1.1, 1.08, Math.PI / 2));
+      // Attente + plantes
+      g.add(mkSofa(-1.5, 0.32, Math.PI / 2, 0.95));
+      g.add(mkRug(-0.5, 0.8, 1.6, 1.05));
+      g.add(mkFloorLamp(-1.56, 1.5));
+      g.add(mkPlantBig(-1.52, 1.5, 1));
+      g.add(mkPlanter(-0.3, 1.7, 0));
     } else if (floor === 3) {
-      // Community : postes + coin détente
-      g.add(mkDesk(-1.05, 0.6, 0.25));
-      g.add(mkDesk(-0.25, 0.6, 0.25));
-      g.add(mkDesk(0.55, 0.6, 0.25));
-      g.add(mkDesk(1.35, 0.6, 0.25));
-      const sofa = new THREE.Mesh(sofaGeo, matFurnDark);
-      sofa.position.set(-0.4, 0.07, -0.95);
-      g.add(sofa);
-      const lowTable = new THREE.Mesh(track(new THREE.BoxGeometry(0.32, 0.05, 0.32)), matFurnWhite);
-      lowTable.position.set(-0.4, 0.05, -0.55);
-      g.add(lowTable);
-      g.add(mkPlant(1.45, -1.05));
-      g.add(mkPlant(-1.5, 1.2));
+      // Community — îlots face-à-face, cabine d'appel, mur de la
+      // communauté, salon le plus planté.
+      g.add(mkDesk(-1.25, -1.3, Math.PI / 2));
+      g.add(mkDesk(-0.25, -1.3, -Math.PI / 2));
+      g.add(mkDesk(0.45, -1.3, Math.PI / 2));
+      g.add(mkDesk(1.45, -1.3, -Math.PI / 2));
+      g.add(mkRug(0.1, -1.3, 1.1, 0.9, true));
+      g.add(mkPlanter(0.1, -1.72, 0));
+      g.add(mkBooth(1.5, -0.45, -Math.PI / 2));
+      g.add(mkShelf(1.48, 0.55, -Math.PI / 2));
+      g.add(mkFloorLamp(1.52, 1.05));
+      // Salon (avant gauche)
+      g.add(mkRug(-0.65, 1.02, 1.7, 1.15));
+      g.add(mkSofa(-1.52, 0.85, Math.PI / 2, 1.05));
+      g.add(mkSofa(-0.08, 1.02, -Math.PI / 2, 1));
+      const coffee = new THREE.Mesh(lowTableGeo, matWood);
+      coffee.position.set(-0.82, 0.17, 1.02);
+      g.add(coffee);
+      g.add(mkFloorLamp(-1.56, 1.5));
+      g.add(mkPlantBig(-1.58, 0.12, 1.05));
+      g.add(mkPlantBig(0.9, 1.55, 0.95));
+      g.add(mkPlanter(0.35, 1.7, 0));
     } else {
-      // Direction : grande salle de réunion
-      const table = new THREE.Mesh(bigTableGeo, matFurnWhite);
-      table.position.set(0, 0.37, 0);
-      table.scale.set(1.25, 1, 1.5);
-      g.add(table);
-      for (const [tx, tz] of [
-        [-0.45, 0.42], [0, 0.42], [0.45, 0.42],
-        [-0.45, -0.42], [0, -0.42], [0.45, -0.42],
-      ] as const) {
-        const ch = new THREE.Mesh(chairGeo, matFurnDark);
-        ch.position.set(tx, 0.2, tz);
-        g.add(ch);
-      }
-      g.add(mkPlant(-1.4, -1.1));
-      g.add(mkPlant(1.4, -1.1));
-      g.add(mkPlant(-1.4, 1.15));
+      // Direction — grande salle de réunion, panneau bois, crédences
+      g.add(mkPartition(0, -1.66, 0, 2.6, 0.5, true));
+      g.add(mkRug(0, -0.25, 2.2, 1.35, true));
+      g.add(mkMeetingSet(0, -0.25, 0, 8));
+      g.add(mkCredenza(0.9, -1.5, 0));
+      g.add(mkPlantBig(-1.5, -1.45, 1));
+      g.add(mkPlantBig(1.55, 0.9, 1));
+      g.add(mkFloorLamp(-1.5, 1.45));
     }
     return g;
   };
 
-  return { matTreeTrunk, matLeaf, matLeaf2, matFurnWhite, matFurnDark, mkPerson, furnish };
+  return {
+    matTreeTrunk, matLeaf, matLeaf2, matFurnWhite, matFurnDark,
+    mkPerson, mkChair, mkPlanter, mkPlantBig, furnish,
+  };
 }
 
 /* Poses partagées : marche et travail sur place. */
@@ -388,6 +882,20 @@ const poseIdle = (rig: PersonRig, seconds: number, phase: number) => {
   rig.torso.rotation.x = 0.06;
   rig.head.rotation.y = Math.sin(seconds * 0.5 + phase) * 0.22;
   return Math.abs(b) * 0.004;
+};
+
+/* Pose assise : cuisses à l'horizontale sur l'assise, buste droit,
+   épaules légèrement en avant — on tape, on présente, on écoute. */
+const poseSit = (rig: PersonRig, seconds: number, phase: number) => {
+  rig.hipL.rotation.x = -Math.PI / 2 - 0.08;
+  rig.hipR.rotation.x = -Math.PI / 2 + 0.02;
+  rig.shoulderL.rotation.x = -0.95 + Math.sin(seconds * 1.3 + phase) * 0.06;
+  rig.shoulderR.rotation.x = -1.0 + Math.sin(seconds * 1.3 + phase + 1.2) * 0.06;
+  rig.shoulderL.rotation.z = 0.06;
+  rig.shoulderR.rotation.z = -0.06;
+  rig.torso.rotation.x = 0.1;
+  rig.head.rotation.y = Math.sin(seconds * 0.45 + phase) * 0.26;
+  rig.head.rotation.x = 0.05;
 };
 
 /* ---------- Étage : tout ce qui s'estompe ensemble ---------- */
@@ -921,7 +1429,7 @@ export function createMaquette(opts: MaquetteOptions = {}): Maquette {
       rig.group.visible = false;
       rig.group.scale.multiplyScalar(1.45);
       group.add(rig.group);
-      workers.push({ rig, phase: i * 1.7, x, z });
+      workers.push({ rig, phase: i * 1.7, x, z, cap: 0, seat: 0 });
     });
   };
 
@@ -1233,11 +1741,12 @@ export function createFloorStage(floor: number): FloorStage {
     disposables.push(x);
     return x;
   };
-  const { mkPerson, furnish } = createSharedKit(track);
+  const { mkPerson, mkChair, mkPlanter, mkPlantBig, furnish } = createSharedKit(track);
 
-  /* ---------- La dalle de l'étage ---------- */
+  /* ---------- La dalle de l'étage : plateau blanc sur
+     fascie charbon, comme la coupe de la référence ---------- */
   const matSlab = track(new THREE.MeshStandardMaterial({ color: COLORS.white, roughness: 0.6, metalness: 0.02 }));
-  const matSlabTrim = track(new THREE.MeshStandardMaterial({ color: COLORS.whiteDeep, roughness: 0.55, metalness: 0.05 }));
+  const matFascia = track(new THREE.MeshStandardMaterial({ color: 0x242b3a, roughness: 0.5, metalness: 0.1 }));
   const matPier = track(new THREE.MeshStandardMaterial({ color: COLORS.pier, roughness: 0.5, metalness: 0.04 }));
   const matMullion = track(new THREE.MeshStandardMaterial({ color: COLORS.mullion, roughness: 0.32, metalness: 0.3 }));
   const matGlass = track(
@@ -1252,90 +1761,164 @@ export function createFloorStage(floor: number): FloorStage {
     })
   );
 
-  const SLAB_H = 0.16;
-  const slab = new THREE.Mesh(track(new THREE.BoxGeometry(TOWER + 0.14, SLAB_H, TOWER + 0.14)), matSlab);
-  slab.position.y = 0;
+  const TOP_Y = 0.19; // niveau fini du plateau
+  const slab = new THREE.Mesh(track(new THREE.BoxGeometry(TOWER + 0.14, 0.11, TOWER + 0.14)), matSlab);
+  slab.position.y = TOP_Y - 0.055;
   slab.castShadow = true;
   slab.receiveShadow = true;
   group.add(slab);
 
-  // Bandeau blanc qui court sous la dalle (détail de façade de la tour)
-  const trim = new THREE.Mesh(
-    track(new THREE.BoxGeometry(TOWER + 0.2, 0.05, TOWER + 0.2)),
-    matSlabTrim
-  );
-  trim.position.y = -SLAB_H / 2 - 0.015;
-  group.add(trim);
+  // Fascie charbon : le trait sombre de la coupe
+  const fascia = new THREE.Mesh(track(new THREE.BoxGeometry(TOWER + 0.2, 0.07, TOWER + 0.2)), matFascia);
+  fascia.position.y = 0.06;
+  fascia.castShadow = true;
+  group.add(fascia);
+
+  /* ---------- La terrasse en porte-à-faux (côté +x) ---------- */
+  const TER_W = 1.06;
+  const TER_D = 1.94;
+  const terX = TOWER / 2 + TER_W / 2 - 0.04;
+  const terrace = new THREE.Mesh(track(new THREE.BoxGeometry(TER_W, 0.08, TER_D)), matSlab);
+  terrace.position.set(terX, TOP_Y - 0.075, 0);
+  terrace.castShadow = true;
+  terrace.receiveShadow = true;
+  group.add(terrace);
+  const terEdge = new THREE.Mesh(track(new THREE.BoxGeometry(TER_W + 0.05, 0.05, TER_D + 0.05)), matFascia);
+  terEdge.position.set(terX, TOP_Y - 0.135, 0);
+  group.add(terEdge);
+  // Deux consoles blanches portent la terrasse
+  for (const cz of [-0.72, 0.72]) {
+    const strut = new THREE.Mesh(track(new THREE.BoxGeometry(0.5, 0.05, 0.08)), matPier);
+    strut.position.set(terX - 0.16, TOP_Y - 0.24, cz);
+    strut.rotation.z = 0.42;
+    group.add(strut);
+  }
+  // Garde-corps vitré : main courante + panneaux + poteaux
+  const railH = 0.3;
+  const railMat = track(new THREE.BoxGeometry(1, 0.026, 0.026));
+  const postMat = track(new THREE.BoxGeometry(0.024, railH, 0.024));
+  const addRail = (x: number, z: number, ry: number, len: number) => {
+    const top = new THREE.Mesh(railMat, matFascia);
+    top.scale.x = len;
+    top.position.set(x, TOP_Y + railH, z);
+    top.rotation.y = ry;
+    group.add(top);
+    const pane = new THREE.Mesh(track(new THREE.BoxGeometry(len, railH - 0.05, 0.014)), matGlass);
+    pane.position.set(x, TOP_Y + (railH - 0.05) / 2 + 0.02, z);
+    pane.rotation.y = ry;
+    pane.renderOrder = 2;
+    group.add(pane);
+    for (let i = 0; i <= 2; i++) {
+      const post = new THREE.Mesh(postMat, matFascia);
+      post.position.set(x - Math.cos(ry) * len / 2 + Math.cos(ry) * (i * len) / 2, TOP_Y + railH / 2, z + Math.sin(ry) * len / 2 - Math.sin(ry) * (i * len) / 2);
+      group.add(post);
+    }
+  };
+  const terOuter = terX + TER_W / 2 - 0.02;
+  const railX0 = (TOWER + 0.14) / 2; // arête de la dalle principale
+  const railX1 = terOuter; // rive extérieure
+  const railMid = (railX0 + railX1) / 2;
+  const railLen = railX1 - railX0;
+  const TER_TOP = TOP_Y - 0.035; // niveau fini de la terrasse
+  addRail(terOuter, 0, Math.PI / 2, TER_D - 0.04); // rive extérieure (le long de z)
+  addRail(railMid, -TER_D / 2 + 0.02, 0, railLen); // bord avant
+  addRail(railMid, TER_D / 2 - 0.02, 0, railLen); // bord arrière
+  // Mobilier de terrasse : deux transats, table basse, jardinières
+  const terChairA = mkChair(terX - 0.05, -0.55, Math.PI / 2 + 0.2);
+  terChairA.position.y = TER_TOP;
+  group.add(terChairA);
+  const terChairB = mkChair(terX - 0.05, 0.25, Math.PI / 2 - 0.15);
+  terChairB.position.y = TER_TOP;
+  group.add(terChairB);
+  const terTable = track(new THREE.CylinderGeometry(0.14, 0.14, 0.03, 14));
+  const tt = new THREE.Mesh(terTable, matPier);
+  tt.position.set(terX - 0.12, TER_TOP + 0.19, -0.14);
+  group.add(tt);
+  const ttLeg = new THREE.Mesh(track(new THREE.CylinderGeometry(0.016, 0.02, 0.36, 8)), matFascia);
+  ttLeg.position.set(terX - 0.12, TER_TOP + 0.095, -0.14);
+  group.add(ttLeg);
+  const terPlantA = mkPlanter(terX + 0.22, 0.76, 0);
+  terPlantA.position.y = TER_TOP;
+  group.add(terPlantA);
+  const terPlantB = mkPlanter(terX + 0.22, -0.76, 0);
+  terPlantB.position.y = TER_TOP;
+  group.add(terPlantB);
+  const terTree = mkPlantBig(terX + 0.24, 0.42, 0.85);
+  terTree.position.y = TER_TOP;
+  group.add(terTree);
 
   // Piédroits d'angle coupés : la signature de la tour, tronquée
-  const PIER_H = 0.5;
+  const PIER_H = 0.56;
   const pierGeo = track(new THREE.BoxGeometry(0.13, PIER_H, 0.13));
   const cornerXY = [TOWER / 2 - 0.065, -TOWER / 2 + 0.065];
   for (const cx of cornerXY) {
     for (const cz of cornerXY) {
       const pier = new THREE.Mesh(pierGeo, matPier);
-      pier.position.set(cx, SLAB_H / 2 + PIER_H / 2, cz);
+      pier.position.set(cx, TOP_Y + PIER_H / 2, cz);
       pier.castShadow = true;
       group.add(pier);
     }
   }
 
   // Verre azur + meneaux sur les deux côtés du fond (-z et -x)
-  const GLASS_H = 0.46;
+  const GLASS_H = 0.54;
   const glassZ = new THREE.Mesh(track(new THREE.BoxGeometry(TOWER - 0.06, GLASS_H, 0.035)), matGlass);
-  glassZ.position.set(0, SLAB_H / 2 + GLASS_H / 2, -TOWER / 2 + 0.03);
+  glassZ.position.set(0, TOP_Y + GLASS_H / 2, -TOWER / 2 + 0.03);
   glassZ.renderOrder = 2;
   group.add(glassZ);
   const glassX = new THREE.Mesh(track(new THREE.BoxGeometry(0.035, GLASS_H, TOWER - 0.06)), matGlass);
-  glassX.position.set(-TOWER / 2 + 0.03, SLAB_H / 2 + GLASS_H / 2, 0);
+  glassX.position.set(-TOWER / 2 + 0.03, TOP_Y + GLASS_H / 2, 0);
   glassX.renderOrder = 2;
   group.add(glassX);
-  const mullGeo = track(new THREE.BoxGeometry(0.04, GLASS_H, 0.05));
-  for (let i = 1; i <= 5; i++) {
-    const along = -TOWER / 2 + (TOWER * i) / 6;
-    const mZ = new THREE.Mesh(mullGeo, matMullion);
-    mZ.position.set(along, SLAB_H / 2 + GLASS_H / 2, -TOWER / 2 + 0.03);
+  const sillGeo = track(new THREE.BoxGeometry(1, 0.04, 0.06));
+  for (let i = 1; i <= 6; i++) {
+    const along = -TOWER / 2 + (TOWER * i) / 7;
+    const mZ = new THREE.Mesh(sillGeo, matMullion);
+    mZ.scale.x = 0.72;
+    mZ.position.set(along, TOP_Y + GLASS_H / 2, -TOWER / 2 + 0.03);
     group.add(mZ);
-    const mX = new THREE.Mesh(mullGeo, matMullion);
+    const mX = new THREE.Mesh(sillGeo, matMullion);
+    mX.scale.x = 0.72;
     mX.rotation.y = Math.PI / 2;
-    mX.position.set(-TOWER / 2 + 0.03, SLAB_H / 2 + GLASS_H / 2, along);
+    mX.position.set(-TOWER / 2 + 0.03, TOP_Y + GLASS_H / 2, along);
     group.add(mX);
   }
+  // Appuis sombres sous les vitrages du fond
+  const sillZ = new THREE.Mesh(track(new THREE.BoxGeometry(TOWER - 0.04, 0.05, 0.07)), matFascia);
+  sillZ.position.set(0, TOP_Y + 0.026, -TOWER / 2 + 0.035);
+  group.add(sillZ);
+  const sillX = new THREE.Mesh(track(new THREE.BoxGeometry(0.07, 0.05, TOWER - 0.04)), matFascia);
+  sillX.position.set(-TOWER / 2 + 0.035, TOP_Y + 0.026, 0);
+  group.add(sillX);
 
-  // Marqueur d'étage ambré, sur l'arête avant de la dalle
+  // Marqueur d'étage ambré, sur l'arête avant ouverte de la dalle
   const mark = new THREE.Mesh(track(new THREE.BoxGeometry(0.66, 0.035, 0.055)), matMark);
-  mark.position.set(TOWER / 2 + 0.055, SLAB_H / 2, -TOWER / 2 + 0.42);
-  mark.rotation.y = Math.PI / 2;
+  mark.position.set(1.15, TOP_Y, TOWER / 2 + 0.055);
   group.add(mark);
 
   /* ---------- Le contenu de l'étage ---------- */
   const kit = furnish(floor);
-  kit.position.y = SLAB_H / 2; // pose les meubles sur la dalle
+  kit.position.y = TOP_Y; // pose les meubles sur le plateau
   group.add(kit);
 
-  /* Collaborateurs au travail */
+  /* Collaborateurs au travail : assis aux postes, debout ailleurs */
   const anchors = workerAnchors[floor] ?? workerAnchors[1];
   const workers: Worker[] = [];
-  anchors.forEach(([x, z], i) => {
+  anchors.forEach(([x, z, cap, seat], i) => {
     const rig = mkPerson(i + 3);
     rig.group.scale.multiplyScalar(1.45);
     group.add(rig.group);
-    workers.push({ rig, phase: i * 1.7, x, z });
+    workers.push({ rig, phase: i * 1.7, x, z, cap: cap ?? 0, seat: seat ?? 0 });
   });
 
-  /* Un visiteur traverse l'étage en boucle */
+  /* Un visiteur traverse l'étage en boucle (couloir sans cloison) */
   const visitorRig = mkPerson(1);
   const visitor = { rig: visitorRig };
   group.add(visitor.rig.group);
-  const loop: Array<[number, number]> = [
-    [-TOWER / 2 + 0.42, TOWER / 2 - 0.42],
-    [TOWER / 2 - 0.42, TOWER / 2 - 0.42],
-    [TOWER / 2 - 0.42, -TOWER / 2 + 0.42],
-    [-TOWER / 2 + 0.42, -TOWER / 2 + 0.42],
-  ];
+  const loop: Array<[number, number]> = visitorLoops[floor] ?? visitorLoops[0];
   let visitorT = 0;
 
-  /* ---------- Lumière : fin d'après-midi douce ---------- */
+  /* ---------- Lumière : fin d'après-midi + intérieurs chauds ---------- */
   const key = new THREE.DirectionalLight(0xffe3c0, 2.0);
   key.position.set(3.4, 5.2, 2.6);
   key.castShadow = true;
@@ -1349,12 +1932,18 @@ export function createFloorStage(floor: number): FloorStage {
   group.add(key);
   const fill = new THREE.HemisphereLight(0xdfeaff, 0xb9bec9, 0.85);
   group.add(fill);
+  const warmA = new THREE.PointLight(0xffb974, 0.55, 3.4, 1.8);
+  warmA.position.set(-1.05, TOP_Y + 1.15, -0.95);
+  group.add(warmA);
+  const warmB = new THREE.PointLight(0xffb974, 0.5, 3.4, 1.8);
+  warmB.position.set(1.15, TOP_Y + 1.1, 0.95);
+  group.add(warmB);
 
   /* Ombre portée de la dalle flottante */
   const shadowMat = track(
     new THREE.MeshBasicMaterial({ color: 0x05080f, transparent: true, opacity: 0.16, depthWrite: false })
   );
-  const shadowDisc = new THREE.Mesh(track(new THREE.CircleGeometry(TOWER * 0.68, 40)), shadowMat);
+  const shadowDisc = new THREE.Mesh(track(new THREE.CircleGeometry(TOWER * 0.82, 40)), shadowMat);
   shadowDisc.rotation.x = -Math.PI / 2;
   shadowDisc.position.y = -1.0;
   group.add(shadowDisc);
@@ -1366,12 +1955,20 @@ export function createFloorStage(floor: number): FloorStage {
     shadowDisc.position.y = -1.0 - bob * 0.4;
     shadowMat.opacity = 0.16 - bob * 0.6;
 
-    // Collaborateurs au travail
+    // Collaborateurs : assis à leur poste, ou debout au travail
     workers.forEach((w) => {
-      const b = poseIdle(w.rig, seconds, w.phase);
-      w.rig.group.position.set(w.x, SLAB_H / 2 + 0.04 + b, w.z);
-      w.rig.shadow.position.y = -b + 0.006;
-      w.rig.group.rotation.y = Math.sin(seconds * 0.4 + w.phase) * 0.2;
+      if (w.seat > 0) {
+        poseSit(w.rig, seconds, w.phase);
+        /* Hanches posées sur l'assise (hauteur du siège + cuisses) */
+        const hip = 0.22 * 1.45; // hauteur du pivot hanche, à l'échelle
+        w.rig.group.position.set(w.x, TOP_Y + w.seat + 0.022 - hip, w.z);
+        w.rig.group.rotation.y = w.cap + Math.sin(seconds * 0.5 + w.phase) * 0.05;
+      } else {
+        const b = poseIdle(w.rig, seconds, w.phase);
+        w.rig.group.position.set(w.x, TOP_Y + 0.04 + b, w.z);
+        w.rig.group.rotation.y = w.cap + Math.sin(seconds * 0.4 + w.phase) * 0.14;
+      }
+      w.rig.shadow.position.y = TOP_Y + 0.004 - w.rig.group.position.y;
     });
 
     // Le visiteur fait le tour de l'étage
@@ -1384,7 +1981,7 @@ export function createFloorStage(floor: number): FloorStage {
     const vx = lerp(x0, x1, smooth(lt));
     const vz = lerp(z0, z1, smooth(lt));
     const vb = poseWalk(visitor.rig, seconds * 5.2);
-    visitor.rig.group.position.set(vx, SLAB_H / 2 + 0.04 + vb, vz);
+    visitor.rig.group.position.set(vx, TOP_Y + 0.04 + vb, vz);
     visitor.rig.shadow.position.y = -vb + 0.006;
     const dx = x1 - x0;
     const dz = z1 - z0;

@@ -271,10 +271,41 @@ html.js .reveal {
   transition:
     opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
 }
 html.js .reveal.revealed {
   opacity: 1;
   transform: none;
+}
+
+/* ---------- Chapitrage au scroll (pages intérieures) ----------
+   .io-words / .io-rise : mêmes mouvements que les chapitres de la
+   scène d'accueil, mais déclenchés à l'arrivée dans le viewport. */
+html.js .io-words .ch-word > span {
+  animation: none;
+  transform: translate3d(0, 112%, 0);
+}
+html.js .io-words.inview .ch-word > span {
+  animation: ch-mask 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+html.js .io-rise {
+  opacity: 0;
+  transform: translate3d(0, calc(38px * var(--anim)), 0);
+}
+html.js .io-rise.inview {
+  animation: ch-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+[data-anim="0"] .io-rise,
+[data-anim="0"] .io-words .ch-word > span {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js .io-words .ch-word > span { transform: none; }
+  html.js .io-rise { opacity: 1; transform: none; }
 }
 
 /* ---------- Widget de préférences ---------- */

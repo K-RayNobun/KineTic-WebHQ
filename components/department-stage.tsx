@@ -3,13 +3,23 @@
 import { useEffect, useRef, useState } from "react";
 
 /* =====================================================================
-   VUE D'ÉTAGE — le département seul, en maquette flottante.
+   VUE D'ÉTAGE — le département seul, en maquette monumentale.
 
-   Conformément à l'esquisse : on ne voit QUE l'étage concerné (dalle
-   blanche, piédroits coupés, verre azur au fond, meubles, équipe au
-   travail, visiteur qui traverse), posé comme une maquette d'architecte
-   sur le décor de la page. La caméra l'oriente doucement à la souris.
+   Conformément à la référence (coupe dense) et à la demande : l'étage
+   est montré EN GRAND, au point de déborder du cadre — la dalle et la
+   terrasse en porte-à-faux sont rognées par les bords de l'écran, on
+   devine que le plan continue. Chaque étage a son angle de vue.
+   La caméra l'oriente doucement à la souris (écouté au niveau de la
+   fenêtre : les textes posés par-dessus ne gênent pas).
    ===================================================================== */
+
+/* Un angle de vue différent par étage : chaque département a « sa »
+   maquette, comme photographiée d'un autre côté de l'atelier. */
+const FLOOR_YAW: Record<number, number> = {
+  1: -Math.PI / 4 - 0.1,
+  2: -Math.PI / 4 - 0.62,
+  3: -Math.PI / 4 - 1.18,
+};
 
 export function DepartmentCanvas({
   floor,
@@ -56,16 +66,17 @@ export function DepartmentCanvas({
         mount.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 60);
+        const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 60);
 
         const pmrem = new THREE.PMREMGenerator(renderer);
         scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
         const stage = createFloorStage(floor);
-        stage.group.rotation.y = -Math.PI / 4;
+        stage.group.rotation.y = FLOOR_YAW[floor] ?? -Math.PI / 4;
         scene.add(stage.group);
 
-        /* Parallaxe douce à la souris : on oriente la maquette */
+        /* Parallaxe douce à la souris — écoutée au niveau de la
+           fenêtre : le texte posé sur la maquette ne bloque pas. */
         let tx = 0;
         let ty = 0;
         let cx = 0;
@@ -75,7 +86,7 @@ export function DepartmentCanvas({
           tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
           ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
         };
-        if (!reduced) mount.addEventListener("pointermove", onPointer, { passive: true });
+        if (!reduced) window.addEventListener("pointermove", onPointer, { passive: true });
 
         const onResize = () => {
           const w = mount.clientWidth || width;
@@ -87,7 +98,8 @@ export function DepartmentCanvas({
         window.addEventListener("resize", onResize);
 
         const clock = new THREE.Clock();
-        let az = -Math.PI / 4;
+        const yaw0 = FLOOR_YAW[floor] ?? -Math.PI / 4;
+        let az = yaw0;
         let firstFrame = true;
 
         const loop = () => {
@@ -100,24 +112,30 @@ export function DepartmentCanvas({
             cx += (tx - cx) * 0.05;
             cy += (ty - cy) * 0.05;
           }
-          /* Vue « établi » : légèrement plongée, l'étage entier dans
-             le cadre. Dérive lente + orientation à la souris. */
-          const drift = reduced ? 0 : Math.sin(t * 0.1) * 0.14;
-          const azTarget = -Math.PI / 4 + drift + cx * 0.22;
-          az += (azTarget - az) * 0.06;
-          const elev = 0.5 - cy * 0.08;
-          /* Rayon adapté à l'aspect : la diagonale de la dalle tournée
-             doit tenir dans le cadre, quelle que soit la largeur. */
-          const rad = Math.max(
-            7.0,
-            6.1 / (2 * Math.tan((16 * Math.PI) / 180) * camera.aspect)
-          );
+          /* Le cadrage « déborde » : la dalle + la terrasse en
+             porte-à-faux sont plus larges que le cadre — on rogne
+             les rives, l'étage n'est jamais montré en entier.
+             Sur mobile (portrait), on recule assez pour lire le
+             plan, mais les rives restent hors champ. */
+          const halfTan = Math.tan((30 / 2) * (Math.PI / 180));
+          const extent = 6.7; // envergure dalle + terrasse tournées
+          const radW = (extent * 0.88) / (2 * halfTan * camera.aspect);
+          let rad = Math.max(radW, 3.4 / (2 * halfTan));
+          rad = Math.min(rad, 6.9);
+          if (camera.aspect < 0.95) rad = Math.max(rad, 9.2);
+
+          const drift = reduced ? 0 : Math.sin(t * 0.09) * 0.12;
+          const azTarget = yaw0 + drift + cx * 0.16;
+          az += (azTarget - az) * 0.055;
+          const elev = 0.44 - cy * 0.06;
           camera.position.set(
             Math.sin(az) * rad,
-            0.35 + Math.sin(elev) * rad,
+            0.28 + Math.sin(elev) * rad,
             Math.cos(az) * rad
           );
-          camera.lookAt(0, 0.22, 0);
+          /* Visée décentrée : le plan respire, la terrasse
+             mord sur le bord droit. */
+          camera.lookAt(0.42, 0.52, 0.08);
 
           stage.update(t);
           renderer.render(scene, camera);
@@ -132,7 +150,7 @@ export function DepartmentCanvas({
         cleanup = () => {
           cancelAnimationFrame(raf);
           window.removeEventListener("resize", onResize);
-          mount.removeEventListener("pointermove", onPointer);
+          window.removeEventListener("pointermove", onPointer);
           stage.dispose();
           pmrem.dispose();
           renderer.dispose();
@@ -152,13 +170,7 @@ export function DepartmentCanvas({
   }, [floor]);
 
   return (
-    <div
-      className={`relative overflow-hidden bg-surface2 ${className}`}
-      style={{
-        backgroundImage:
-          "radial-gradient(ellipse 85% 70% at 50% 30%, var(--c-glow), transparent 75%)",
-      }}
-    >
+    <div className={`relative overflow-hidden ${className}`}>
       {/* Repli CSS : la silhouette d'une dalle en perspective */}
       <div
         className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
