@@ -65,56 +65,56 @@
      ============================================================ */
   var PROJETS = [
     {
-      degrade: "g1", mono: "MB", type: "Logo",
+      img: "img/case-logo-1.jpg", degrade: "g1", mono: "MB", type: "Logo",
       nom: "Mama Benz Traiteur", secteur: "Restauration", annee: "2025",
       brief: "Aline gère un service de traiteur réputé à Bastos mais communique avec des photos de téléphone et un logo dessiné par un cousin. Elle veut une image professionnelle pour viser les mariages et les entreprises.",
       solution: "Nous avons dessiné un logotype rond et généreux, inspiré des couvercles de marmites, avec une typographie manuscrite chaleureuse. Décliné sur les étiquettes des barquettes et les sachets, il rend la marque immédiatement reconnaissable sur les buffets.",
       tags: ["Logotype", "Packaging", "Etiquettes", "Papeterie"]
     },
     {
-      degrade: "g2", mono: "SF", type: "Identité complète",
+      img: "img/case-ident-1.jpg", degrade: "g2", mono: "SF", type: "Identité complète",
       nom: "Sawa Fitness", secteur: "Sport et bien-être", annee: "2024",
       brief: "Une salle de sport moderne du quartier Bastos voulait se différencier des enseignes gris et bleu de la ville et fédérer une communauté autour d'une identité assumée.",
       solution: "Identité complète : monogramme dynamique, palette lime et violet énergique, typographie condensée et forte. Charte de 24 pages, signalétique de la salle, tenues du staff, gabarits réseaux et papeterie livrés en un mois.",
       tags: ["Charte graphique", "Signalétique", "Tenues", "Réseaux sociaux"]
     },
     {
-      degrade: "g7", mono: "FD", type: "Affiche",
+      img: "img/case-aff-1.jpg", degrade: "g7", mono: "FD", type: "Affiche",
       nom: "Festival Diba", secteur: "Culture et musique", annee: "2025",
       brief: "La quatrième édition du festival de musiques urbaines de Yaoundé avait besoin d'une campagne d'affiches visible de loin, dans une ville saturée de publicités peintes.",
       solution: "Une série de trois affiches à fond saturé et compositions typographiques explosives, chacune portée par un artiste tête d'affiche. Le système de grille a permis à l'équipe de produire les déclinaisons stories et bâches en interne.",
       tags: ["Campagne", "Print", "Déclinaisons digitales"]
     },
     {
-      degrade: "g8", mono: "K+", type: "Web",
+      img: "img/case-web-1.jpg", degrade: "g8", mono: "K+", type: "Web",
       nom: "Kiwi Express", secteur: "Livraison et services", annee: "2024",
       brief: "Une startup de livraison de courses à domicile cherchait une landing page qui rassure dès les cinq premières secondes : clarté du service, zones couvertes, tarifs simples.",
       solution: "Design d'interface épuré sur fond clair, parcours de commande simulé en trois étapes, illustrations vectorielles des livreurs. La maquette a été livrée avec un guide de composants pour l'intégration.",
       tags: ["UI", "Landing page", "Guide de composants"]
     },
     {
-      degrade: "g9", mono: "NC", type: "Logo",
+      img: "img/case-logo-2.jpg", degrade: "g9", mono: "NC", type: "Logo",
       nom: "Ndu Coffee Coop", secteur: "Agro-alimentaire", annee: "2023",
       brief: "Une coopérative de café des hauts plateaux de l'Ouest voulait valoriser son café auprès des torréfacteurs urbains avec des étiquettes dignes des cafés de spécialité.",
       solution: "Un monogramme gravé évoquant à la fois la feuille de caféier et la chaîne de montagnes, associé à une gamme d'étiquettes sobres sur papier kraft. La cohérence de la gamme a ouvert la porte à deux nouveaux revendeurs à Douala.",
       tags: ["Monogramme", "Etiquettes", "Gamme produit"]
     },
     {
-      degrade: "g5", mono: "AE", type: "Identité complète",
+      img: "img/case-ident-2.jpg", degrade: "g5", mono: "AE", type: "Identité complète",
       nom: "Axis Energy", secteur: "Energie solaire", annee: "2024",
       brief: "Installateur de solutions solaires pour particuliers et PME, Axis Energy souffrait d'une image datée qui contrastait avec la modernité de ses installations.",
       solution: "Refonte complète : logo à l'axe dynamique suggérant la course du soleil, palette solaire ambre et encre, ton de voix direct. Tenues de pose, véhicules sérigraphiés et modèles de devis repensés avec la même rigueur.",
       tags: ["Branding", "Tenues", "Véhicules", "Modèles administratifs"]
     },
     {
-      degrade: "g10", mono: "TT", type: "Affiche",
+      img: "img/case-aff-2.jpg", degrade: "g10", mono: "TT", type: "Affiche",
       nom: "Teranga Theatre", secteur: "Culture et scène", annee: "2025",
       brief: "Le Centre culturel franco-camerounais programmant une saison théâtrale bilingue voulait une série d'affiches unifiée mais singulière pour chaque pièce.",
       solution: "Un système d'affiches sérigraphiées : une couleur dominante par pièce, des portraits masqués et une grille typographique commune. Le public a commencé à collectionner la série, au grand bonheur de la billetterie.",
       tags: ["Saison culturelle", "Sérigraphie", "Série"]
     },
     {
-      degrade: "g12", mono: "DP", type: "Web",
+      img: "img/case-web-2.jpg", degrade: "g12", mono: "DP", type: "Web",
       nom: "Dossier Presse CM", secteur: "Média et édition", annee: "2023",
       brief: "Un média en ligne d'information économique avait une maquette datée et des articles illisibles sur mobile, où se trouvent 80 pour cent de ses lecteurs.",
       solution: "Refonte éditoriale complète : grille de lecture aérée, typographie adaptée aux longs textes, gabarits d'articles, de dossiers et de newsletters. Le temps de lecture moyen a progressé de 40 pour cent en trois mois.",
@@ -141,7 +141,9 @@
     function ouvrirModale(index) {
       var p = PROJETS[index];
       if (!p) return;
-      mPh.className = "ph " + p.degrade;
+      mPh.className = "ph";
+      mPh.src = p.img;
+      mPh.alt = p.nom;
       mMono.textContent = p.mono;
       mType.textContent = p.type;
       mNom.textContent = p.nom;

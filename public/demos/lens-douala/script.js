@@ -116,8 +116,9 @@
     }
 
     function afficher(item, liste) {
-      var degrade = item.querySelector(".ph").className;
-      lbImage.className = degrade;
+      var img = item.querySelector("img.ph");
+      lbImage.src = img ? img.src : "";
+      lbImage.alt = item.dataset.titre;
       lbTitre.textContent = item.dataset.titre;
       lbSous.textContent = item.dataset.sous;
       lbCompteur.textContent = (indexActuel + 1) + " / " + liste.length;

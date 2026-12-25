@@ -21,9 +21,9 @@ var SPECIALITES = [
     icone: '<path d="M12 3v18M3 12h18" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12" r="9.4" stroke-width="1.6" opacity="0.4"/>',
     desc: "Le point d'entrée de la clinique : consultations courantes, suivi des maladies chroniques (diabète, hypertension, paludisme), certificats médicaux et vaccinations.",
     medecins: [
-      { nom: "Dr Thérèse Abega", diplome: "Doctorat en médecine, UDS Yaoundé", annees: 16, mp: "mp-1" },
-      { nom: "Dr Marc Essomba", diplome: "Doctorat en médecine, UD Douala", annees: 9, mp: "mp-3" },
-      { nom: "Dr Léa Tchoumi", diplome: "Doctorat en médecine, UDs", annees: 5, mp: "mp-2" }
+      { nom: "Dr Thérèse Abega", img: "img/doc-5.jpg", diplome: "Doctorat en médecine, UDS Yaoundé", annees: 16, mp: "mp-1" },
+      { nom: "Dr Marc Essomba", img: "img/doc-6.jpg", diplome: "Doctorat en médecine, UD Douala", annees: 9, mp: "mp-3" },
+      { nom: "Dr Léa Tchoumi", img: "img/doc-2.jpg", diplome: "Doctorat en médecine, UDs", annees: 5, mp: "mp-2" }
     ],
     planning: [
       ["Lundi", "8h00 – 17h00"], ["Mardi", "8h00 – 17h00"],
@@ -36,8 +36,8 @@ var SPECIALITES = [
     icone: '<path d="M12 20.5S3.5 15 3.5 9.3A4.8 4.8 0 0 1 12 6.4a4.8 4.8 0 0 1 8.5 2.9c0 5.7-8.5 11.2-8.5 11.2z" stroke-width="1.9"/>',
     desc: "Bilan cardiovasculaire complet : électrocardiogramme, échographie cardiaque, holter tensionnel et suivi au long cours de l'hypertension artérielle.",
     medecins: [
-      { nom: "Dr Florence Ngo Balog", diplome: "DU de cardiologie clinique", annees: 18, mp: "mp-4" },
-      { nom: "Dr Jean-Bosco Nkoulou", diplome: "Spécialisation cardiologie, Dakar", annees: 11, mp: "mp-1" }
+      { nom: "Dr Florence Ngo Balog", img: "img/doc-4.jpg", diplome: "DU de cardiologie clinique", annees: 18, mp: "mp-4" },
+      { nom: "Dr Jean-Bosco Nkoulou", img: "img/doc-1.jpg", diplome: "Spécialisation cardiologie, Dakar", annees: 11, mp: "mp-1" }
     ],
     planning: [
       ["Lundi", "8h00 – 13h00"], ["Mardi", "Fermé"],
@@ -50,8 +50,8 @@ var SPECIALITES = [
     icone: '<circle cx="12" cy="13" r="6.5" stroke-width="1.9"/><path d="M9.5 11.5h.01M14.5 11.5h.01M9.5 15c.8 1 1.6 1.4 2.5 1.4s1.7-.4 2.5-1.4" stroke-width="1.7" stroke-linecap="round"/><path d="M10.5 6.5 12 3l1.5 3.5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     desc: "Suivi de la croissance du nourrisson à l'adolescent, vaccinations selon le Programme Élargi de Vaccination, conseil parental et urgences pédiatriques mineures.",
     medecins: [
-      { nom: "Dr Samuel Ekwalla", diplome: "Spécialisation pédiatrie, CHU Douala", annees: 12, mp: "mp-3" },
-      { nom: "Dr Nadine Fotso", diplome: "DES pédiatrie, Yaoundé", annees: 7, mp: "mp-2" }
+      { nom: "Dr Samuel Ekwalla", img: "img/doc-3.jpg", diplome: "Spécialisation pédiatrie, CHU Douala", annees: 12, mp: "mp-3" },
+      { nom: "Dr Nadine Fotso", img: "img/doc-2.jpg", diplome: "DES pédiatrie, Yaoundé", annees: 7, mp: "mp-2" }
     ],
     planning: [
       ["Lundi", "9h00 – 16h00"], ["Mardi", "8h00 – 17h00"],
@@ -64,8 +64,8 @@ var SPECIALITES = [
     icone: '<circle cx="12" cy="7" r="4" stroke-width="1.9"/><path d="M8.5 10.5 6 21M15.5 10.5 18 21M12 11v10" stroke-width="1.7" stroke-linecap="round"/>',
     desc: "Suivi de grossesse mensuel avec échographie, contraception, frottis de dépistage, consultations jeunes filles (samedi matin, sans rendez-vous obligatoire).",
     medecins: [
-      { nom: "Dr Alice Mballa", diplome: "Spécialisation gynécologie-obstétrique", annees: 15, mp: "mp-2" },
-      { nom: "Dr Estelle Nana", diplome: "DES gynécologie, UDS", annees: 6, mp: "mp-4" }
+      { nom: "Dr Alice Mballa", img: "img/doc-4.jpg", diplome: "Spécialisation gynécologie-obstétrique", annees: 15, mp: "mp-2" },
+      { nom: "Dr Estelle Nana", img: "img/doc-2.jpg", diplome: "DES gynécologie, UDS", annees: 6, mp: "mp-4" }
     ],
     planning: [
       ["Lundi", "Fermé"], ["Mardi", "8h30 – 16h00"],
@@ -78,8 +78,8 @@ var SPECIALITES = [
     icone: '<path d="M7.5 3.5C5 3.5 3.5 5.5 3.5 8c0 3 1 4.5 1.5 7 .4 2 1 5.5 2.5 5.5s1.5-3 2-5.5c.3-1.6.7-2.5 2.5-2.5s2.2.9 2.5 2.5c.5 2.5.5 5.5 2 5.5s2.1-3.5 2.5-5.5c.5-2.5 1.5-4 1.5-7 0-2.5-1.5-4.5-4-4.5-1.6 0-2.4 1-3.5 1s-1.9-1-3.5-1z" stroke-width="1.7"/>',
     desc: "Détartrage, soins des caries, extractions simples, prothèses amovibles et blanchiment encadré. Devis gratuit pour toute prothèse.",
     medecins: [
-      { nom: "Dr Patrick Moukouri", diplome: "Doctorat en chirurgie dentaire", annees: 14, mp: "mp-1" },
-      { nom: "Dr Carine Biya", diplome: "Doctorat en chirurgie dentaire, UD", annees: 8, mp: "mp-3" }
+      { nom: "Dr Patrick Moukouri", img: "img/doc-6.jpg", diplome: "Doctorat en chirurgie dentaire", annees: 14, mp: "mp-1" },
+      { nom: "Dr Carine Biya", img: "img/doc-2.jpg", diplome: "Doctorat en chirurgie dentaire, UD", annees: 8, mp: "mp-3" }
     ],
     planning: [
       ["Lundi", "9h00 – 17h00"], ["Mardi", "9h00 – 17h00"],
@@ -92,8 +92,8 @@ var SPECIALITES = [
     icone: '<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z" stroke-width="1.9"/><circle cx="12" cy="12" r="3" stroke-width="1.9"/>',
     desc: "Bilan de vue complet, dépistage du glaucome et de la cataracte, prescription de corrections et adaptation des lunettes avec devis optique.",
     medecins: [
-      { nom: "Dr Serge Etoundi", diplome: "Spécialisation ophtalmologie, Cocody", annees: 13, mp: "mp-4" },
-      { nom: "Dr Mireille Soppo", diplome: "DES ophtalmologie, UDs", annees: 6, mp: "mp-2" }
+      { nom: "Dr Serge Etoundi", img: "img/doc-1.jpg", diplome: "Spécialisation ophtalmologie, Cocody", annees: 13, mp: "mp-4" },
+      { nom: "Dr Mireille Soppo", img: "img/doc-4.jpg", diplome: "DES ophtalmologie, UDs", annees: 6, mp: "mp-2" }
     ],
     planning: [
       ["Lundi", "8h30 – 15h30"], ["Mardi", "Fermé"],
@@ -166,7 +166,7 @@ function observeNewReveals(scope) {
     var meds = spec.medecins.map(function (m) {
       return (
         '<div class="med-item">' +
-          '<span class="mini-portrait ' + m.mp + '" aria-hidden="true">' + esc(m.nom.replace("Dr ", "").split(" ").map(function (w) { return w[0]; }).slice(0, 2).join("")) + '</span>' +
+          '<img class="mini-portrait" src="' + m.img + '" alt="" aria-hidden="true">' +
           '<div><strong>' + esc(m.nom) + '</strong><small>' + esc(m.diplome) + ' — ' + m.annees + ' ans d\'expérience</small></div>' +
         '</div>'
       );
@@ -285,7 +285,7 @@ function observeNewReveals(scope) {
     medPick.innerHTML = rdv.spec.medecins.map(function (m) {
       return (
         '<button type="button" class="pick-card med-card" data-med="' + esc(m.nom) + '">' +
-          '<span class="mini-portrait ' + m.mp + '" aria-hidden="true">' + esc(m.nom.replace("Dr ", "").split(" ").map(function (w) { return w[0]; }).slice(0, 2).join("")) + '</span>' +
+          '<img class="mini-portrait" src="' + m.img + '" alt="" aria-hidden="true">' +
           '<strong>' + esc(m.nom) + '</strong>' +
           '<small>' + esc(m.diplome) + ' — ' + m.annees + ' ans d\'expérience</small>' +
         '</button>'

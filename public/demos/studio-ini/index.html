@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Studio Ini - Design graphique et identités visuelles à Yaoundé</title>
 <meta name="description" content="Studio Ini : création de logos, identités visuelles et affiches à Yaoundé. On donne un visage à votre marque.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -34,21 +37,29 @@
 <main>
   <!-- HERO -->
   <section class="hero">
-    <div class="container">
-      <p class="sur-titre">Studio de design graphique - Yaoundé</p>
-      <h1>On donne un <span class="marqueur">visage</span> à votre marque</h1>
-      <p class="lead">Logos, identités visuelles, affiches et supports web :
-      nous concevons des marques qui se remarquent, se retiennent et
-      rassurent vos clients.</p>
-      <div class="hero-actions">
-        <a href="projets.html" class="btn btn-plein">Voir nos projets</a>
-        <a href="services.html#simulateur" class="btn btn-violet">Estimer un devis</a>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Studio de design graphique — Yaoundé</p>
+        <h1>On donne un <span class="marqueur">visage</span> à votre marque</h1>
+        <p class="hero-sub">Logos, identités visuelles, affiches et supports web :
+        nous concevons des marques qui se remarquent, se retiennent et
+        rassurent vos clients.</p>
+        <div class="hero-actions">
+          <a href="projets.html" class="btn btn-ink">Voir nos projets</a>
+          <a href="services.html#simulateur" class="btn btn-violet">Estimer un devis</a>
+        </div>
+        <div class="hero-badges">
+          <span>Logo en 2 semaines</span>
+          <span>Charte 24 pages</span>
+          <span>Fichiers livrés prêts à imprimer</span>
+        </div>
       </div>
-    </div>
-    <div class="formes" aria-hidden="true">
-      <div class="forme-rond"></div>
-      <div class="forme-carre"></div>
-      <svg class="forme-vague" width="90" height="26" viewBox="0 0 90 26" fill="none"><path d="M2 14 Q 13 -6, 24 14 T 46 14 T 68 14 T 88 14" stroke="#6C4DF6" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+      <div class="hero-visual">
+        <figure class="hero-frame">
+          <img src="img/hero.jpg" alt="Affiches typographiques du studio, encadrées" loading="eager">
+        </figure>
+        <span class="hero-tag" aria-hidden="true">Studio Bastos — depuis 2019</span>
+      </div>
     </div>
   </section>
 
@@ -93,7 +104,7 @@
       cliquez sur une carte pour découvrir le brief et la solution.</p>
       <div class="etudes">
         <button class="etude-carte reveal" data-projet="0" type="button">
-          <div class="etude-visuel"><div class="ph g1"></div><span class="monogramme" aria-hidden="true">MB</span></div>
+          <div class="etude-visuel carte-visuel"><img class="ph" src="img/case-logo-1.jpg" alt="" loading="lazy"><span class="carte-mono" aria-hidden="true">MB</span></div>
           <div class="etude-corps">
             <span class="etude-type">Logo</span>
             <h3>Mama Benz Traiteur</h3>
@@ -102,7 +113,7 @@
           </div>
         </button>
         <button class="etude-carte reveal reveal-delai-1" data-projet="1" type="button">
-          <div class="etude-visuel"><div class="ph g2"></div><span class="monogramme" aria-hidden="true">SF</span></div>
+          <div class="etude-visuel carte-visuel"><img class="ph" src="img/case-ident-1.jpg" alt="" loading="lazy"><span class="carte-mono" aria-hidden="true">SF</span></div>
           <div class="etude-corps">
             <span class="etude-type">Identité complète</span>
             <h3>Sawa Fitness</h3>
@@ -111,7 +122,7 @@
           </div>
         </button>
         <button class="etude-carte reveal reveal-delai-2" data-projet="2" type="button">
-          <div class="etude-visuel"><div class="ph g7"></div><span class="monogramme" aria-hidden="true">FD</span></div>
+          <div class="etude-visuel carte-visuel"><img class="ph" src="img/case-aff-1.jpg" alt="" loading="lazy"><span class="carte-mono" aria-hidden="true">FD</span></div>
           <div class="etude-corps">
             <span class="etude-type">Affiche</span>
             <h3>Festival Diba</h3>
@@ -120,7 +131,7 @@
           </div>
         </button>
         <button class="etude-carte reveal" data-projet="3" type="button">
-          <div class="etude-visuel"><div class="ph g8"></div><span class="monogramme" aria-hidden="true">K+</span></div>
+          <div class="etude-visuel carte-visuel"><img class="ph" src="img/case-web-1.jpg" alt="" loading="lazy"><span class="carte-mono" aria-hidden="true">K+</span></div>
           <div class="etude-corps">
             <span class="etude-type">Web</span>
             <h3>Kiwi Express</h3>
@@ -129,7 +140,7 @@
           </div>
         </button>
         <button class="etude-carte reveal reveal-delai-1" data-projet="4" type="button">
-          <div class="etude-visuel"><div class="ph g9"></div><span class="monogramme" aria-hidden="true">NC</span></div>
+          <div class="etude-visuel carte-visuel"><img class="ph" src="img/case-logo-2.jpg" alt="" loading="lazy"><span class="carte-mono" aria-hidden="true">NC</span></div>
           <div class="etude-corps">
             <span class="etude-type">Logo</span>
             <h3>Ndu Coffee Coop</h3>
@@ -138,7 +149,7 @@
           </div>
         </button>
         <button class="etude-carte reveal reveal-delai-2" data-projet="5" type="button">
-          <div class="etude-visuel"><div class="ph g5"></div><span class="monogramme" aria-hidden="true">AE</span></div>
+          <div class="etude-visuel carte-visuel"><img class="ph" src="img/case-ident-2.jpg" alt="" loading="lazy"><span class="carte-mono" aria-hidden="true">AE</span></div>
           <div class="etude-corps">
             <span class="etude-type">Identité complète</span>
             <h3>Axis Energy</h3>
@@ -215,7 +226,7 @@
 <div class="modale-fond" id="modale-fond" role="dialog" aria-modal="true" aria-label="Détail du projet" aria-hidden="true">
   <div class="modale">
     <div class="modale-entete">
-      <div class="ph" id="m-ph"></div>
+      <img class="ph" id="m-ph" src="" alt="">
       <span class="monogramme" id="m-mono" aria-hidden="true"></span>
       <button class="modale-fermer" id="m-fermer" aria-label="Fermer la fiche projet">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>

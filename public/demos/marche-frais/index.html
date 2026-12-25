@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MarchéFrais — Du marché à votre porte, à Douala</title>
-  <meta name="description" content="MarchéFrais : fruits, légumes et épicerie des producteurs locaux de la région de Douala, livrés chez vous le jour même.">
+  <title>MarchéFrais — Du marché à votre porte, livré le jour même</title>
+  <meta name="description" content="MarchéFrais : fruits, légumes, épicerie et viandes achetés chaque matin auprès des producteurs, livrés le jour même à Douala.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,640;0,9..144,700;1,9..144,560&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="home">
@@ -14,20 +17,19 @@
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="MarchéFrais — Accueil">
         <span class="logo-badge" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1.6 9.5A3 3 0 0 1 15.4 22H8.6a3 3 0 0 1-3-2.5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1.6 9.5A3 3 0 0 1 15.4 22H8.6a3 3 0 0 1-3-2.5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
         </span>
         <span>Marché<em>Frais</em></span>
       </a>
       <nav class="main-nav" id="mainNav" aria-label="Navigation principale">
         <a class="nav-link is-active" href="index.html" aria-current="page">Accueil</a>
         <a class="nav-link" href="produits.html">Produits</a>
-        <a class="nav-link" href="abonnements.html">Abonnements</a>
+        <a class="nav-link" href="abonnements.html">Paniers hebdo</a>
         <a class="nav-link" href="contact.html">Contact</a>
       </nav>
       <div class="header-actions">
         <button class="list-btn" id="listBtn" aria-label="Ouvrir ma liste de courses">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.6 9.5A3 3 0 0 1 15.4 22H8.6a3 3 0 0 1-3-2.5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <span>Ma liste</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1.6 9.5A3 3 0 0 1 15.4 22H8.6a3 3 0 0 1-3-2.5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
           <span class="list-count hidden" id="listCount">0</span>
         </button>
         <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav">
@@ -44,7 +46,7 @@
       <div class="container hero-grid">
         <div>
           <span class="kicker">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Marché de Bonamoussadi, Douala
           </span>
           <h1>Du marché <em>à votre porte</em></h1>
@@ -53,101 +55,75 @@
             de la région de Douala, sélectionnés à la main et livrés chez vous le jour même.
           </p>
           <div class="hero-cta">
-            <a class="btn btn-primary" href="produits.html">Découvrir les produits</a>
+            <a class="btn btn-green" href="produits.html">Découvrir les produits</a>
             <a class="btn btn-ghost" href="abonnements.html">Nos paniers hebdo</a>
           </div>
           <ul class="hero-points">
             <li>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
               Livraison le jour même
             </li>
             <li>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
               Payez à la livraison
             </li>
             <li>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
               Prix du marché, sans surprise
             </li>
           </ul>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="hero-blob"></div>
-          <span class="chip chip--tl">Cueilli ce matin</span>
-          <span class="chip chip--br">Livraison <em>6h - 14h</em></span>
-          <svg class="hero-basket" viewBox="0 0 320 300">
-            <path d="M112 158 C96 96 208 84 218 150" fill="none" stroke="#B47B3B" stroke-width="10" stroke-linecap="round"/>
-            <circle cx="118" cy="128" r="36" fill="#66BB6A"/>
-            <circle cx="152" cy="112" r="26" fill="#81C784"/>
-            <circle cx="88" cy="116" r="22" fill="#4CAF50"/>
-            <g>
-              <path d="M74 148 L44 118 52 110 82 140 Z" fill="#E8722A"/>
-              <path d="M42 116 q-14 -8 -22 -4 q10 8 20 8 z" fill="#43A047"/>
-              <path d="M52 108 q-10 -12 -20 -14 q2 12 14 18 z" fill="#2E7D32"/>
-            </g>
-            <circle cx="196" cy="124" r="34" fill="#E24B3B"/>
-            <path d="M196 92c-5 10-14 12-22 10 8 8 18 10 22 5 4 5 14 3 22-5-8 2-17 0-22-10z" fill="#2E7D32"/>
-            <ellipse cx="150" cy="128" rx="26" ry="20" fill="#F2C94C" transform="rotate(-18 150 128)"/>
-            <path d="M138 114q4-12 14-14-2 10-8 15z" fill="#43A047"/>
-            <g>
-              <rect x="196" y="128" width="34" height="18" rx="9" fill="#A5D6A7" opacity="0.001"/>
-              <path d="M232 148 L262 122 254 114 226 142 Z" fill="#E8722A" opacity="0.001"/>
-            </g>
-            <path d="M66 162h188l-3.6 17a14 14 0 0 1-13.8 11.5H83.4a14 14 0 0 1-13.8-11.5z" fill="#C08A3E"/>
-            <rect x="58" y="152" width="204" height="20" rx="10" fill="#B47B3B"/>
-            <path d="M78 190q38 10 82 0M100 206q28 8 58 0" fill="none" stroke="#A9772F" stroke-width="6" stroke-linecap="round"/>
-            <path d="M66 182q44 12 94 0M74 200q38 10 78 0" fill="none" stroke="#8F6526" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
-          </svg>
+        <div class="hero-art">
+          <div class="hero-frame reveal">
+            <img src="img/hero.jpg" alt="Étal coloré de fruits et légumes au marché" loading="eager">
+          </div>
+          <div class="hero-stamp" aria-hidden="true">
+            <strong>6h</strong>
+            <span>cueillette<br>du matin</span>
+          </div>
+          <div class="hero-tag">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+            Réapprovisionné chaque matin
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- =========================== ENGAGEMENTS ========================== -->
-    <section class="section">
+    <!-- ========================== LE MARCHÉ (BANDE) ===================== -->
+    <section class="section" style="padding-bottom:0">
       <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <span class="kicker">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21c-4.4-1.4-8-5-8-10V5.5L12 2l8 3.5V11c0 5-3.6 8.6-8 10z"/></svg>
-              Nos engagements
-            </span>
-            <h2>Trois promesses simples</h2>
-          </div>
-          <p>De la commande à votre cuisine, nous appliquons les mêmes règles que sur l'étal du marché.</p>
-        </div>
-        <div class="eng-grid">
-          <div class="eng-card reveal">
-            <div class="eng-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+        <div class="band reveal">
+          <div class="band-grid">
+            <div class="band-copy">
+              <span class="kicker">Notre promesse</span>
+              <h2>Le marché de Bonamoussadi, sans y aller</h2>
+              <p>
+                Nous ouvrons l'étal à 5h30, nous choisissons à la main chaque tomate,
+                chaque mangue, chaque tilapia — exactement comme vous le feriez. Puis
+                nous livrons chez vous entre 12h et 15h. Ce qui n'est pas parfait ne
+                part pas en livraison.
+              </p>
+              <div class="band-stats">
+                <div><strong>24</strong><span>Producteurs partenaires</span></div>
+                <div><strong>7h</strong><span>Du marché à votre porte</span></div>
+                <div><strong>0 F</strong><span>Dès 25 000 F d'achat</span></div>
+              </div>
             </div>
-            <h3>Frais du jour</h3>
-            <p>Nos étals sont réapprovisionnés chaque matin dès 5h30. Ce qui n'est pas vendu dans la journée part en compotes et jus préparés sur place, jamais en livraison du lendemain.</p>
-          </div>
-          <div class="eng-card reveal">
-            <div class="eng-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9A5.2 5.2 0 0 1 12 6.6a5.2 5.2 0 0 1 9.3 4.9c-1.8 4.4-9.3 9-9.3 9z"/></svg>
+            <div class="band-media" aria-hidden="true">
+              <img src="img/marche.jpg" alt="" loading="lazy">
             </div>
-            <h3>Producteurs locaux</h3>
-            <p>Nous travaillons en direct avec 24 maraîchers de la Sanaga Maritime, les planteurs de Penja et les pêcheurs du Wouri. Prix justes, sans intermédiaires.</p>
-          </div>
-          <div class="eng-card reveal">
-            <div class="eng-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h11M13 8V5.5a1.5 1.5 0 0 1 1.5-1.5H21v13h-3"/><path d="M13 12h.01M7 12l1.6 4.4A2 2 0 0 0 10.5 18h7a2 2 0 0 0 1.9-1.4L21 12"/><circle cx="7" cy="19" r="1.7"/><circle cx="17.5" cy="19" r="1.7"/></svg>
-            </div>
-            <h3>Livraison rapide</h3>
-            <p>Commande avant 10h, livraison le jour même entre 12h et 15h. Après 10h, vous êtes livré le lendemain matin en créneau de 2 heures, sur tous les quartiers de Douala.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ============================== RAYONS ============================ -->
-    <section class="section" style="padding-top:0">
+    <section class="section">
       <div class="container">
         <div class="section-head reveal">
           <div>
             <span class="kicker">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h16l-1.6 9.5A3 3 0 0 1 15.4 22H8.6a3 3 0 0 1-3-2.5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10h16l-1.6 9.5A3 3 0 0 1 15.4 22H8.6a3 3 0 0 1-3-2.5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
               Nos rayons
             </span>
             <h2>Faites votre marché en ligne</h2>
@@ -156,68 +132,95 @@
         </div>
         <div class="rayons-grid">
           <a class="rayon-card reveal" href="produits.html?rayon=legumes">
-            <div class="rayon-art ra--legumes" aria-hidden="true">
-              <svg viewBox="0 0 100 100">
-                <path d="M50 12c-16 14-24 32-24 46 0 12 10 20 24 20s24-8 24-20c0-14-8-32-24-46z" fill="#E24B3B"/>
-                <path d="M50 18v52M38 30h24M34 44h32" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-                <path d="M50 10c-4 8-12 10-19 8 7 7 16 9 19 4 3 5 12 3 19-4-7 2-15 0-19-8z" fill="#2E7D32"/>
-              </svg>
+            <div class="rayon-art" aria-hidden="true"><img src="img/rayon-1.jpg" alt="" loading="lazy"></div>
+            <div class="rayon-body">
+              <span class="rayon-count">03 produits</span>
+              <h3>Légumes</h3>
+              <span class="rayon-link">Explorer le rayon
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+              </span>
             </div>
-            <h3>Légumes</h3>
-            <p>Feuilles, tubercules, condiments : ndolé, kpwem, tomates, oignons, plantains et plus.</p>
-            <span class="rayon-link">Explorer le rayon
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
-            </span>
           </a>
-          <a class="rayon-card reveal" href="produits.html?rayon=fruits">
-            <div class="rayon-art ra--fruits" aria-hidden="true">
-              <svg viewBox="0 0 100 100">
-                <circle cx="44" cy="56" r="26" fill="#F2994A"/>
-                <circle cx="60" cy="50" r="20" fill="#F2C94C" opacity="0.001"/>
-                <path d="M46 26q6-16 20-18-2 14-12 21z" fill="#2E7D32"/>
-                <circle cx="66" cy="62" r="22" fill="#E8722A"/>
-                <path d="M68 42q4-10 12-12-1 9-8 13z" fill="#43A047"/>
-                <path d="M60 40q2-10 10-12" stroke="#7B4A21" stroke-width="4" stroke-linecap="round" fill="none"/>
-              </svg>
+          <a class="rayon-card reveal" href="produits.html?rayon=fruits" style="--d:80ms">
+            <div class="rayon-art" aria-hidden="true"><img src="img/rayon-2.jpg" alt="" loading="lazy"></div>
+            <div class="rayon-body">
+              <span class="rayon-count">03 produits</span>
+              <h3>Fruits</h3>
+              <span class="rayon-link">Explorer le rayon
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+              </span>
             </div>
-            <h3>Fruits</h3>
-            <p>Mangues, ananas pain de sucre, papayes, bananes : mûrs à point, jamais traités après récolte.</p>
-            <span class="rayon-link">Explorer le rayon
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
-            </span>
           </a>
-          <a class="rayon-card reveal" href="produits.html?rayon=epicerie">
-            <div class="rayon-art ra--epicerie" aria-hidden="true">
-              <svg viewBox="0 0 100 100">
-                <rect x="42" y="12" width="16" height="10" rx="3" fill="#8F6526"/>
-                <path d="M40 24h20q6 12 6 24v30a8 8 0 0 1-8 8H42a8 8 0 0 1-8-8V48q0-12 6-24z" fill="#E8722A"/>
-                <rect x="38" y="52" width="24" height="20" rx="4" fill="#FAF7EE"/>
-                <path d="M40 60q10 3 20 0" stroke="#C0392B" stroke-width="3" stroke-linecap="round" fill="none"/>
-              </svg>
+          <a class="rayon-card reveal" href="produits.html?rayon=epicerie" style="--d:160ms">
+            <div class="rayon-art" aria-hidden="true"><img src="img/rayon-3.jpg" alt="" loading="lazy"></div>
+            <div class="rayon-body">
+              <span class="rayon-count">03 produits</span>
+              <h3>Épicerie</h3>
+              <span class="rayon-link">Explorer le rayon
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+              </span>
             </div>
-            <h3>Épicerie</h3>
-            <p>Huile de palme rouge, arachides de l'Adamaoua, riz de Ndop, épices et bases de sauce.</p>
-            <span class="rayon-link">Explorer le rayon
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
-            </span>
           </a>
-          <a class="rayon-card reveal" href="produits.html?rayon=viandes">
-            <div class="rayon-art ra--viandes" aria-hidden="true">
-              <svg viewBox="0 0 100 100">
-                <path d="M14 44c14-18 40-24 60-14l16-12 4 26-4 26-16-12c-20 10-46 4-60-14z" fill="#5E7EA8" opacity="0.001"/>
-                <path d="M12 50c16-20 42-26 62-15l16-11 3 26-3 26-16-11c-20 11-46 5-62-15z" fill="#6C8EBF" opacity="0.001"/>
-                <path d="M84 26l4 24-4 24-14-10c-18 10-42 4-56-14 16-18 42-24 60-13z" fill="#4A70A8" opacity="0.001"/>
-                <ellipse cx="46" cy="52" rx="30" ry="18" fill="#C0392B"/>
-                <circle cx="38" cy="48" r="7" fill="#F5E6D3"/>
-                <path d="M74 40q10-6 18 0-6 8-16 6z" fill="#9A2C20"/>
-              </svg>
+          <a class="rayon-card reveal" href="produits.html?rayon=viandes" style="--d:240ms">
+            <div class="rayon-art" aria-hidden="true"><img src="img/rayon-4.jpg" alt="" loading="lazy"></div>
+            <div class="rayon-body">
+              <span class="rayon-count">03 produits</span>
+              <h3>Viandes &amp; Poissons</h3>
+              <span class="rayon-link">Explorer le rayon
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+              </span>
             </div>
-            <h3>Viandes &amp; Poissons</h3>
-            <p>Poulets fermiers de Bafang, tilapias du Wouri, bœuf de boucherie découpé à la commande.</p>
-            <span class="rayon-link">Explorer le rayon
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
-            </span>
           </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== SÉLECTION =========================== -->
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="kicker">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.7L12 16.9 5.8 20.2l1.6-6.7L2.2 8.9l6.9-.6z"/></svg>
+              Frais ce matin
+            </span>
+            <h2>La sélection du jour</h2>
+          </div>
+          <a class="link-reset" href="produits.html">Les 12 produits</a>
+        </div>
+        <div class="product-grid" id="featuredGrid"></div>
+      </div>
+    </section>
+
+    <!-- ========================= COMMENT ÇA MARCHE ======================= -->
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="kicker">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21c-4.4-1.4-8-5-8-10V5.5L12 2l8 3.5V11c0 5-3.6 8.6-8 10z"/></svg>
+              Simple comme un marché
+            </span>
+            <h2>Comment ça marche</h2>
+          </div>
+          <p>Trois étapes, aucun compte à créer, paiement à la livraison.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card reveal">
+            <span class="step-num">1</span>
+            <h3>Composez votre liste</h3>
+            <p>Parcourez les rayons, ajoutez ce qu'il vous faut à la liste. Le compteur en haut de page garde le total, sans créer de compte.</p>
+          </div>
+          <div class="step-card reveal" style="--d:90ms">
+            <span class="step-num">2</span>
+            <h3>Validez avant 10h</h3>
+            <p>Commande validée avant 10h : livraison le jour même entre 12h et 15h. Après 10h, c'est demain matin, en créneau de 2 heures.</p>
+          </div>
+          <div class="step-card reveal" style="--d:180ms">
+            <span class="step-num">3</span>
+            <h3>Payez à la livraison</h3>
+            <p>Espèces ou Mobile Money au moment où le livreur pose vos paniers devant la porte. Livraison offerte dès 25 000 FCFA d'achat.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -228,7 +231,7 @@
         <div class="section-head reveal">
           <div>
             <span class="kicker">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.7L12 16.9 5.8 20.2l1.6-6.7L2.2 8.9l6.9-.6z"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.7L12 16.9 5.8 20.2l1.6-6.7L2.2 8.9l6.9-.6z"/></svg>
               Ils nous font confiance
             </span>
             <h2>Ce que disent nos clients</h2>
@@ -252,7 +255,7 @@
               </div>
             </div>
           </div>
-          <div class="testi-card reveal">
+          <div class="testi-card reveal" style="--d:90ms">
             <div class="testi-stars" aria-label="5 étoiles sur 5">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.7L12 16.9 5.8 20.2l1.6-6.7L2.2 8.9l6.9-.6z"/></svg>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.7L12 16.9 5.8 20.2l1.6-6.7L2.2 8.9l6.9-.6z"/></svg>
@@ -269,7 +272,7 @@
               </div>
             </div>
           </div>
-          <div class="testi-card reveal">
+          <div class="testi-card reveal" style="--d:180ms">
             <div class="testi-stars" aria-label="4 étoiles sur 5">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.7L12 16.9 5.8 20.2l1.6-6.7L2.2 8.9l6.9-.6z"/></svg>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.7L12 16.9 5.8 20.2l1.6-6.7L2.2 8.9l6.9-.6z"/></svg>
@@ -279,12 +282,27 @@
             </div>
             <blockquote>« Les prix sont ceux du marché, parfois même meilleurs sur les mangues en saison. Un seul regret : je voudrais plus de choix en poisson. Le tilapia, lui, est parfait. »</blockquote>
             <div class="testi-author">
-              <span class="testi-avatar" style="background:#1B4D2E">CN</span>
+              <span class="testi-avatar" style="background:#1D4527">CN</span>
               <div>
                 <strong>Chantal N.</strong>
                 <span>Ndogbong, Douala</span>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ CTA PANIERS ========================= -->
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="cta-band reveal">
+          <div class="cta-bg" aria-hidden="true"><img src="img/p-panier.jpg" alt="" loading="lazy"></div>
+          <div class="cta-inner">
+            <span class="kicker" style="color:#9fd3a8">Paniers hebdomadaires</span>
+            <h2>Le marché, chaque semaine, sans y penser</h2>
+            <p>Trois formules de paniers composés chaque samedi matin selon l'étal — livraison incluse, suspendez quand vous voulez.</p>
+            <a class="btn btn-green" href="abonnements.html" style="margin-top:8px">Voir les formules</a>
           </div>
         </div>
       </div>
@@ -298,18 +316,18 @@
         <div class="footer-brand">
           <a class="logo" href="index.html">
             <span class="logo-badge" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1.6 9.5A3 3 0 0 1 15.4 22H8.6a3 3 0 0 1-3-2.5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-1.6 9.5A3 3 0 0 1 15.4 22H8.6a3 3 0 0 1-3-2.5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
             </span>
             <span>Marché<em>Frais</em></span>
           </a>
-          <p>Le marché de Bonamoussadi livré chez vous : fruits, légumes, épicerie et viandes des producteurs de la région de Douala.</p>
+          <p>Le marché de Bonamoussadi en ligne : cueilli le matin, livré le jour même, payé à la réception.</p>
         </div>
         <div>
           <h4>Navigation</h4>
           <nav class="footer-links" aria-label="Navigation pied de page">
             <a href="index.html">Accueil</a>
             <a href="produits.html">Produits</a>
-            <a href="abonnements.html">Abonnements</a>
+            <a href="abonnements.html">Paniers hebdo</a>
             <a href="contact.html">Contact</a>
           </nav>
         </div>
@@ -318,11 +336,11 @@
           <ul class="footer-list">
             <li>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
-              <span>Avenue de l'Unité<br> Bonamoussadi, Douala</span>
+              <span>Marché de Bonamoussadi<br> Douala, Cameroun</span>
             </li>
             <li>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-              <span>Mardi - Dimanche<br> 6h30 - 18h30</span>
+              <span>Livraisons : Lun - Sam<br> 6h - 14h</span>
             </li>
           </ul>
         </div>
@@ -330,19 +348,19 @@
           <h4>Contact</h4>
           <ul class="footer-list">
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
-              <span>+237 6 77 45 23 89</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
+              <span>+237 6 94 56 78 21</span>
             </li>
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-              <span>contact@marchefrais.cm</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+              <span>bonjour@marchefrais.cm</span>
             </li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
         <span>&copy; 2025 MarchéFrais — Tous droits réservés</span>
-        <span>Démo conçue par KINETIC, agence de création de sites web</span>
+        <span>Démo conçue par KIND, atelier web de Douala</span>
       </div>
     </div>
   </footer>

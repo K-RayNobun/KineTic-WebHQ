@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Boutique — Kmer Sneakers</title>
   <meta name="description" content="Catalogue Kmer Sneakers : 12 modèles Running, Lifestyle, Basketball et Streetwear, livrés à Douala en 24h.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="boutique">
@@ -13,7 +16,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="Kmer Sneakers — Accueil">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.6 12.2A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.6 12.2A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>
         <span>KMER<em>/</em>SNEAKERS</span>
       </a>
       <nav class="main-nav" id="mainNav" aria-label="Navigation principale">
@@ -24,7 +27,7 @@
       </nav>
       <div class="header-actions">
         <button class="cart-btn" id="cartBtn" aria-label="Ouvrir le panier">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.6 12.2A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.6 12.2A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>
           <span class="cart-count hidden" id="cartCount">0</span>
         </button>
         <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav">
@@ -40,79 +43,74 @@
       <div class="container">
         <span class="kicker">Catalogue</span>
         <h1>La boutique</h1>
-        <p>12 modèles sélectionnés, pointures 38 à 46. Filtre par marque, par prix ou par pointure pour trouver ta paire. Livraison 24h à Douala, paiement à la réception.</p>
+        <p>12 modèles sélectionnés, pointures 38 à 46. Filtre par catégorie, marque ou pointure pour trouver ta paire — livraison 24h à Douala, paiement à la réception.</p>
       </div>
     </section>
 
-    <section class="section" style="padding-top:0">
+    <!-- ============================ FILTRES ============================ -->
+    <div class="shop-bar">
       <div class="container">
-
-        <!-- ============================ FILTRES ============================ -->
-        <div class="filters">
-          <div class="filter-row">
-            <span class="filter-label" id="catLabel">Catégorie</span>
-            <div role="group" aria-labelledby="catLabel" id="catFilters">
-              <button class="pill is-active" data-cat="all">Tous</button>
-              <button class="pill" data-cat="running">Running</button>
-              <button class="pill" data-cat="lifestyle">Lifestyle</button>
-              <button class="pill" data-cat="basketball">Basketball</button>
-              <button class="pill" data-cat="streetwear">Streetwear</button>
-            </div>
+        <div class="filter-row">
+          <span class="filter-label" id="catLabel">Catégorie</span>
+          <div role="group" aria-labelledby="catLabel" id="catFilters" class="filter-row" style="gap:8px">
+            <button class="pill is-active" data-cat="all">Tous</button>
+            <button class="pill" data-cat="running">Running</button>
+            <button class="pill" data-cat="lifestyle">Lifestyle</button>
+            <button class="pill" data-cat="basketball">Basketball</button>
+            <button class="pill" data-cat="streetwear">Streetwear</button>
           </div>
-          <div class="filter-row">
-            <span class="filter-label" id="brandLabel">Marque</span>
-            <div role="group" aria-labelledby="brandLabel" id="brandFilters">
-              <button class="pill is-active" data-brand="all">Toutes</button>
-              <button class="pill" data-brand="Nike">Nike</button>
-              <button class="pill" data-brand="Adidas">Adidas</button>
-              <button class="pill" data-brand="Puma">Puma</button>
-              <button class="pill" data-brand="New Balance">New Balance</button>
-              <button class="pill" data-brand="Reebok">Reebok</button>
-            </div>
-          </div>
-          <div class="filter-row">
-            <span class="filter-label" id="sizeLabel">Pointure</span>
-            <div class="size-grid" role="group" aria-labelledby="sizeLabel" id="sizeFilters">
-              <button class="size-btn" data-size="38">38</button>
-              <button class="size-btn" data-size="39">39</button>
-              <button class="size-btn" data-size="40">40</button>
-              <button class="size-btn" data-size="41">41</button>
-              <button class="size-btn" data-size="42">42</button>
-              <button class="size-btn" data-size="43">43</button>
-              <button class="size-btn" data-size="44">44</button>
-              <button class="size-btn" data-size="45">45</button>
-              <button class="size-btn" data-size="46">46</button>
-            </div>
-          </div>
-          <div class="filter-row">
-            <span class="filter-label" id="priceLabel">Prix</span>
-            <div class="select-wrap">
-              <select id="priceFilter" aria-label="Filtrer par tranche de prix">
-                <option value="all">Toutes les tranches</option>
-                <option value="lt40">Moins de 40 000 FCFA</option>
-                <option value="40-55">40 000 à 55 000 FCFA</option>
-                <option value="gt55">Plus de 55 000 FCFA</option>
-              </select>
-            </div>
-            <span class="filter-label" style="margin-left:1.2rem" id="sortLabel">Trier par</span>
-            <div class="select-wrap">
-              <select id="sortFilter" aria-label="Trier les produits">
-                <option value="default">Sélection boutique</option>
-                <option value="asc">Prix croissant</option>
-                <option value="desc">Prix décroissant</option>
-                <option value="new">Nouveautés d'abord</option>
-              </select>
-            </div>
+          <div class="select-wrap">
+            <select id="priceFilter" aria-label="Filtrer par tranche de prix">
+              <option value="all">Tous les prix</option>
+              <option value="lt40">Moins de 40 000 FCFA</option>
+              <option value="40-55">40 000 à 55 000 FCFA</option>
+              <option value="gt55">Plus de 55 000 FCFA</option>
+            </select>
           </div>
         </div>
-
-        <div class="results-bar">
-          <span class="results-count" id="resultsCount" role="status">12 modèles</span>
-          <button class="link-reset" id="resetFilters" type="button">Réinitialiser les filtres</button>
+        <div class="filter-row">
+          <span class="filter-label" id="brandLabel">Marque</span>
+          <div role="group" aria-labelledby="brandLabel" id="brandFilters" class="filter-row" style="gap:8px">
+            <button class="pill is-active" data-brand="all">Toutes</button>
+            <button class="pill" data-brand="Nike">Nike</button>
+            <button class="pill" data-brand="Adidas">Adidas</button>
+            <button class="pill" data-brand="Puma">Puma</button>
+            <button class="pill" data-brand="New Balance">New Balance</button>
+            <button class="pill" data-brand="Reebok">Reebok</button>
+          </div>
+          <div class="select-wrap">
+            <select id="sortFilter" aria-label="Trier les produits">
+              <option value="default">Tri : sélection boutique</option>
+              <option value="asc">Prix croissant</option>
+              <option value="desc">Prix décroissant</option>
+              <option value="new">Nouveautés d'abord</option>
+            </select>
+          </div>
         </div>
+        <div class="filter-row">
+          <span class="filter-label" id="sizeLabel">Pointure</span>
+          <div role="group" aria-labelledby="sizeLabel" id="sizeFilters" class="filter-row" style="gap:6px">
+            <button class="pill size-btn" data-size="38">38</button>
+            <button class="pill size-btn" data-size="39">39</button>
+            <button class="pill size-btn" data-size="40">40</button>
+            <button class="pill size-btn" data-size="41">41</button>
+            <button class="pill size-btn" data-size="42">42</button>
+            <button class="pill size-btn" data-size="43">43</button>
+            <button class="pill size-btn" data-size="44">44</button>
+            <button class="pill size-btn" data-size="45">45</button>
+            <button class="pill size-btn" data-size="46">46</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
+    <section class="section" style="padding-top:28px">
+      <div class="container">
+        <div class="shop-count">
+          <strong id="resultsCount" role="status">12 modèles</strong>
+          <button class="link-reset" id="resetFilters" type="button" style="margin-left:14px">Réinitialiser</button>
+        </div>
         <div class="product-grid" id="productGrid"></div>
-
       </div>
     </section>
 
@@ -154,11 +152,11 @@
           <h4>Contact</h4>
           <ul class="footer-list">
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
               <span>+237 6 99 12 34 56</span>
             </li>
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
               <span>bonjour@kmersneakers.cm</span>
             </li>
           </ul>
@@ -166,7 +164,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2025 Kmer Sneakers — Tous droits réservés</span>
-        <span>Démo conçue par KINETIC, agence de création de sites web</span>
+        <span>Démo conçue par KIND, atelier web de Douala</span>
       </div>
     </div>
   </footer>

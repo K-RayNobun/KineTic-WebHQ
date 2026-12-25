@@ -22,22 +22,22 @@
   };
 
   /* ------------------------------- Données ------------------------------ */
-  const RAYON_LABELS = { legumes: "Légumes", fruits: "Fruits", epicerie: "Épicerie", viandes: "Viandes & Poissons" };
+  const RAYON_LABELS = { legumes: "Légumes & tubercules", fruits: "Fruits", epicerie: "Épicerie", viandes: "Viandes & Poissons" };
   const RAYON_CLS = { legumes: "legumes", fruits: "fruits", epicerie: "epicerie", viandes: "viandes" };
 
   const PRODUCTS = [
-    { id: 1,  name: "Tomates fraîches",          rayon: "legumes", price: 800,  old: null, badge: "bio",   unit: "kg",         art: "tomate" },
-    { id: 2,  name: "Oignons rouges de Garoua",  rayon: "legumes", price: 700,  old: null, badge: null,     unit: "kg",         art: "oignon" },
-    { id: 3,  name: "Plantains mûrs",             rayon: "legumes", price: 750,  old: 900,  badge: "promo",   unit: "kg",         art: "plantain" },
-    { id: 4,  name: "Mangues Palmer",             rayon: "fruits",  price: 1500, old: 1800, badge: "promo",   unit: "kg",         art: "mangue" },
-    { id: 5,  name: "Ananas pain de sucre",      rayon: "fruits",  price: 1000, old: null, badge: null,     unit: "pièce",      art: "ananas" },
-    { id: 6,  name: "Papayes Solo",               rayon: "fruits",  price: 900,  old: null, badge: "bio",     unit: "pièce",      art: "papaye" },
-    { id: 7,  name: "Huile de palme rouge",      rayon: "epicerie", price: 1500, old: null, badge: null,     unit: "bouteille",  art: "huile" },
-    { id: 8,  name: "Arachides grillées",         rayon: "epicerie", price: 2000, old: null, badge: null,     unit: "kg",         art: "arachide" },
-    { id: 9,  name: "Riz parfumé de Ndop",        rayon: "epicerie", price: 4500, old: null, badge: "bio",    unit: "sac de 5 kg", art: "riz" },
-    { id: 10, name: "Poulet fermier de Bafang",   rayon: "viandes", price: 2800, old: null, badge: "bio",     unit: "kg",         art: "poulet" },
-    { id: 11, name: "Tilapia frais du Wouri",     rayon: "viandes", price: 2500, old: 3000, badge: "promo",   unit: "kg",         art: "poisson" },
-    { id: 12, name: "Bœuf de boucherie",          rayon: "viandes", price: 4000, old: null, badge: null,     unit: "kg",         art: "boeuf" }
+    { id: 1, img: "img/p-tomates.jpg",  name: "Tomates fraîches",          rayon: "legumes", price: 800,  old: null, badge: "bio",   unit: "kg",         art: "tomate" },
+    { id: 2, img: "img/p-oignons.jpg",  name: "Oignons rouges de Garoua",  rayon: "legumes", price: 700,  old: null, badge: null,     unit: "kg",         art: "oignon" },
+    { id: 3, img: "img/p-plantains.jpg",  name: "Plantains mûrs",             rayon: "legumes", price: 750,  old: 900,  badge: "promo",   unit: "kg",         art: "plantain" },
+    { id: 4, img: "img/p-mangues.jpg",  name: "Mangues Palmer",             rayon: "fruits",  price: 1500, old: 1800, badge: "promo",   unit: "kg",         art: "mangue" },
+    { id: 5, img: "img/p-ananas.jpg",  name: "Ananas pain de sucre",      rayon: "fruits",  price: 1000, old: null, badge: null,     unit: "pièce",      art: "ananas" },
+    { id: 6, img: "img/p-papayes.jpg",  name: "Papayes Solo",               rayon: "fruits",  price: 900,  old: null, badge: "bio",     unit: "pièce",      art: "papaye" },
+    { id: 7, img: "img/p-huile.jpg",  name: "Huile de palme rouge",      rayon: "epicerie", price: 1500, old: null, badge: null,     unit: "bouteille",  art: "huile" },
+    { id: 8, img: "img/p-arachides.jpg",  name: "Arachides grillées",         rayon: "epicerie", price: 2000, old: null, badge: null,     unit: "kg",         art: "arachide" },
+    { id: 9, img: "img/p-riz.jpg",  name: "Riz parfumé de Ndop",        rayon: "epicerie", price: 4500, old: null, badge: "bio",    unit: "sac de 5 kg", art: "riz" },
+    { id: 10, img: "img/p-poulet.jpg", name: "Poulet fermier de Bafang",   rayon: "viandes", price: 2800, old: null, badge: "bio",     unit: "kg",         art: "poulet" },
+    { id: 11, img: "img/p-poisson.jpg", name: "Tilapia frais du Wouri",     rayon: "viandes", price: 2500, old: 3000, badge: "promo",   unit: "kg",         art: "poisson" },
+    { id: 12, img: "img/p-boeuf.jpg", name: "Bœuf de boucherie",          rayon: "viandes", price: 4000, old: null, badge: null,     unit: "kg",         art: "boeuf" }
   ];
 
   const QUARTIERS = [
@@ -193,9 +193,7 @@
         const p = findProduct(it.id);
         return `
         <div class="list-item">
-          <div class="list-thumb vph--${RAYON_CLS[p.rayon]}">
-            <svg viewBox="0 0 100 100" aria-hidden="true">${ART[p.art]}</svg>
-          </div>
+          <div class="cart-thumb"><img src="${p.img}" alt=""></div>
           <div class="list-item-info">
             <h4>${p.name}</h4>
             <span class="list-item-meta">${fmtNum(p.price)} FCFA / ${p.unit}</span>
@@ -430,21 +428,20 @@
     const old = p.old ? `<s>${fmtNum(p.old)} F</s>` : "";
     return `
     <article class="product-card">
-      <div class="vph vph--${RAYON_CLS[p.rayon]}">
+      <div class="ph">
         ${badge}
-        <svg viewBox="0 0 100 100" aria-hidden="true">${ART[p.art]}</svg>
-        <button class="add-btn" type="button" data-add="${p.id}" aria-label="Ajouter ${p.name} à la liste">${ICONS.plus}</button>
+        <img src="${p.img}" alt="${p.name}" loading="lazy" width="600" height="520">
+        <button class="quick-add" type="button" data-add="${p.id}" aria-label="Ajouter ${p.name} à la liste">${ICONS.plus}</button>
       </div>
       <div class="product-info">
-        <span class="product-rayon">${RAYON_LABELS[p.rayon]}</span>
+        <span class="product-meta">${RAYON_LABELS[p.rayon]}</span>
         <h3 class="product-name">${p.name}</h3>
-        <span class="product-unit">Vendu au ${p.unit === "pièce" ? "pièce" : p.unit === "kg" ? "kilogramme" : p.unit}</span>
+        <span class="product-meta">Vendu au ${p.unit === "pièce" ? "pièce" : p.unit === "kg" ? "kilogramme" : p.unit}</span>
         <div class="product-price">
           <strong>${fmtNum(p.price)}</strong>
           <span class="unit">FCFA / ${p.unit}</span>
           ${old}
         </div>
-        <button class="btn btn-primary btn-add" type="button" data-add="${p.id}">Ajouter à ma liste</button>
       </div>
     </article>`;
   }
@@ -453,10 +450,10 @@
     if (!container) return;
     if (filtered.length === 0) {
       container.innerHTML = `
-        <div class="empty-state">
+        <div class="empty-note">
           ${ICONS.search}
           <p>Aucun produit ne correspond à votre recherche.<br>Essayez un autre nom ou changez de rayon.</p>
-          <button class="btn btn-ghost btn-sm" type="button" id="emptyReset">Réinitialiser</button>
+          <button class="btn btn-ghost" type="button" id="emptyReset">Réinitialiser</button>
         </div>`;
       const r = $("#emptyReset");
       if (r) r.addEventListener("click", resetFilters);

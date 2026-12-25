@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kmer Sneakers — Sneakers streetwear à Douala</title>
   <meta name="description" content="Kmer Sneakers : la boutique streetwear de Douala. Sneakers 100% originales, livraison 24h, paiement à la livraison.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="home">
@@ -13,7 +16,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="logo" href="index.html" aria-label="Kmer Sneakers — Accueil">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.6 12.2A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.6 12.2A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>
         <span>KMER<em>/</em>SNEAKERS</span>
       </a>
       <nav class="main-nav" id="mainNav" aria-label="Navigation principale">
@@ -24,7 +27,7 @@
       </nav>
       <div class="header-actions">
         <button class="cart-btn" id="cartBtn" aria-label="Ouvrir le panier">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.6 12.2A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.6 12.2A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>
           <span class="cart-count hidden" id="cartCount">0</span>
         </button>
         <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav">
@@ -39,13 +42,13 @@
     <!-- ============================== HERO ============================== -->
     <section class="hero">
       <div class="container hero-grid">
-        <div>
+        <div class="hero-copy">
           <span class="kicker">Drop #07 — Édition limitée</span>
-          <h1>Air Motion <span class="accent">270</span></h1>
+          <h1>Motion Runner <span class="accent">270</span></h1>
           <p class="hero-sub">
-            La silhouette running la plus attendue de la saison débarque enfin à Douala.
-            Mesh respirant, semelle réactive et un colorway exclusif Kmer Sneakers.
-            Stock limité : 40 paires seulement.
+            La silhouette running la plus attendue de la saison, enfin en stock
+            à Douala. Mesh respirant, semelle réactive, colorway exclusif Kmer
+            Sneakers. Premiers arrivés, premiers servis.
           </p>
           <div class="hero-price">
             <strong>45 000</strong>
@@ -59,21 +62,13 @@
             </button>
             <a class="btn btn-ghost" href="boutique.html">Voir la boutique</a>
           </div>
+          <div class="hero-stock">
+            <div class="stock-line"><span>Drop #07</span><span>40 paires</span></div>
+            <div class="stock-bar"><i aria-hidden="true"></i></div>
+          </div>
         </div>
         <div class="hero-art" aria-hidden="true">
-          <div class="hero-glow"></div>
-          <span class="chip chip--tl">100% Original</span>
-          <span class="chip chip--price">45 000 FCFA</span>
-          <span class="chip chip--br">Livré en 24h</span>
-          <svg class="hero-sneaker" viewBox="0 0 260 130" style="color:#FF6B00">
-            <ellipse class="sn-shadow" cx="130" cy="119" rx="102" ry="6"/>
-            <path class="sn-sole" d="M20 82h220c2 14-6 26-26 28H46C26 108 18 96 20 82z"/>
-            <path class="sn-mid" d="M20 82h220v6H20z"/>
-            <path class="sn-upper" d="M20 84c-2-16 10-26 26-30l40-10c10-12 24-15 38-11l36 10c28 8 46 16 62 29 6 5 10 9 10 14H20z"/>
-            <path class="sn-collar" d="M64 46c8-10 18-13 26-11l6 2-10 8-20 6z"/>
-            <path class="sn-lace" d="M104 52l16 10M124 46l16 10M144 46l14 10"/>
-            <path class="sn-accent" d="M92 80c16-16 44-18 66-10l-6 12H90z"/>
-          </svg>
+          <img src="img/hero.jpg" alt="" loading="eager">
         </div>
       </div>
     </section>
@@ -106,39 +101,47 @@
             <span class="kicker">Univers</span>
             <h2>Choisis ton terrain</h2>
           </div>
-          <p>Quatre familles de modèles sélectionnés par nos pickers, du jogging matinal au shoot de Bonapriso.</p>
+          <p>Quatre familles de modèles, sélectionnées pair par pair par l'équipe de la boutique.</p>
         </div>
         <div class="cat-grid">
           <a class="cat-card reveal" href="boutique.html?cat=running">
-            <svg class="cat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8z"/></svg>
-            <h3>Running</h3>
-            <p>Légères et réactives, pour la route comme pour la piste de Makepe.</p>
-            <span class="cat-link">Explorer
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+            <img src="img/cat-running.jpg" alt="Sneakers running" loading="lazy">
+            <div class="cat-body">
+              <span class="cat-count">05 modèles</span>
+              <h3>Running</h3>
+            </div>
+            <span class="cat-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
             </span>
           </a>
-          <a class="cat-card reveal" href="boutique.html?cat=lifestyle">
-            <svg class="cat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-            <h3>Lifestyle</h3>
-            <p>Les classiques du quotidien, confort irreprochable du matin au soir.</p>
-            <span class="cat-link">Explorer
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+          <a class="cat-card reveal" href="boutique.html?cat=lifestyle" style="--d:80ms">
+            <img src="img/cat-lifestyle.jpg" alt="Sneakers lifestyle" loading="lazy">
+            <div class="cat-body">
+              <span class="cat-count">03 modèles</span>
+              <h3>Lifestyle</h3>
+            </div>
+            <span class="cat-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
             </span>
           </a>
-          <a class="cat-card reveal" href="boutique.html?cat=basketball">
-            <svg class="cat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="2.6"/><path d="M12 2a8 8 0 0 1 8 8c0 5-3.5 8-8 12-4.5-4-8-7-8-12a8 8 0 0 1 8-8z"/><path d="M5 10h14M12 2v6"/></svg>
-            <h3>Basketball</h3>
-            <p>Montantes et maintien renforcé, pensées pour les playgrounds d'Akwa.</p>
-            <span class="cat-link">Explorer
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+          <a class="cat-card reveal" href="boutique.html?cat=basketball" style="--d:160ms">
+            <img src="img/cat-basketball.jpg" alt="Sneakers basketball" loading="lazy">
+            <div class="cat-body">
+              <span class="cat-count">02 modèles</span>
+              <h3>Basketball</h3>
+            </div>
+            <span class="cat-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
             </span>
           </a>
-          <a class="cat-card reveal" href="boutique.html?cat=streetwear">
-            <svg class="cat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
-            <h3>Streetwear</h3>
-            <p>Silhouettes chunky et colorways audacieux pour affirmer ton style.</p>
-            <span class="cat-link">Explorer
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+          <a class="cat-card reveal" href="boutique.html?cat=streetwear" style="--d:240ms">
+            <img src="img/cat-streetwear.jpg" alt="Sneakers streetwear" loading="lazy">
+            <div class="cat-body">
+              <span class="cat-count">02 modèles</span>
+              <h3>Streetwear</h3>
+            </div>
+            <span class="cat-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
             </span>
           </a>
         </div>
@@ -159,41 +162,70 @@
       </div>
     </section>
 
+    <!-- ========================= PORTEES À AKWA ========================= -->
+    <section class="editorial">
+      <div class="container editorial-grid">
+        <div class="editorial-media reveal">
+          <img src="img/editorial.jpg" alt="Portées à Akwa — l'équipe en boutique" loading="lazy">
+        </div>
+        <div class="editorial-copy">
+          <span class="kicker">La boutique</span>
+          <h2>Une vraie boutique, un vrai stock, rue Joss</h2>
+          <p>
+            Derrière le site, il y a une pièce physique : nos rayons rue Joss,
+            à Akwa. Chaque paire commandée en ligne sort de ce stock — photo
+            réelle avant envoi, double contrôle qualité à l'emballage.
+            Pas de drop fantôme, pas de paire introuvable.
+          </p>
+          <div class="editorial-stats">
+            <div><strong>2019</strong><span>Depuis</span></div>
+            <div><strong>1 400+</strong><span>Paires livrées</span></div>
+            <div><strong>4,9/5</strong><span>Avis clients</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ========================= POURQUOI NOUS ========================= -->
-    <section class="section" style="padding-top:0">
+    <section class="section">
       <div class="container">
         <div class="section-head reveal">
           <div>
             <span class="kicker">Kmer Sneakers</span>
-            <h2>Pourquoi nous</h2>
+            <h2>Des engagements simples, tenus</h2>
           </div>
-          <p>Une équipe de passionnés, un stock réel à Akwa et des engagements simples, tenus.</p>
+          <p>Ce sur quoi nous ne transigeons pas, depuis le premier jour.</p>
         </div>
         <div class="why-grid">
           <div class="why-card reveal">
-            <svg class="cat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h13v10H1z"/><path d="M14 10h4l4 4v3h-8z"/><circle cx="6" cy="19.5" r="1.8"/><circle cx="17.5" cy="19.5" r="1.8"/></svg>
+            <svg class="cat-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 7h13v10H1z"/><path d="M14 10h4l4 4v3h-8z"/><circle cx="6" cy="19.5" r="1.8"/><circle cx="17.5" cy="19.5" r="1.8"/></svg>
             <h3>Livraison 24h à Douala</h3>
             <p>Commande validée avant 15h, paire livrée le lendemain à Akwa, Bonapriso, Bonamoussadi et dans tout Douala.</p>
           </div>
-          <div class="why-card reveal">
-            <svg class="cat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12.5h6M2 10h20"/><path d="M5 15h5" stroke-linecap="round"/></svg>
+          <div class="why-card reveal" style="--d:90ms">
+            <svg class="cat-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12.5h6M2 10h20"/><path d="M5 15h5" stroke-linecap="round"/></svg>
             <h3>Paiement à la livraison</h3>
             <p>Tu ne payes qu'au moment où le livreur met la boîte entre tes mains. Aucun acompte, aucune carte bancaire.</p>
           </div>
-          <div class="why-card reveal">
-            <svg class="cat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3.5V11c0 5-3.4 8.8-8 10-4.6-1.2-8-5-8-10V5.5z"/><path d="M8.5 11.5l2.5 2.5 4.5-4.5"/></svg>
-            <h3>100% originales, garanties</h3>
-            <p>Chaque paire est sourcée auprès de distributeurs agréés. Facture et double contrôle qualité avant expédition.</p>
+          <div class="why-card reveal" style="--d:180ms">
+            <svg class="cat-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3.5V11c0 5-3.4 8.8-8 10-4.6-1.2-8-5-8-10V5.5z"/><path d="M8.5 11.5l2.5 2.5 4.5-4.5"/></svg>
+            <h3>Originales, garanties</h3>
+            <p>Chaque paire est sourcée auprès de distributeurs agréés. Facture fournie, double contrôle qualité avant expédition.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ============================= CTA =============================== -->
-    <section class="cta-band reveal">
-      <h2>Prêt à cop la paire parfaite ?</h2>
-      <p>12 modèles en stock, pointures 38 à 46, livrés partout à Douala en 24h avec paiement à la réception.</p>
-      <a class="btn btn-primary" href="boutique.html">Entrer dans la boutique</a>
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="cta-band reveal">
+          <div class="cta-bg" aria-hidden="true"><img src="img/cta.jpg" alt="" loading="lazy"></div>
+          <h2>Prêt à choper la paire parfaite ?</h2>
+          <p>12 modèles en stock, pointures 38 à 46, livrés partout à Douala en 24h avec paiement à la réception.</p>
+          <a class="btn btn-primary" href="boutique.html">Entrer dans la boutique</a>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -234,11 +266,11 @@
           <h4>Contact</h4>
           <ul class="footer-list">
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
               <span>+237 6 99 12 34 56</span>
             </li>
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
               <span>bonjour@kmersneakers.cm</span>
             </li>
           </ul>
@@ -246,7 +278,7 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2025 Kmer Sneakers — Tous droits réservés</span>
-        <span>Démo conçue par KINETIC, agence de création de sites web</span>
+        <span>Démo conçue par KIND, atelier web de Douala</span>
       </div>
     </div>
   </footer>

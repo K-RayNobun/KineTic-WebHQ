@@ -17,73 +17,73 @@ function esc(s) {
 /* ---------- Données : portefeuille de biens ---------- */
 var BIENS = [
   {
-    id: 1, type: "villa", transaction: "vente", ville: "douala", quartier: "Bonanjo",
+    id: 1, img: "img/b-01.jpg", type: "villa", transaction: "vente", ville: "douala", quartier: "Bonanjo",
     titre: "Villa 6 pièces avec piscine", surface: 420, pieces: 6, chambres: 4,
     prix: 265000000, unite: "FCFA", ref: "IP-4102", g: "g1", recent: true,
     dpe: "Vérifié", description: "Superbe villa haut standing dans une rue calme de Bonanjo : séjour double de 52 m², cuisine américaine équipée, quatre chambres dont une suite parentale, piscine entretenue, groupe électrogène et forage. Titre foncier définitif, disponible immédiatement."
   },
   {
-    id: 2, type: "appartement", transaction: "location", ville: "douala", quartier: "Bonapriso",
+    id: 2, img: "img/b-05.jpg", type: "appartement", transaction: "location", ville: "douala", quartier: "Bonapriso",
     titre: "Appartement 4 pièces meublé", surface: 145, pieces: 4, chambres: 3,
     prix: 450000, unite: "FCFA / mois", ref: "IP-3987", g: "g2", recent: true,
     description: "Bel appartement meublé au 2e étage d'un immeuble sécurisé de Bonapriso : trois chambres climatisées, salon spacieux, cuisine séparée, balcon. Charges et gardiennage inclus dans le loyer. Caution : deux mois."
   },
   {
-    id: 3, type: "terrain", transaction: "vente", ville: "douala", quartier: "Makepe",
+    id: 3, img: "img/terrain-1.jpg", type: "terrain", transaction: "vente", ville: "douala", quartier: "Makepe",
     titre: "Terrain viabilisé 600 m²", surface: 600, pieces: 0, chambres: 0,
     prix: 42000000, unite: "FCFA", ref: "IP-3871", g: "g3", recent: true,
     description: "Parcelle plate de 600 m² à Makepe, à 5 minutes de la route de Yassa. Titre foncier individuel, bornage effectué, eau et électricité en bordure. Idéale pour villa familiale."
   },
   {
-    id: 4, type: "villa", transaction: "location", ville: "douala", quartier: "Akwa",
+    id: 4, img: "img/b-03.jpg", type: "villa", transaction: "location", ville: "douala", quartier: "Akwa",
     titre: "Villa 5 pièces avec cour", surface: 260, pieces: 5, chambres: 4,
     prix: 850000, unite: "FCFA / mois", ref: "IP-4055", g: "g4", recent: true,
     description: "Villa de standing dans une résidence fermée d'Akwa : quatre chambres climatisées, grand séjour, cuisine buanderie, cour fleurie et dépendance de deux pièces. Parking deux véhicules, gardien 24h/24."
   },
   {
-    id: 5, type: "bureau", transaction: "location", ville: "douala", quartier: "Bonanjo",
+    id: 5, img: "img/b-09.jpg", type: "bureau", transaction: "location", ville: "douala", quartier: "Bonanjo",
     titre: "Plateau de bureaux 180 m²", surface: 180, pieces: 6, chambres: 0,
     prix: 1200000, unite: "FCFA / mois", ref: "IP-3790", g: "g5", recent: true,
     description: "Plateau de bureaux au 3e étage d'un immeuble professionnel de Bonanjo : six bureaux climatisés, salle de réunion, réception, sanitaires séparés. Fibre optique disponible, ascenseur, parking clients."
   },
   {
-    id: 6, type: "appartement", transaction: "vente", ville: "yaounde", quartier: "Bastos",
+    id: 6, img: "img/b-06.jpg", type: "appartement", transaction: "vente", ville: "yaounde", quartier: "Bastos",
     titre: "Appartement 4 pièces duplex", surface: 165, pieces: 4, chambres: 3,
     prix: 98000000, unite: "FCFA", ref: "IP-4019", g: "g6", recent: true,
     description: "Duplex lumineux dans une résidence récente de Bastos : trois chambres en étage, terrasse privative de 24 m², cuisine équipée, double vitrage. Copropriété calme avec ascenseur et gardien."
   },
   {
-    id: 7, type: "villa", transaction: "vente", ville: "yaounde", quartier: "Nlongkak",
+    id: 7, img: "img/b-11.jpg", type: "villa", transaction: "vente", ville: "yaounde", quartier: "Nlongkak",
     titre: "Villa 7 pièces à rénover", surface: 380, pieces: 7, chambres: 5,
     prix: 135000000, unite: "FCFA", ref: "IP-3650", g: "g7", recent: false,
     description: "Grande villa familiale sur parcelle de 800 m² à Nlongkak : cinq chambres, double séjour, garage clos. Rafraîchissement intérieur à prévoir. Excellent rapport surface / prix pour le quartier."
   },
   {
-    id: 8, type: "terrain", transaction: "vente", ville: "yaounde", quartier: "Odza",
+    id: 8, img: "img/terrain-2.jpg", type: "terrain", transaction: "vente", ville: "yaounde", quartier: "Odza",
     titre: "Terrain 800 m² proche axe principal", surface: 800, pieces: 0, chambres: 0,
     prix: 52000000, unite: "FCFA", ref: "IP-3712", g: "g8", recent: false,
     description: "Parcelle de 800 m² dans un lotissement structuré de l'Odza, à 300 m de l'axe principal. Titre foncier en cours de finalisation (attestation de vente notariée disponible). Pente douce, vue dégagée."
   },
   {
-    id: 9, type: "appartement", transaction: "location", ville: "yaounde", quartier: "Nlongkak",
+    id: 9, img: "img/b-07.jpg", type: "appartement", transaction: "location", ville: "yaounde", quartier: "Nlongkak",
     titre: "Studio moderne équipé", surface: 42, pieces: 1, chambres: 1,
     prix: 120000, unite: "FCFA / mois", ref: "IP-3960", g: "g9", recent: false,
     description: "Studio rénové à deux pas du centre administratif de Nlongkak : coin nuit séparé, kitchenette équipée, salle d'eau moderne. Loyer adapté aux jeunes cadres. Caution : deux mois."
   },
   {
-    id: 10, type: "villa", transaction: "vente", ville: "douala", quartier: "Logpom",
+    id: 10, img: "img/b-12.jpg", type: "villa", transaction: "vente", ville: "douala", quartier: "Logpom",
     titre: "Villa 4 pièces sur 500 m²", surface: 190, pieces: 4, chambres: 3,
     prix: 68000000, unite: "FCFA", ref: "IP-3604", g: "g10", recent: false,
     description: "Villa simple et solide à Logpom : trois chambres ventilées, séjour salon, cuisine extérieure, cour plantée de manguiers sur une parcelle de 500 m². Quartier résidentiel calme, école et marché à proximité."
   },
   {
-    id: 11, type: "bureau", transaction: "vente", ville: "yaounde", quartier: "Bastos",
+    id: 11, img: "img/b-10.jpg", type: "bureau", transaction: "vente", ville: "yaounde", quartier: "Bastos",
     titre: "Immeuble de bureaux R+2", surface: 540, pieces: 12, chambres: 0,
     prix: 395000000, unite: "FCFA", ref: "IP-4088", g: "g11", recent: false,
     description: "Immeuble professionnel R+2 de 540 m² sur avenue principale de Bastos : rez-de-chaussée commercial avec vitrine, deux étages de bureaux climatisés, parking six places. Rentabilité locative estimée à 6,5 % par an."
   },
   {
-    id: 12, type: "appartement", transaction: "vente", ville: "douala", quartier: "Bali",
+    id: 12, img: "img/b-08.jpg", type: "appartement", transaction: "vente", ville: "douala", quartier: "Bali",
     titre: "Appartement 3 pièces rénové", surface: 95, pieces: 3, chambres: 2,
     prix: 32000000, unite: "FCFA", ref: "IP-3745", g: "g12", recent: false,
     description: "Appartement entièrement rénové au 1er étage d'un petit immeuble de Bali : deux chambres climatisées, salon lumineux, cuisine refaite, carrelage neuf. Idéal premier achat ou investissement locatif."
@@ -178,10 +178,8 @@ function bienCardHTML(b) {
   if (b.chambres > 0) specs += '<span>' + ICONS.bed + b.chambres + ' ch.</span>';
   return (
     '<article class="bien-card reveal" data-id="' + b.id + '" tabindex="0" role="button" aria-label="Voir la fiche : ' + esc(b.titre) + '">' +
-      '<div class="ph ' + b.g + '">' +
-        '<svg class="ph-ic" viewBox="0 0 24 24" aria-hidden="true">' + (b.type === "terrain"
-          ? '<path d="M3 19 8 7l4 6 3-8 6 14H3z" fill="currentColor" opacity="0.9"/>'
-          : '<path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-9z" fill="currentColor" opacity="0.9"/>') + '</svg>' +
+      '<div class="ph">' +
+        '<img src="' + b.img + '" alt="' + esc(b.titre) + '" loading="lazy">' +
         '<span class="ph-label">' + esc(b.quartier) + ' — ' + (b.ville === "douala" ? "Douala" : "Yaoundé") + '</span>' +
       '</div>' +
       '<div class="bien-body">' +
@@ -371,11 +369,9 @@ var lastFocus = null;
 function openModal(bien) {
   lastFocus = document.activeElement;
   var ville = bien.ville === "douala" ? "Douala" : "Yaoundé";
-  var gallery = [bien.g, "g18", "g15", "g13"].map(function (g, i) {
-    return '<div class="ph ' + g + '" aria-hidden="true">' + (i === 0
-      ? '<svg class="ph-ic" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-9z" fill="currentColor" opacity="0.9"/></svg>'
-      : "") + '</div>';
-  });
+  var gallery = [
+    '<div class="ph ph-hero" aria-hidden="true"><img src="' + bien.img + '" alt="' + esc(bien.titre) + '"></div>'
+  ];
 
   var specs = '';
   specs += specCell(ICONS.pin, bien.quartier + ", " + ville);

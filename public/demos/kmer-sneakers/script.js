@@ -27,18 +27,18 @@
   };
 
   const PRODUCTS = [
-    { id: 1,  name: "Air Motion 270",     brand: "Nike",        cat: "running",    price: 45000, old: null,  badge: "nouveau", sizes: [38, 39, 40, 41, 42, 43, 44, 45], tone: 1, color: "#FF6B00", feat: true },
-    { id: 2,  name: "Urban Street",       brand: "Adidas",      cat: "lifestyle",  price: 38000, old: null,  badge: null,       sizes: [39, 40, 41, 42, 43, 44],       tone: 4, color: "#D7DAE0", feat: false },
-    { id: 3,  name: "Court Pro Mid",      brand: "Puma",        cat: "basketball", price: 42000, old: 49000, badge: "promo",    sizes: [40, 41, 42, 43, 44, 45],       tone: 2, color: "#E23A3A", feat: true },
-    { id: 4,  name: "574 Classic",        brand: "New Balance", cat: "lifestyle",  price: 52000, old: null,  badge: null,       sizes: [38, 39, 40, 41, 42, 43, 44],  tone: 4, color: "#B9BDC6", feat: false },
-    { id: 5,  name: "Dunk High Retro",    brand: "Nike",        cat: "lifestyle",  price: 68000, old: null,  badge: "nouveau", sizes: [39, 40, 41, 42, 43, 44, 45],  tone: 3, color: "#F2B705", feat: true },
-    { id: 6,  name: "Hoops Elite 2",      brand: "Adidas",      cat: "basketball", price: 55000, old: 62000, badge: "promo",    sizes: [40, 41, 42, 43, 44, 45, 46],  tone: 1, color: "#FF6B00", feat: true },
-    { id: 7,  name: "Velocity Runner",   brand: "Puma",        cat: "running",    price: 36000, old: null,  badge: null,       sizes: [38, 39, 40, 41, 42, 43, 44],  tone: 2, color: "#E23A3A", feat: false },
-    { id: 8,  name: "Classic Leather",    brand: "Reebok",      cat: "lifestyle",  price: 41000, old: null,  badge: null,       sizes: [38, 39, 40, 41, 42, 43],       tone: 4, color: "#D7DAE0", feat: false },
-    { id: 9,  name: "Air Zoom Fusion",    brand: "Nike",        cat: "running",    price: 59000, old: null,  badge: "nouveau", sizes: [39, 40, 41, 42, 43, 44, 45],  tone: 3, color: "#F2B705", feat: true },
-    { id: 10, name: "RS-X Chunky Street", brand: "Puma",        cat: "streetwear", price: 47000, old: null,  badge: null,       sizes: [39, 40, 41, 42, 43, 44],       tone: 6, color: "#B9BDC6", feat: false },
-    { id: 11, name: "Cross Sprint FX",   brand: "Reebok",      cat: "running",    price: 39000, old: null,  badge: null,       sizes: [38, 39, 40, 41, 42, 43, 44, 45], tone: 2, color: "#E23A3A", feat: false },
-    { id: 12, name: "Street Bold 9060",   brand: "New Balance", cat: "streetwear", price: 44000, old: 50000, badge: "promo",    sizes: [38, 39, 40, 41, 42, 43],       tone: 5, color: "#FF6B00", feat: true }
+    { id: 1, img: "img/p-01.jpg",  name: "Motion Runner 270",     brand: "Nike",        cat: "running",    price: 45000, old: null,  badge: "nouveau", sizes: [38, 39, 40, 41, 42, 43, 44, 45], tone: 1, color: "#FF6B00", feat: true },
+    { id: 2, img: "img/p-02.jpg",  name: "Urban Street",       brand: "Adidas",      cat: "lifestyle",  price: 38000, old: null,  badge: null,       sizes: [39, 40, 41, 42, 43, 44],       tone: 4, color: "#D7DAE0", feat: true },
+    { id: 3, img: "img/p-03.jpg",  name: "Court Vision Mid",      brand: "Puma",        cat: "basketball", price: 42000, old: 49000, badge: "promo",    sizes: [40, 41, 42, 43, 44, 45],       tone: 2, color: "#E23A3A", feat: true },
+    { id: 4, img: "img/p-04.jpg",  name: "574 Classic",        brand: "New Balance", cat: "lifestyle",  price: 52000, old: null,  badge: null,       sizes: [38, 39, 40, 41, 42, 43, 44],  tone: 4, color: "#B9BDC6", feat: true },
+    { id: 5, img: "img/p-05.jpg",  name: "Knit Street Ultra",  brand: "Adidas",      cat: "running",   price: 68000, old: null,  badge: "nouveau", sizes: [39, 40, 41, 42, 43, 44, 45],  tone: 3, color: "#F2B705", feat: true },
+    { id: 6, img: "img/p-06.jpg",  name: "Hoops Elite Low",      brand: "Adidas",      cat: "basketball", price: 55000, old: 62000, badge: "promo",    sizes: [40, 41, 42, 43, 44, 45, 46],  tone: 1, color: "#FF6B00", feat: true },
+    { id: 7, img: "img/p-07.jpg",  name: "Velocity Runner",   brand: "Puma",        cat: "running",    price: 36000, old: null,  badge: null,       sizes: [38, 39, 40, 41, 42, 43, 44],  tone: 2, color: "#E23A3A", feat: false },
+    { id: 8, img: "img/p-08.jpg",  name: "Classic Leather",    brand: "Reebok",      cat: "lifestyle",  price: 41000, old: null,  badge: null,       sizes: [38, 39, 40, 41, 42, 43],       tone: 4, color: "#D7DAE0", feat: false },
+    { id: 9, img: "img/p-09.jpg",  name: "Zoom Fusion Street",    brand: "Nike",        cat: "running",    price: 59000, old: null,  badge: "nouveau", sizes: [39, 40, 41, 42, 43, 44, 45],  tone: 3, color: "#F2B705", feat: true },
+    { id: 10, img: "img/p-10.jpg", name: "Chunky Wave 9060", brand: "Puma",        cat: "streetwear", price: 47000, old: null,  badge: null,       sizes: [39, 40, 41, 42, 43, 44],       tone: 6, color: "#B9BDC6", feat: false },
+    { id: 11, img: "img/p-11.jpg", name: "Sprint Cross FX",   brand: "Reebok",      cat: "running",    price: 39000, old: null,  badge: null,       sizes: [38, 39, 40, 41, 42, 43, 44, 45], tone: 2, color: "#E23A3A", feat: false },
+    { id: 12, img: "img/p-12.jpg", name: "Bold Street 9060",   brand: "New Balance", cat: "streetwear", price: 44000, old: 50000, badge: "promo",    sizes: [38, 39, 40, 41, 42, 43],       tone: 5, color: "#FF6B00", feat: true }
   ];
 
   const QUARTIERS = [
@@ -49,15 +49,6 @@
 
   const PHONE_RE = /^(?:\+?237)?6[0-9]{8}$/;
 
-  /* ------------------------------ Fragments SVG ------------------------- */
-  const SNEAKER_PATHS =
-    '<ellipse class="sn-shadow" cx="130" cy="119" rx="102" ry="6"/>' +
-    '<path class="sn-sole" d="M20 82h220c2 14-6 26-26 28H46C26 108 18 96 20 82z"/>' +
-    '<path class="sn-mid" d="M20 82h220v6H20z"/>' +
-    '<path class="sn-upper" d="M20 84c-2-16 10-26 26-30l40-10c10-12 24-15 38-11l36 10c28 8 46 16 62 29 6 5 10 9 10 14H20z"/>' +
-    '<path class="sn-collar" d="M64 46c8-10 18-13 26-11l6 2-10 8-20 6z"/>' +
-    '<path class="sn-lace" d="M104 52l16 10M124 46l16 10M144 46l14 10"/>' +
-    '<path class="sn-accent" d="M92 80c16-16 44-18 66-10l-6 12H90z"/>';
 
   const ICONS = {
     cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.6 12.2A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>',
@@ -185,9 +176,7 @@
         const p = findProduct(it.id);
         return `
         <div class="cart-item">
-          <div class="cart-thumb ph--${p.tone}" style="background:var(--g)">
-            <svg class="sneaker" style="color:${p.color}" viewBox="0 0 260 130" aria-hidden="true">${SNEAKER_PATHS}</svg>
-          </div>
+          <div class="cart-thumb"><img src="${p.img}" alt=""></div>
           <div class="cart-item-info">
             <h4>${p.name}</h4>
             <span class="cart-item-meta">${p.brand} — taille ${it.size}</span>
@@ -325,9 +314,9 @@
     const old = p.old ? `<s>${fmtNum(p.old)} FCFA</s>` : "";
     return `
     <article class="product-card">
-      <div class="ph ph--${p.tone}">
+      <div class="ph">
         ${badge}
-        <svg class="sneaker" style="color:${p.color}" viewBox="0 0 260 130" aria-hidden="true">${SNEAKER_PATHS}</svg>
+        <img src="${p.img}" alt="${p.brand} ${p.name}" loading="lazy" width="600" height="600">
         <button class="quick-add" type="button" data-add="${p.id}" aria-label="Ajouter ${p.name} au panier">${ICONS.plus}</button>
       </div>
       <div class="product-info">
