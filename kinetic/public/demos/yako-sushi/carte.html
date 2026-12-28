@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Carte — Yako Sushi, Yaoundé</title>
+  <meta name="description" content="La carte de Yako Sushi à Bastos, Yaoundé : sashimis, makis, sushi nigiri, bowls et desserts japonais fusion. Prix en FCFA.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== Header / navigation ===== -->
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="Yako Sushi — Accueil">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3.5-4.5 8-5.5 12-3.5L19 5v14l-4-3.5c-4 2-8.5 1-12-3.5z"/><path d="M3 12h3"/><circle cx="15.5" cy="12" r="0.9" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span class="brand__name">Yako Sushi<small>Bastos · Yaoundé</small></span>
+      </a>
+      <nav class="nav__links" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a>
+        <a href="carte.html" class="active" aria-current="page">La Carte</a>
+        <a href="galerie.html">Galerie</a>
+        <a href="reserver.html">Réserver</a>
+      </nav>
+      <a class="nav__cta" href="reserver.html"><span class="btn btn--red">Réserver</span></a>
+      <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <div class="container">
+        <p class="kicker">Mise à jour du jour</p>
+        <h1>La Carte</h1>
+        <p>Filtrez par catégorie ou cherchez un plat par son nom. Le poisson change selon la pêche : la carte du jour est annoncée au comptoir.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+
+        <!-- Barre de filtres + recherche -->
+        <div class="filter-bar" role="search">
+          <div class="filter-group" role="group" aria-label="Filtrer par catégorie">
+            <button class="filter-btn is-active" type="button" data-filter="all">Tout</button>
+            <button class="filter-btn" type="button" data-filter="sashimi">Sashimis</button>
+            <button class="filter-btn" type="button" data-filter="maki">Makis</button>
+            <button class="filter-btn" type="button" data-filter="nigiri">Sushis</button>
+            <button class="filter-btn" type="button" data-filter="bowl">Bowls</button>
+            <button class="filter-btn" type="button" data-filter="dessert">Desserts</button>
+          </div>
+          <label class="search-box">
+            <span class="sr-only" style="position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);">Rechercher un plat</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="dish-search" placeholder="Rechercher un plat..." aria-label="Rechercher un plat">
+          </label>
+        </div>
+
+        <!-- Sashimis -->
+        <section class="menu-cat" data-cat="sashimi">
+          <div class="menu-cat__title"><h2>Sashimis</h2><span class="count" data-count-for="sashimi">—</span></div>
+
+          <article class="dish" data-cat="sashimi">
+            <span class="ph ph-4 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : sashimi de thon rouge"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Sashimi de thon rouge<span class="badge badge--hot">Populaire</span></h3><span class="price">11 000 <small>FCFA</small></span></div>
+              <p>Cinq tranches de thon de Kribi, yanagiba, daïkon râpé, wasabi frais.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="sashimi">
+            <span class="ph ph-5 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : sashimi de saumon"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Sashimi de saumon des fjords</h3><span class="price">10 000 <small>FCFA</small></span></div>
+              <p>Saumon norvégien Label Rouge, pincée de sel de Guérande, zeste de yuzu.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="sashimi">
+            <span class="ph ph-3 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : sashimi mixte"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Assiette mixte du chef</h3><span class="price">16 500 <small>FCFA</small></span></div>
+              <p>Neuf tranches : thon, saumon, dorade, espadon fumé, selon la pêche du matin.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="sashimi">
+            <span class="ph ph-2 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : tataki de bœuf"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Tataki de bœuf<span class="badge badge--new">Nouveau</span></h3><span class="price">9 500 <small>FCFA</small></span></div>
+              <p>Filet de bœuf de l'Adamaoua saisi 20 secondes, sauce ponzu, oignon nouveau, sésame torréfié.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Makis -->
+        <section class="menu-cat" data-cat="maki">
+          <div class="menu-cat__title"><h2>Makis</h2><span class="count" data-count-for="maki">—</span></div>
+
+          <article class="dish" data-cat="maki">
+            <span class="ph ph-2 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : Yako Roll"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Yako Roll<span class="badge badge--hot">Populaire</span></h3><span class="price">8 500 <small>FCFA</small></span></div>
+              <p>Crevettes tempura, avocat, mayo wasabi maison, tobiko rouge. Huit pièces.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="maki">
+            <span class="ph ph-3 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : Dragon de Bastos"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Dragon de Bastos<span class="badge badge--hot">Populaire</span></h3><span class="price">9 500 <small>FCFA</small></span></div>
+              <p>Maki inversé, saumon, cœur fromage frais, anguille grillée, teriyaki réduite. Six pièces.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="maki">
+            <span class="ph ph-6 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : California classique"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>California classique</h3><span class="price">6 000 <small>FCFA</small></span></div>
+              <p>Surimi, avocat, concombre, œufs de saumon. Huit pièces.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="maki">
+            <span class="ph ph-7 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : maki végétarien"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Maki vert Omnyan<span class="badge badge--new">Nouveau</span></h3><span class="price">6 500 <small>FCFA</small></span></div>
+              <p>Avocat, mangue du Moungo, concombre, sésame noir, sauce teriyaki végétale. Huit pièces.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="maki">
+            <span class="ph ph-5 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : maki épicé"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Spicy tuna roll</h3><span class="price">7 500 <small>FCFA</small></span></div>
+              <p>Chopped tuna, sriracha douce, ciboule, chips d'ail. Huit pièces, piquant maîtrisé.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="maki">
+            <span class="ph ph-8 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : maki tempura croustillant"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Maki tempura croustillant</h3><span class="price">8 000 <small>FCFA</small></span></div>
+              <p>Roulé paniqué frit à la commande, cœur de fromage frais et saumon, sauce épaisse.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Sushis nigiri -->
+        <section class="menu-cat" data-cat="nigiri">
+          <div class="menu-cat__title"><h2>Sushis</h2><span class="count" data-count-for="nigiri">—</span></div>
+
+          <article class="dish" data-cat="nigiri">
+            <span class="ph ph-1 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : nigiri saumon"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Nigiri saumon (x2)</h3><span class="price">3 500 <small>FCFA</small></span></div>
+              <p>Riz vinaigré tiède, tranche de saumon nappée de sauce soja laquée.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="nigiri">
+            <span class="ph ph-4 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : nigiri thon"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Nigiri thon rouge (x2)<span class="badge badge--hot">Populaire</span></h3><span class="price">4 500 <small>FCFA</small></span></div>
+              <p>Le test du chef : si le riz n'est pas à température, la pièce ne sort pas.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="nigiri">
+            <span class="ph ph-3 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : nigiri crevette"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Nigiri crevette &amp; œuf (x2)</h3><span class="price">3 000 <small>FCFA</small></span></div>
+              <p>Crevette pochée à la minute et omelette tamago caramélisée maison.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="nigiri">
+            <span class="ph ph-6 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : nigiri dorade"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Nigiri dorade royale (x2)<span class="badge badge--new">Nouveau</span></h3><span class="price">4 000 <small>FCFA</small></span></div>
+              <p>Dorade affinée deux jours, touche de yuzu kosho. Sur commande uniquement.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="nigiri">
+            <span class="ph ph-2 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : gunkan"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Gunkan œufs de saumon (x2)</h3><span class="price">4 500 <small>FCFA</small></span></div>
+              <p>Bateau de riz ceinturé d'algue nori, généreusement garni d'ikura.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Bowls -->
+        <section class="menu-cat" data-cat="bowl">
+          <div class="menu-cat__title"><h2>Bowls</h2><span class="count" data-count-for="bowl">—</span></div>
+
+          <article class="dish" data-cat="bowl">
+            <span class="ph ph-1 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : chirashi du jour"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Chirashi du jour<span class="badge badge--hot">Populaire</span></h3><span class="price">12 500 <small>FCFA</small></span></div>
+              <p>Bol de riz vinaigré garni de sashimis assortis, shiso, gingembre maison.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="bowl">
+            <span class="ph ph-5 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : poke bowl saumon"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Poke bowl saumon-avocat</h3><span class="price">9 500 <small>FCFA</small></span></div>
+              <p>Dés de saumon marinés, riz chaud, edamame, mangue, sauce sésame-ponzu.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="bowl">
+            <span class="ph ph-7 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : bowl végétarien"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Bowl végétarien Kribi</h3><span class="price">7 500 <small>FCFA</small></span></div>
+              <p>Riz complet, tofu teriyaki, avocat, carotte marinée, chou rouge, sésame.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="bowl">
+            <span class="ph ph-8 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : gyudon bœuf"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Gyudon de l'Adamaoua</h3><span class="price">10 000 <small>FCFA</small></span></div>
+              <p>Émincé de bœuf mijoté sauce soja-dashi, oignon doux, jaune d'œuf, riz.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="bowl">
+            <span class="ph ph-6 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : ramen shoyu"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Ramen shoyu maison<span class="badge badge--new">Nouveau</span></h3><span class="price">8 500 <small>FCFA</small></span></div>
+              <p>Bouillon de volaille 12 heures, nouilles ramen, chashu, œuf mariné, ciboule.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Desserts -->
+        <section class="menu-cat" data-cat="dessert">
+          <div class="menu-cat__title"><h2>Desserts</h2><span class="count" data-count-for="dessert">—</span></div>
+
+          <article class="dish" data-cat="dessert">
+            <span class="ph ph-3 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : mochi glacé"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Mochi glacés (x3)<span class="badge badge--hot">Populaire</span></h3><span class="price">3 500 <small>FCFA</small></span></div>
+              <p>Mangue du Moungo, thé vert matcha et noix de coco. Pâte de riz fraîche du jour.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="dessert">
+            <span class="ph ph-5 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : cheesecake matcha"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Cheesecake matcha</h3><span class="price">4 000 <small>FCFA</small></span></div>
+              <p>Base sablée, cream cheese, thé vert du Kyoto, coulis de fruits de la passion.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="dessert">
+            <span class="ph ph-8 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : dorayaki"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Dorayaki banane-cacao</h3><span class="price">3 000 <small>FCFA</small></span></div>
+              <p>Deux pancakes de riz, banane brûlée, cacao de Mbankim, miel de l'Adamaoua.</p>
+            </div>
+          </article>
+          <article class="dish" data-cat="dessert">
+            <span class="ph ph-1 dish__thumb" data-cap="" role="img" aria-label="Photo simulée : tempura glace"></span>
+            <div class="dish__body">
+              <div class="dish__head"><h3>Tempura de glace<span class="badge badge--new">Nouveau</span></h3><span class="price">4 500 <small>FCFA</small></span></div>
+              <p>Boule de glace vanille enrobée de tempura croustillant, caramel chaud au soja.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Aucun résultat -->
+        <div class="no-result" id="no-result">
+          <strong>Aucun plat trouvé</strong>
+          Essayez un autre nom, ou réinitialisez la recherche et les filtres.
+        </div>
+
+        <p style="text-align:center; margin-top:40px; color:var(--muted); font-size:0.82rem;">Tous nos prix sont nets en francs CFA. Allergènes connus : poisson, crustacés, sésame, soja, gluten, œuf, lactose. Dites-nous vos allergies, la cuisine s'adapte.</p>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section section--alt">
+      <div class="container" style="text-align:center;">
+        <div class="section-head" style="margin-bottom:26px;">
+          <p class="kicker">Prêt à goûter ?</p>
+          <h2>Réservez votre comptoir</h2>
+          <p>Déjeuner ou dîner, en duo ou en groupe : le formulaire prend moins de deux minutes.</p>
+        </div>
+        <a class="btn btn--red" href="reserver.html">Réserver une table</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="index.html">
+            <span class="brand__mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3.5-4.5 8-5.5 12-3.5L19 5v14l-4-3.5c-4 2-8.5 1-12-3.5z"/><path d="M3 12h3"/><circle cx="15.5" cy="12" r="0.9" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="brand__name">Yako Sushi<small>Bastos · Yaoundé</small></span>
+          </a>
+          <p>Table japonaise fusion à Bastos, Yaoundé. Poisson sélectionné chaque matin, riz vinaigré à l'ancienne, comptoir de dix-huit places depuis 2019.</p>
+        </div>
+        <nav aria-label="Plan du site">
+          <h3>Le restaurant</h3>
+          <ul class="footer__links">
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="carte.html">La Carte</a></li>
+            <li><a href="galerie.html">Galerie</a></li>
+            <li><a href="reserver.html">Réserver</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h3>Horaires</h3>
+          <ul class="footer__hours">
+            <li><span>Mardi — Vendredi</span><span>12h – 14h30<br>19h – 22h30</span></li>
+            <li><span>Samedi</span><span>12h – 15h<br>19h – 23h</span></li>
+            <li><span>Dimanche — Lundi</span><span>Fermé</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Contact</h3>
+          <ul class="footer__contact">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Rue Henri Dunant, Bastos, Yaoundé — Cameroun
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.27a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7a2 2 0 0 1 1.7 2.03z"/></svg>
+              +237 6 77 45 12 90 (appels &amp; WhatsApp)
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              table@yakosushi.cm
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>© 2025 YAKO SUSHI — Tous droits réservés</p>
+        <p>Rue Henri Dunant, Bastos, Yaoundé · Cameroun</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

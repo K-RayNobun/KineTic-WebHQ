@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Carte — Le Maquis du Nil, Douala</title>
+  <meta name="description" content="La carte du Maquis du Nil : entrées, plats, grills au feu de bois, desserts et boissons. Cuisine africaine moderne à Bonnabéri, Douala. Prix en FCFA.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== Header / navigation ===== -->
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="Le Maquis du Nil — Accueil">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1.8 2.6 2.6 4.4 2.6 6a2.6 2.6 0 0 1-5.2 0c0-1.6.8-3.4 2.6-6z"/><path d="M5 10c.9 3.5 2.7 6.3 7 8 4.3-1.7 6.1-4.5 7-8"/><path d="M12 18v4"/><path d="M8 22h8"/></svg>
+        </span>
+        <span class="brand__name">Le Maquis du Nil<small>Cuisine africaine moderne</small></span>
+      </a>
+      <nav class="nav__links" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a>
+        <a href="menu.html" class="active" aria-current="page">La Carte</a>
+        <a href="reservation.html">Réserver</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <a class="nav__cta" href="reservation.html"><span class="btn btn--primary">Réserver une table</span></a>
+      <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <p class="kicker">Mise à jour — Saison sèche 2025</p>
+        <h1>La Carte</h1>
+        <p>Des recettes du terroir camerounais et ouest-africain, préparées à la commande avec les produits du marché de Bonababri. Nos grills cuisent toute la journée sur braises de charbon de bois, et la carte change au rythme du marché.</p>
+      </div>
+    </section>
+
+    <!-- Onglets -->
+    <div class="container">
+      <div class="tabs" role="tablist" aria-label="Catégories de la carte">
+        <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="tab-entrees" data-tab="tab-entrees">Entrées</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-plats" data-tab="tab-plats">Plats</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-grills" data-tab="tab-grills">Grills</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-desserts" data-tab="tab-desserts">Desserts</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-boissons" data-tab="tab-boissons">Boissons</button>
+      </div>
+
+      <!-- Entrées -->
+      <div class="tab-panel is-active" id="tab-entrees" role="tabpanel">
+        <div class="menu-list">
+          <article class="menu-item">
+            <span class="ph ph-3 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : roussette fumée"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Roussette fumée</h3><span class="menu-item__dots"></span><span class="price">4 500 <small>FCFA</small></span></div>
+              <p>Aubergines africaines fumées au charbon, pilées à l'huile de palme, oignon rouge et anchois séchés.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-6 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : beignets de maïs"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Beignets de maïs frais <span class="badge badge--hot">Populaire</span></h3><span class="menu-item__dots"></span><span class="price">3 000 <small>FCFA</small></span></div>
+              <p>Six beignets croustillants de maïs frais râpé, sauce piment doux à la tomate confite.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-2 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : gombo pilé"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Gombo pilé aux crevettes</h3><span class="menu-item__dots"></span><span class="price">5 000 <small>FCFA</small></span></div>
+              <p>Gombo frais réduit en filaments, crevettes séchées, huile rouge et piment vert. Servi tiède avec bâton de manioc.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-7 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : brochettes de bœuf séché"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Brochettes de bœuf séché</h3><span class="menu-item__dots"></span><span class="price">4 000 <small>FCFA</small></span></div>
+              <p>Trois brochettes de kilichi de bœuf, marinade gingembre-citron, arachides grillées concassées.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-8 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : sanga de maïs"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Sanga de maïs frais</h3><span class="menu-item__dots"></span><span class="price">3 500 <small>FCFA</small></span></div>
+              <p>Maïs frais râpé mijoté au jus de citron et feuilles de folon, onctueux et légèrement acidulé.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Plats -->
+      <div class="tab-panel" id="tab-plats" role="tabpanel">
+        <div class="menu-list">
+          <article class="menu-item">
+            <span class="ph ph-1 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : ndolé de crevettes"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Ndolé de crevettes fumées <span class="badge badge--hot">Populaire</span></h3><span class="menu-item__dots"></span><span class="price">8 500 <small>FCFA</small></span></div>
+              <p>Notre plat signature : feuilles de ndolé pilées, crevettes fumées, arachides torréfiées. Miondo ou plantain au choix.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-4 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : poulet DG"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Poulet DG au feu de bois</h3><span class="menu-item__dots"></span><span class="price">9 000 <small>FCFA</small></span></div>
+              <p>Poulet de Bafang mariné, plantains mûrs, carottes et haricots verts sautés. La recette festive de toujours.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-3 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : songo aux arachides"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Songo aux arachides</h3><span class="menu-item__dots"></span><span class="price">6 500 <small>FCFA</small></span></div>
+              <p>Bœuf mijoté quatre heures, feuilles de songo et purée d'arachide, servi avec bobolo vapeur.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-5 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : eru fumé"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Eru fumé au poisson</h3><span class="menu-item__dots"></span><span class="price">7 000 <small>FCFA</small></span></div>
+              <p>Feuilles d'eru et de waterleaf, peau de bœuf, poisson fumé de Kribi, huile de palme. Recette du Sud-Ouest.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-2 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : koki de haricots"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Koki de haricots vapeur</h3><span class="menu-item__dots"></span><span class="price">5 500 <small>FCFA</small></span></div>
+              <p>Haricots secs réduits en pâte, huile rouge et épices, cuits en feuille de bananier. Version végétarienne.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-7 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : achu au jus jaune"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Achu au jus jaune <span class="badge badge--new">Retour</span></h3><span class="menu-item__dots"></span><span class="price">8 000 <small>FCFA</small></span></div>
+              <p>Pâte de taro, jus jaune de spiced oil, viande et tripes de bœuf. Le trésor des Grassfields.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Grills -->
+      <div class="tab-panel" id="tab-grills" role="tabpanel">
+        <div class="menu-list">
+          <article class="menu-item">
+            <span class="ph ph-5 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : bar braisé entier"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Bar entier braisé <span class="badge badge--hot">Populaire</span></h3><span class="menu-item__dots"></span><span class="price">12 000 <small>FCFA</small></span></div>
+              <p>Bar de rivière de 800 g grillé sur braises, marinade citron-gingembre, sauce tomate pimentée maison.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-4 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : travers de porc grillés"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Travers de porc grillés</h3><span class="menu-item__dots"></span><span class="price">7 500 <small>FCFA</small></span></div>
+              <p>Travers laqués d'une glace de miel et piment, cuisson lente de 50 minutes, miondo vapeur.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-1 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : brochettes de poulet"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Brochettes de poulet (x4)</h3><span class="menu-item__dots"></span><span class="price">5 500 <small>FCFA</small></span></div>
+              <p>Cuisses désossées marinées aux échalotes, sauce arachide ou sauce piquante au choix.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-3 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : agneau grillé aux épices"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Agneau grillé aux épices douces</h3><span class="menu-item__dots"></span><span class="price">9 500 <small>FCFA</small></span></div>
+              <p>Échine d'agneau en croûte de poivre de selim et d'épices douces, légumes de saison grillés.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-6 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : maïs et plantains grillés"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Assiette "braise" à partager</h3><span class="menu-item__dots"></span><span class="price">14 000 <small>FCFA</small></span></div>
+              <p>Maïs frais, plantains mûrs, ignames et viande séchée, tout grillé au charbon. Pour 2 à 3 personnes.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Desserts -->
+      <div class="tab-panel" id="tab-desserts" role="tabpanel">
+        <div class="menu-list">
+          <article class="menu-item">
+            <span class="ph ph-8 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : beignets de banane douce"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Beignets de banane douce</h3><span class="menu-item__dots"></span><span class="price">2 200 <small>FCFA</small></span></div>
+              <p>Bananes sucrées enrobées d'une pâte à la cannelle, frites à la minute, sucre glace et cacao amer.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-6 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : bananes plantains caramélisées"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Bananes plantains caramélisées</h3><span class="menu-item__dots"></span><span class="price">2 500 <small>FCFA</small></span></div>
+              <p>Plantains mûrs poêlés au caramel de canne, éclats de cacahuète et glace coco maison.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-3 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : fondant cacao de Mbankim"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Fondant cacao de Mbankim</h3><span class="menu-item__dots"></span><span class="price">3 000 <small>FCFA</small></span></div>
+              <p>Fondant au chocolat noir 70 % issu des cacaoyères du Centre, cœur coulant, crème de karité sucrée.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-1 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : ananas rôti aux épices"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Ananas rôti aux épices <span class="badge badge--new">Nouveau</span></h3><span class="menu-item__dots"></span><span class="price">2 800 <small>FCFA</small></span></div>
+              <p>Tranches d'ananas de la Dibamba rôties au beurre épicé, jus réduit et vanille de Madagascar.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-7 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : yaourt de Kossi"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Yaourt fermier au miel</h3><span class="menu-item__dots"></span><span class="price">1 800 <small>FCFA</small></span></div>
+              <p>Yaourt frais de la ferme de Santa, miel brut des Monts Bamboutos, graines de sésame dorées.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Boissons -->
+      <div class="tab-panel" id="tab-boissons" role="tabpanel">
+        <div class="menu-list">
+          <article class="menu-item">
+            <span class="ph ph-3 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : vin de palme"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Vin de palme frais</h3><span class="menu-item__dots"></span><span class="price">1 500 <small>FCFA</small></span></div>
+              <p>Matango récolté le matin même dans la vallée de la Mungo, servi frais en calebasse.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-5 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : bière locale"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Bières locales (33 cl)</h3><span class="menu-item__dots"></span><span class="price">1 000 <small>FCFA</small></span></div>
+              <p>Sélection des brasseries du Cameroun : Pilsner, Régie, Mutzig. Servies très fraîches.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-8 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : jus de fruits frais"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Jus pressés du jour</h3><span class="menu-item__dots"></span><span class="price">1 500 <small>FCFA</small></span></div>
+              <p>Mangue, ananas, papaye ou cocktail "Nil" aux quatre fruits, 100 % pur jus sans sucre ajouté.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-2 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : thé de kinkeliba"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Infusion de kinkeliba</h3><span class="menu-item__dots"></span><span class="price">1 000 <small>FCFA</small></span></div>
+              <p>Feuilles séchées de kinkeliba du Nord, digestion parfaite après les grills. Chaud ou glacé.</p>
+            </div>
+          </article>
+          <article class="menu-item">
+            <span class="ph ph-6 menu-item__thumb" data-cap="" role="img" aria-label="Photo simulée : eau minérale"></span>
+            <div class="menu-item__body">
+              <div class="menu-item__head"><h3>Eaux &amp; softs</h3><span class="menu-item__dots"></span><span class="price">500 – 1 000 <small>FCFA</small></span></div>
+              <p>Eau minérale 50 cl / 1,5 l, jus gazeux locaux, limonade gingembre-citron maison.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <p class="menu-note">Tous nos prix sont nets en francs CFA, service compris. Supplément sauce d'accompagnement : 500 FCFA.</p>
+    </div>
+
+    <!-- CTA -->
+    <section class="section">
+      <div class="container" style="text-align:center;">
+        <div class="section-head" style="margin-bottom:24px;">
+          <p class="kicker">Une envie précise ?</p>
+          <h2>Réservez votre table dès maintenant</h2>
+          <p>Précisez votre occasion en commentaire : anniversaire, repas d'affaires, dîner en famille — nous nous occupons du reste.</p>
+        </div>
+        <a class="btn btn--primary" href="reservation.html">Réserver une table</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="index.html">
+            <span class="brand__mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1.8 2.6 2.6 4.4 2.6 6a2.6 2.6 0 0 1-5.2 0c0-1.6.8-3.4 2.6-6z"/><path d="M5 10c.9 3.5 2.7 6.3 7 8 4.3-1.7 6.1-4.5 7-8"/><path d="M12 18v4"/><path d="M8 22h8"/></svg>
+            </span>
+            <span class="brand__name">Le Maquis du Nil<small>Cuisine africaine moderne</small></span>
+          </a>
+          <p>Restaurant de cuisine africaine contemporaine à Bonnabéri, Douala. Recettes du terroir, produits du marché, feu de bois et générosité depuis 2016.</p>
+        </div>
+        <nav aria-label="Plan du site">
+          <h3>Le restaurant</h3>
+          <ul class="footer__links">
+            <li><a href="index.html">Accueil</a></li>
+            <li><a href="menu.html">La Carte</a></li>
+            <li><a href="reservation.html">Réserver une table</a></li>
+            <li><a href="contact.html">Contact &amp; accès</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h3>Horaires</h3>
+          <ul class="footer__hours">
+            <li><span>Mardi — Jeudi</span><span>11h30 – 22h30</span></li>
+            <li><span>Vendredi — Dimanche</span><span>11h30 – 23h00</span></li>
+            <li><span>Lundi</span><span>Fermé</span></li>
+            <li><span>Service continu</span><span>11h30 – 15h</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Contact</h3>
+          <ul class="footer__contact">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              Rue de la Pêche, Nkolmintum, Bonnabéri — Douala
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.27a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7a2 2 0 0 1 1.7 2.03z"/></svg>
+              +237 6 94 27 18 55 · +237 2 33 32 41 08
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              bonjour@maquisdunil.cm
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>© 2025 Le Maquis du Nil — Tous droits réservés</p>
+        <p>Rue de la Pêche, Bonnabéri, Douala · Cameroun</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio - Lens Douala</title>
+<meta name="description" content="Portfolio de Jean-Marc Ekwalla, photographe à Douala : portraits, mariages, photographie urbaine et événementielle.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo" aria-label="Lens Douala, retour à l'accueil">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <circle cx="12" cy="12.5" r="4"/>
+      </svg>
+      <span><strong>Lens</strong> Douala</span>
+    </a>
+    <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-principal">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="nav-principal" aria-label="Navigation principale">
+      <ul class="nav-list">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="portfolio.html" class="actif" aria-current="page">Portfolio</a></li>
+        <li><a href="prestations.html">Prestations</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container">
+    <p class="sur-titre">Portfolio</p>
+    <h1 class="titre-section">Douze regards sur la ville<br>et ses visages</h1>
+    <p class="intro-section">Une sélection de séries récentes. Filtrez par
+    univers, cliquez sur un cliché pour l'agrandir et naviguer dans la série.</p>
+
+    <div class="filtres" role="group" aria-label="Filtres de la galerie">
+      <button class="filtre-btn actif" data-filtre="tous">Tout</button>
+      <button class="filtre-btn" data-filtre="portraits">Portraits</button>
+      <button class="filtre-btn" data-filtre="mariages">Mariages</button>
+      <button class="filtre-btn" data-filtre="urbain">Urbain</button>
+      <button class="filtre-btn" data-filtre="evenements">Événements</button>
+    </div>
+
+    <p class="compteur" id="compteur" aria-live="polite">12 clichés affichés</p>
+
+    <div class="gal-grid" id="galerie">
+
+      <figure class="gal-item reveal" data-cat="portraits" data-titre="Aminata" data-sous="Série Lumière du studio - Bonapriso, 2024" tabindex="0" role="button" aria-label="Agrandir : Aminata">
+        <div class="ph g1"></div>
+        <figcaption class="vignette-legende"><strong>Aminata</strong><span>Série Lumière du studio - Bonapriso, 2024</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal reveal-delai-1" data-cat="urbain" data-titre="Aube sur le Wouri" data-sous="Série Rivière - Pont de Douala, 2024" tabindex="0" role="button" aria-label="Agrandir : Aube sur le Wouri">
+        <div class="ph g7"></div>
+        <figcaption class="vignette-legende"><strong>Aube sur le Wouri</strong><span>Série Rivière - Pont de Douala, 2024</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal reveal-delai-2" data-cat="mariages" data-titre="Sandrine et Paul" data-sous="Série Échanges - Bônjo, 2024" tabindex="0" role="button" aria-label="Agrandir : Sandrine et Paul">
+        <div class="ph g9"></div>
+        <figcaption class="vignette-legende"><strong>Sandrine et Paul</strong><span>Série Échanges - Bônjo, 2024</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal" data-cat="urbain" data-titre="Mboppi 6h12" data-sous="Série Marchés - Mboppi, 2023" tabindex="0" role="button" aria-label="Agrandir : Mboppi 6h12">
+        <div class="ph g4"></div>
+        <figcaption class="vignette-legende"><strong>Mboppi 6h12</strong><span>Série Marchés - Mboppi, 2023</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal reveal-delai-1" data-cat="portraits" data-titre="Le dossier" data-sous="Série Artisans - Akwa, 2023" tabindex="0" role="button" aria-label="Agrandir : Le dossier">
+        <div class="ph g10"></div>
+        <figcaption class="vignette-legende"><strong>Le dossier</strong><span>Série Artisans - Akwa, 2023</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal reveal-delai-2" data-cat="evenements" data-titre="Fin de cérémonie" data-sous="Série Plateau - Bonamoussadi, 2024" tabindex="0" role="button" aria-label="Agrandir : Fin de cérémonie">
+        <div class="ph g2"></div>
+        <figcaption class="vignette-legende"><strong>Fin de cérémonie</strong><span>Série Plateau - Bonamoussadi, 2024</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal" data-cat="mariages" data-titre="La dot, heure bleue" data-sous="Série Traditions - Ndogbong, 2023" tabindex="0" role="button" aria-label="Agrandir : La dot, heure bleue">
+        <div class="ph g18"></div>
+        <figcaption class="vignette-legende"><strong>La dot, heure bleue</strong><span>Série Traditions - Ndogbong, 2023</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal reveal-delai-1" data-cat="portraits" data-titre="M. le Directeur" data-sous="Série Notables - Bonapriso, 2024" tabindex="0" role="button" aria-label="Agrandir : M. le Directeur">
+        <div class="ph g8"></div>
+        <figcaption class="vignette-legende"><strong>M. le Directeur</strong><span>Série Notables - Bonapriso, 2024</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal reveal-delai-2" data-cat="evenements" data-titre="Anniversaire du club" data-sous="Série Logbaba - Logbaba, 2023" tabindex="0" role="button" aria-label="Agrandir : Anniversaire du club">
+        <div class="ph g5"></div>
+        <figcaption class="vignette-legende"><strong>Anniversaire du club</strong><span>Série Logbaba - Logbaba, 2023</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal" data-cat="urbain" data-titre="Carrefour Deïdo" data-sous="Série Ronds-points - Deïdo, 2024" tabindex="0" role="button" aria-label="Agrandir : Carrefour Deïdo">
+        <div class="ph g13"></div>
+        <figcaption class="vignette-legende"><strong>Carrefour Deïdo</strong><span>Série Ronds-points - Deïdo, 2024</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal reveal-delai-1" data-cat="portraits" data-titre="Nadège, midi" data-sous="Série Fenêtres - Makepe, 2024" tabindex="0" role="button" aria-label="Agrandir : Nadège, midi">
+        <div class="ph g19"></div>
+        <figcaption class="vignette-legende"><strong>Nadège, midi</strong><span>Série Fenêtres - Makepe, 2024</span></figcaption>
+      </figure>
+
+      <figure class="gal-item reveal reveal-delai-2" data-cat="evenements" data-titre="Remise des prix" data-sous="Série Campus - Université de Douala, 2023" tabindex="0" role="button" aria-label="Agrandir : Remise des prix">
+        <div class="ph g15"></div>
+        <figcaption class="vignette-legende"><strong>Remise des prix</strong><span>Série Campus - Université de Douala, 2023</span></figcaption>
+      </figure>
+
+    </div>
+  </div>
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visionneuse d'images" aria-hidden="true">
+  <div class="lb-cadre">
+    <div class="ph" id="lb-image"></div>
+  </div>
+  <div class="lb-legende">
+    <strong id="lb-titre"></strong>
+    <span id="lb-sous"></span>
+  </div>
+  <p class="lb-compteur" id="lb-compteur"></p>
+  <button class="lb-btn lb-prec" id="lb-prec" aria-label="Image précédente">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <button class="lb-btn lb-suiv" id="lb-suiv" aria-label="Image suivante">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+  <button class="lb-fermer" id="lb-fermer" aria-label="Fermer la visionneuse">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </button>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-haut">
+      <div>
+        <div class="footer-logo">Lens <em>Douala</em></div>
+        <p>Studio de photographie professionnelle. Portraits, mariages,
+        urbain et événementiel. Bonapriso, Douala - Cameroun.</p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="portfolio.html">Portfolio</a></li>
+          <li><a href="prestations.html">Prestations</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul>
+          <li>Rue Kotto, Bonapriso</li>
+          <li>Douala, Cameroun</li>
+          <li><a href="tel:+237699451278">+237 6 99 45 12 78</a></li>
+          <li><a href="mailto:bonjour@lensdouala.cm">bonjour@lensdouala.cm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bas">
+      <span>(c) 2025 Lens Douala - Jean-Marc Ekwalla, photographe</span>
+      <span>Douala, Cameroun</span>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

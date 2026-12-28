@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Services et simulateur de devis - Studio Ini</title>
+<meta name="description" content="Services du Studio Ini : logo 120 000 FCFA, identité complète 400 000 FCFA, affiche 60 000 FCFA. Simulateur de devis en ligne.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo" aria-label="Studio Ini, retour à l'accueil">
+      <span class="logo-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="4"/></svg>
+      </span>
+      Studio&nbsp;<span style="color:var(--violet);">Ini</span>
+    </a>
+    <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-principal">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="nav-principal" aria-label="Navigation principale">
+      <ul class="nav-list">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="projets.html">Projets</a></li>
+        <li><a href="services.html" class="actif" aria-current="page">Services</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section" style="padding-bottom:70px;">
+    <div class="container">
+      <p class="sur-titre">Services</p>
+      <h1 class="titre-section">Des prestations <span class="marqueur">cadrées</span>,<br>des prix affichés</h1>
+      <p class="intro-section">Quatre offres standards pour démarrer vite.
+      Chaque tarif est indicatif : votre projet est unique, le simulateur
+      ci-dessous vous donne un ordre de grandeur en quelques clics.</p>
+
+      <div class="services-grille">
+        <article class="service-carte reveal">
+          <span class="service-num">01</span>
+          <h3>Création de logo</h3>
+          <div class="service-prix">120 000 <small>FCFA</small></div>
+          <p>Un logotype original, décliné et prêt à vivre partout.</p>
+          <ul>
+            <li>Pistes de recherche présentées sous 7 jours</li>
+            <li>2 allers-retours de retouches inclus</li>
+            <li>Fichiers PNG, JPEG et vectoriel (SVG, PDF)</li>
+            <li>Versions fond clair, fond sombre et monochrome</li>
+            <li>Mini guide d'usage (tailles minima, marges)</li>
+          </ul>
+        </article>
+
+        <article class="service-carte reveal reveal-delai-1">
+          <span class="service-num">02</span>
+          <h3>Identité complète</h3>
+          <div class="service-prix">400 000 <small>FCFA</small></div>
+          <p>De la stratégie de marque jusqu'aux premiers supports imprimés.</p>
+          <ul>
+            <li>Atelier de positionnement et définition du ton</li>
+            <li>Logo décliné + palette et typographies propriétaires</li>
+            <li>Charte graphique PDF de 20 pages minimum</li>
+            <li>Papeterie : cartes de visite, papier à en-tête, dossier</li>
+            <li>Gabarits réseaux sociaux (3 formats)</li>
+            <li>Accompagnement de 30 jours après livraison</li>
+          </ul>
+        </article>
+
+        <article class="service-carte reveal">
+          <span class="service-num">03</span>
+          <h3>Affiche et print</h3>
+          <div class="service-prix">60 000 <small>FCFA / affiche</small></div>
+          <p>Affiches, flyers et roll-ups prêts pour l'imprimeur.</p>
+          <ul>
+            <li>Deux propositions graphiques</li>
+            <li>Deux allers-retours de modification</li>
+            <li>Fichiers HD print (CMJN, fonds perdus inclus)</li>
+            <li>Déclinaison format stories si besoin</li>
+          </ul>
+        </article>
+
+        <article class="service-carte reveal reveal-delai-1">
+          <span class="service-num">04</span>
+          <h3>Refonte web</h3>
+          <div class="service-prix">Sur devis</div>
+          <p>Maquette puis intégration d'un site vitrine ou d'une landing page.</p>
+          <ul>
+            <li>Audit de l'existant et arborescence cible</li>
+            <li>Maquettes complètes (mobile et desktop)</li>
+            <li>Devis ferme après cadrage : à partir de 450 000 FCFA</li>
+            <li>Formation à la mise à jour des contenus</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section" style="padding-top:20px;">
+    <div class="container">
+      <p class="sur-titre">Notre process</p>
+      <h2 class="titre-section">Quatre étapes, <span class="marqueur">zéro flou</span></h2>
+      <div class="process">
+        <div class="etape-carte reveal">
+          <h3>Cadrage</h3>
+          <p>Appel de 45 minutes puis brief écrit : objectifs, cibles,
+          contraintes. Devis signé, calendrier posé.</p>
+        </div>
+        <div class="etape-carte reveal reveal-delai-1">
+          <h3>Exploration</h3>
+          <p>Moodboards et pistes graphiques. Vous choisissez une direction,
+          on la pousse à fond.</p>
+        </div>
+        <div class="etape-carte reveal reveal-delai-2">
+          <h3>Design</h3>
+          <p>Conception et allers-retours structurés. Chaque décision est
+          justifiée, pas seulement décorée.</p>
+        </div>
+        <div class="etape-carte reveal reveal-delai-1">
+          <h3>Livraison</h3>
+          <p>Fichiers sources, exports organisés et guide d'usage. Vous
+          repartez autonome, jamais dépendant.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIMULATEUR -->
+  <section class="section" id="simulateur" style="padding-top:30px;">
+    <div class="container">
+      <p class="sur-titre">Simulateur</p>
+      <h2 class="titre-section">Votre devis en <span class="marqueur">temps réel</span></h2>
+      <p class="intro-section">Choisissez un service, ajoutez des options,
+      indiquez votre niveau d'urgence : le total se met à jour
+      instantanément.</p>
+
+      <div class="simulateur reveal">
+        <div class="sim-colonne">
+          <fieldset class="sim-groupe" id="grp-service">
+            <strong>1. Choisissez un service</strong>
+            <div class="choix-radio" role="radiogroup" aria-label="Choix du service">
+              <label class="choix">
+                <input type="radio" name="sim-service" value="logo" checked>
+                <span class="case ronde" aria-hidden="true"></span>
+                <span class="choix-texte">Création de logo</span>
+                <span class="choix-prix">120 000 FCFA</span>
+              </label>
+              <label class="choix">
+                <input type="radio" name="sim-service" value="identite">
+                <span class="case ronde" aria-hidden="true"></span>
+                <span class="choix-texte">Identité complète</span>
+                <span class="choix-prix">400 000 FCFA</span>
+              </label>
+              <label class="choix">
+                <input type="radio" name="sim-service" value="affiche">
+                <span class="case ronde" aria-hidden="true"></span>
+                <span class="choix-texte">Affiche et print</span>
+                <span class="choix-prix">60 000 FCFA</span>
+              </label>
+              <label class="choix">
+                <input type="radio" name="sim-service" value="web">
+                <span class="case ronde" aria-hidden="true"></span>
+                <span class="choix-texte">Refonte web (base)</span>
+                <span class="choix-prix">450 000 FCFA</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="sim-groupe" id="grp-options">
+            <strong>2. Ajoutez des options</strong>
+            <div class="choix-check">
+              <label class="choix">
+                <input type="checkbox" name="sim-option" value="cartes" data-prix="45000">
+                <span class="case" aria-hidden="true"></span>
+                <span class="choix-texte">Cartes de visite (2 faces, modèle)</span>
+                <span class="choix-prix">+45 000</span>
+              </label>
+              <label class="choix">
+                <input type="checkbox" name="sim-option" value="charte" data-prix="90000">
+                <span class="case" aria-hidden="true"></span>
+                <span class="choix-texte">Charte graphique PDF détaillée</span>
+                <span class="choix-prix">+90 000</span>
+              </label>
+              <label class="choix">
+                <input type="checkbox" name="sim-option" value="reseaux" data-prix="60000">
+                <span class="case" aria-hidden="true"></span>
+                <span class="choix-texte">Kit réseaux sociaux (6 gabarits)</span>
+                <span class="choix-prix">+60 000</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="sim-groupe" id="grp-urgence" style="margin-bottom:0;">
+            <strong>3. Niveau d'urgence</strong>
+            <div class="choix-radio" role="radiogroup" aria-label="Niveau d'urgence">
+              <label class="choix">
+                <input type="radio" name="sim-urgence" value="standard" checked>
+                <span class="case ronde" aria-hidden="true"></span>
+                <span class="choix-texte">Standard (délais normaux)</span>
+                <span class="choix-prix">--</span>
+              </label>
+              <label class="choix">
+                <input type="radio" name="sim-urgence" value="express">
+                <span class="case ronde" aria-hidden="true"></span>
+                <span class="choix-texte">Express (priorité, délais réduits)</span>
+                <span class="choix-prix">+30%</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="sim-colonne sim-total">
+          <span class="sim-prix-label">Estimation totale</span>
+          <div class="sim-prix"><span id="sim-total">120 000</span> <small>FCFA</small></div>
+          <ul class="sim-detail" id="sim-detail">
+            <li><span>Création de logo</span><strong>120 000 FCFA</strong></li>
+          </ul>
+          <p class="sim-note">Estimation indicative TTC. Le devis définitif est
+          confirmé après le premier appel de cadrage, sans engagement.</p>
+        </div>
+      </div>
+
+      <!-- Demande de devis -->
+      <div class="carte-form reveal" style="margin-top:44px;">
+        <div style="border:2px solid var(--encre); background:#fff; box-shadow:6px 6px 0 var(--encre); padding:38px;" id="bloc-devis">
+          <h3 style="font-size:24px; margin-bottom:6px;">Demander ce devis</h3>
+          <p style="color:var(--gris); font-size:14.5px; margin-bottom:26px;">
+            Laissez vos coordonnées : nous vous rappelons sous 24 heures avec
+            le détail de l'estimation sélectionnée ci-dessus.</p>
+          <form id="form-devis" novalidate>
+            <div class="ligne-2">
+              <div class="champ">
+                <label for="d-nom">Nom et prénom</label>
+                <input type="text" id="d-nom" name="nom" autocomplete="name" placeholder="Ex. Sylvie Mbarga">
+                <p class="msg-erreur" id="err-d-nom">Veuillez indiquer votre nom (au moins 3 caractères).</p>
+              </div>
+              <div class="champ">
+                <label for="d-tel">Téléphone</label>
+                <input type="tel" id="d-tel" name="telephone" autocomplete="tel" placeholder="Ex. +237 6 77 12 34 56">
+                <p class="msg-erreur" id="err-d-tel">Numéro camerounais invalide. Format : +237 6 XX XX XX XX.</p>
+              </div>
+            </div>
+            <div class="ligne-2">
+              <div class="champ">
+                <label for="d-email">Email</label>
+                <input type="email" id="d-email" name="email" autocomplete="email" placeholder="vous@exemple.cm">
+                <p class="msg-erreur" id="err-d-email">Adresse email invalide (exemple : vous@exemple.cm).</p>
+              </div>
+              <div class="champ">
+                <label for="d-marque">Nom de votre marque ou projet</label>
+                <input type="text" id="d-marque" name="marque" placeholder="Ex. Chez Tantie Catering">
+                <p class="msg-erreur" id="err-d-marque">Indiquez le nom de votre marque ou de votre projet.</p>
+              </div>
+            </div>
+            <div class="champ">
+              <label for="d-message">Quelques mots sur votre projet (facultatif)</label>
+              <textarea id="d-message" name="message" placeholder="Activité, ambiance souhaitée, échéance..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-plein">Envoyer la demande de devis</button>
+          </form>
+        </div>
+
+        <div class="confirmation" id="conf-devis" role="status">
+          <div class="badge-ok">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg>
+          </div>
+          <h3>Demande envoyée</h3>
+          <p>Merci <strong id="d-conf-nom"></strong> ! Votre demande pour
+          <strong id="d-conf-service"></strong> avec une estimation de
+          <strong id="d-conf-total"></strong> a été enregistrée. Nous vous
+          rappelons sous 24 heures ouvrées au <strong id="d-conf-tel"></strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-haut">
+      <div>
+        <div class="footer-logo">Studio <span>Ini</span></div>
+        <p>Studio de design graphique à Yaoundé : logos, identités visuelles,
+        affiches et supports web pour marques ambitieuses.</p>
+      </div>
+      <div>
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="index.html">Accueil</a></li>
+          <li><a href="projets.html">Projets</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul>
+          <li>Rue 1.234, Bastos</li>
+          <li>Yaoundé, Cameroun</li>
+          <li><a href="tel:+237677123456">+237 6 77 12 34 56</a></li>
+          <li><a href="mailto:hello@studioini.cm">hello@studioini.cm</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bas">
+      <span>(c) 2025 Studio Ini - Design graphique, Yaoundé</span>
+      <span>Fait avec soin, sans template</span>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

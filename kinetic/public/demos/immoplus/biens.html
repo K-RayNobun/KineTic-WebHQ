@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nos biens — ImmoPlus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo" aria-label="ImmoPlus, retour à l'accueil">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14 16 4l12 10v13a1 1 0 0 1-1 1h-7v-8h-8v8H5a1 1 0 0 1-1-1V14z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M11 28 16 20l5 8" fill="none" stroke="#C9A24B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="logo-text">Immo<em>Plus</em></span>
+    </a>
+    <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-nav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="main-nav" id="main-nav" aria-label="Navigation principale">
+      <a href="index.html" class="nav-link">Accueil</a>
+      <a href="biens.html" class="nav-link is-active">Nos biens</a>
+      <a href="estimation.html" class="nav-link">Estimation</a>
+      <a href="contact.html" class="nav-link">Contact</a>
+    </nav>
+    <a href="tel:+237699000112" class="header-phone">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2L21 14.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      +237 699 00 01 12
+    </a>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="page-head-inner">
+      <h1>Nos biens</h1>
+      <p>12 biens vérifiés, à la vente et à la location, à Douala et Yaoundé.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="filters" id="filters" aria-label="Filtres de recherche">
+      <div class="filters-row">
+        <div class="filter-search">
+          <label class="sr-only" for="f-search">Recherche texte</label>
+          <svg class="search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="text" id="f-search" placeholder="Quartier, type, mot-clé (ex : Bonanjo, villa…)">
+        </div>
+        <div class="filter-select">
+          <label class="sr-only" for="f-ville">Ville</label>
+          <select id="f-ville">
+            <option value="">Toutes les villes</option>
+            <option value="douala">Douala</option>
+            <option value="yaounde">Yaoundé</option>
+          </select>
+        </div>
+        <div class="filter-select">
+          <label class="sr-only" for="f-budget">Budget maximum</label>
+          <select id="f-budget">
+            <option value="">Budget max : illimité</option>
+            <option value="150000">150 000 FCFA / mois (location)</option>
+            <option value="400000">400 000 FCFA / mois (location)</option>
+            <option value="30000000">30 000 000 FCFA (vente)</option>
+            <option value="60000000">60 000 000 FCFA (vente)</option>
+            <option value="100000000">100 000 000 FCFA (vente)</option>
+            <option value="250000000">250 000 000 FCFA (vente)</option>
+          </select>
+        </div>
+        <div class="filter-select">
+          <label class="sr-only" for="f-sort">Tri</label>
+          <select id="f-sort">
+            <option value="recent">Tri : plus récents</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="surface-desc">Surface décroissante</option>
+          </select>
+        </div>
+      </div>
+      <div class="filters-row" role="group" aria-label="Type de bien">
+        <span class="filters-label">Type :</span>
+        <button class="chip is-active" data-type="">Tous</button>
+        <button class="chip" data-type="villa">Villas</button>
+        <button class="chip" data-type="appartement">Appartements</button>
+        <button class="chip" data-type="terrain">Terrains</button>
+        <button class="chip" data-type="bureau">Bureaux</button>
+      </div>
+      <div class="filters-row filters-meta">
+        <p id="results-count" aria-live="polite">—</p>
+        <button type="button" class="link-reset" id="reset-filters">Réinitialiser les filtres</button>
+      </div>
+    </div>
+
+    <div class="grid grid-3" id="catalog-grid"></div>
+    <p class="empty-msg" id="empty-msg" hidden>Aucun bien ne correspond à votre recherche. Élargissez le budget ou changez de type de bien.</p>
+  </section>
+</main>
+
+<!-- MODALE FICHE BIEN -->
+<div class="modal-overlay" id="bien-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="modal">
+    <button class="modal-close" id="modal-close" aria-label="Fermer la fiche">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <p class="footer-logo">Immo<em>Plus</em></p>
+      <p class="footer-desc">Agence immobilière premium, agréée par le ministère du Cadastre. Vente, location et gestion locative à Douala et Yaoundé depuis 2011.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <ul>
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="biens.html">Nos biens</a></li>
+        <li><a href="estimation.html">Estimation</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Nos agences</h4>
+      <ul class="footer-plain">
+        <li>Siesta Bonanjo, Douala</li>
+        <li>Rue Joss, Bonapriso, Douala</li>
+        <li>Avenue Winston Churchill, Bastos, Yaoundé</li>
+        <li>Rue 1.234, Nlongkak, Yaoundé</li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul class="footer-plain">
+        <li>+237 699 00 01 12</li>
+        <li>contact@immoplus.cm</li>
+        <li>Lun – Ven : 8h00 – 18h00</li>
+        <li>Sam : 9h00 – 14h00</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 ImmoPlus Cameroun SARL — RC/DLA/2011/B/1240. Tous droits réservés.</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
