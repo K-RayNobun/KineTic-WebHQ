@@ -110,7 +110,9 @@ export default function QuizResultsPage() {
               <span className="font-display text-5xl font-extrabold tabnums tracking-tight">
                 {result.score}
               </span>
-              <span className="mono-xs text-muted">{c.scoreOf}</span>
+              <span className="mono-xs text-muted">
+                {c.scoreOf} · {Math.round(ratio * 100)} %
+              </span>
             </div>
           </div>
           <div>
@@ -123,16 +125,51 @@ export default function QuizResultsPage() {
                 : ""}
               {tier.text}
             </p>
+            {/* CTA immédiat : la conversion ne doit pas attendre le scroll. */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              {result.tiers === "low" ? (
+                <Link
+                  href="/portfolio"
+                  className="rounded-full bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-accent-ink transition-transform hover:-translate-y-0.5"
+                >
+                  {c.resourceCta}
+                </Link>
+              ) : result.tiers === "mid" ? (
+                <a
+                  href={WHATSAPP}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-accent-ink transition-transform hover:-translate-y-0.5"
+                >
+                  {c.whatsappCta}
+                </a>
+              ) : (
+                <Link
+                  href="/contact"
+                  className="rounded-full bg-accent px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-accent-ink transition-transform hover:-translate-y-0.5"
+                >
+                  {c.contactCta}
+                </Link>
+              )}
+              <a
+                href={WHATSAPP}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-line bg-surface px-7 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.12em] text-fog transition-colors hover:border-accent hover:text-accent"
+              >
+                {c.whatsappCta}
+              </a>
+            </div>
           </div>
         </div>
 
         {/* ---------- Les 4 piliers ---------- */}
         <h2 className="mt-14 font-display text-2xl font-bold tracking-tight">{c.pillTitle}</h2>
-        <div className="mt-6 space-y-5">
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
           {result.pillars.map((p) => {
             const frac = p.score / p.max;
             return (
-              <div key={p.pillar}>
+              <div key={p.pillar} className="edge rounded-2xl p-5">
                 <div className="flex items-baseline justify-between">
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-fog">
                     {c.pillars[p.pillar]}
@@ -141,7 +178,7 @@ export default function QuizResultsPage() {
                     {p.score} / {p.max}
                   </p>
                 </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-line">
                   <div
                     className={`h-full rounded-full transition-[width] duration-1000 ${
                       p.level === "low" ? "bg-accent" : "bg-fog"

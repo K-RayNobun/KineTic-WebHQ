@@ -145,7 +145,9 @@ export function DepartmentStage({
         const clock = new THREE.Clock();
         let az = yaw0;
         let kick = 0;
-        let lastIdx = -1;
+        /* 0 dès le départ : la première frame n'est pas un changement
+           de chapitre — pas de store navy au chargement de la page. */
+        let lastIdx = 0;
         let firstFrame = true;
 
         const unsub = onFrame(() => {

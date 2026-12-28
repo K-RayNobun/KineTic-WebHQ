@@ -13,6 +13,22 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  /* URLs propres pour les démos : /demos/<slug> et /demos/<slug>/
+     servent la page d'accueil du site de démonstration. */
+  async redirects() {
+    return [
+      {
+        source: "/demos/:slug",
+        destination: "/demos/:slug/index.html",
+        permanent: false,
+      },
+      {
+        source: "/demos/:slug/",
+        destination: "/demos/:slug/index.html",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
