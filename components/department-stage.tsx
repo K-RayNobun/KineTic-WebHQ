@@ -118,7 +118,7 @@ export function DepartmentStage({
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.04;
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.shadowMap.type = THREE.PCFShadowMap; /* PCFSoftShadowMap retiré en r188 */
         mount?.appendChild(renderer.domElement);
 
         const scene = new THREE.Scene();
@@ -154,7 +154,7 @@ export function DepartmentStage({
         };
         window.addEventListener("resize", onResize);
 
-        const clock = new THREE.Clock();
+        const clock = new THREE.Timer(); /* Clock déprécié en r188 */
         let az = yaw0;
         let kick = 0;
         /* 0 dès le départ : la première frame n'est pas un changement
@@ -163,6 +163,7 @@ export function DepartmentStage({
         let firstFrame = true;
 
         const unsub = onFrame(() => {
+          clock.update();
           const { p, rect, vh } = pinProgress(track);
           if (rect.bottom < 0 || rect.top > vh) return;
           const progress = Math.min(1, Math.max(0, p));
@@ -187,7 +188,6 @@ export function DepartmentStage({
           if (fillRef.current) fillRef.current.style.transform = `scaleX(${progress})`;
 
           const anim = reduced ? 0 : sceneAnim.value;
-          const small = (mount?.clientWidth || 800) < 768;
 
           /* Le cadrage « déborde » : la dalle et la terrasse sont plus
              larges que le cadre — on rogne les rives, l'étage n'est
@@ -202,7 +202,7 @@ export function DepartmentStage({
 
           /* La maquette tourne lentement pendant la page : chaque
              chapitre la voit d'un autre côté. + impulsion au cut. */
-          const drift = reduced ? 0 : Math.sin(clock.getElapsedTime() * 0.09) * 0.1;
+          const drift = reduced ? 0 : Math.sin(clock.getElapsed() * 0.09) * 0.1;
           const azTarget = yaw0 + progress * 1.5 + drift + cx * 0.16 * anim;
           az += (azTarget - az) * 0.06;
           const elev = 0.42 + Math.sin(progress * Math.PI) * 0.07 - cy * 0.06 * anim;
@@ -220,7 +220,7 @@ export function DepartmentStage({
             cy += (ty - cy) * 0.05;
           }
 
-          stage.update(clock.getElapsedTime());
+          stage.update(clock.getElapsed());
           renderer.render(scene, camera);
           if (firstFrame) {
             firstFrame = false;

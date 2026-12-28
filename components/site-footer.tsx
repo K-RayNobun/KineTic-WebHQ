@@ -5,6 +5,9 @@ import Link from "next/link";
 import { usePrefs } from "@/lib/prefs";
 import { CONTENT } from "@/lib/content";
 
+const WHATSAPP_URL = "https://wa.me/237690000000";
+const EMAIL_DISPLAY = "contact@kind.cm";
+
 export function SiteFooter() {
   const { lang } = usePrefs();
   const c = CONTENT[lang];
@@ -16,7 +19,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-line bg-surface2">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_1fr_1.2fr] lg:px-8">
         <div>
           <p className="font-display text-2xl font-extrabold tracking-tight">
             KIND<span className="ml-1.5 inline-block size-2 translate-y-[-2px] rounded-[2px] bg-accent" aria-hidden="true" />
@@ -31,7 +34,6 @@ export function SiteFooter() {
             <li><Link className="text-muted transition-colors hover:text-fog" href="/">{c.footer.links.home}</Link></li>
             <li><Link className="text-muted transition-colors hover:text-fog" href="/services">{c.footer.links.services}</Link></li>
             <li><Link className="text-muted transition-colors hover:text-fog" href="/portfolio">{c.footer.links.portfolio}</Link></li>
-            <li><Link className="text-muted transition-colors hover:text-fog" href="/quiz">{c.footer.links.quiz}</Link></li>
           </ul>
         </nav>
 
@@ -39,7 +41,22 @@ export function SiteFooter() {
           <p className="mono-xs font-semibold text-accent">{c.footer.sections.contact}</p>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link className="text-muted transition-colors hover:text-fog" href="/contact">{c.footer.links.contact}</Link></li>
-            <li className="text-muted">{c.location} · 24 h</li>
+            <li><Link className="text-muted transition-colors hover:text-fog" href="/quiz">{c.footer.links.quiz}</Link></li>
+            <li>
+              <a href={`mailto:${EMAIL_DISPLAY}`} className="text-muted transition-colors hover:text-fog">
+                {EMAIL_DISPLAY}
+              </a>
+            </li>
+            <li>
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted transition-colors hover:text-fog"
+              >
+                {lang === "fr" ? "WhatsApp — réponse sous 24 h" : "WhatsApp — replies within 24h"}
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

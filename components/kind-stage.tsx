@@ -293,7 +293,7 @@ export function HomeStage() {
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.02;
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.shadowMap.type = THREE.PCFShadowMap; /* PCFSoftShadowMap retiré en r188 */
         mount.appendChild(renderer.domElement);
 
         /* ---------- Scène & caméra (focale longue : rendu quasi
@@ -333,7 +333,7 @@ export function HomeStage() {
         window.addEventListener("resize", onResize);
 
         /* ---------- Boucle : scroll → journée → mise en scène ---------- */
-        const clock = new THREE.Clock();
+        const clock = new THREE.Timer(); /* Clock déprécié en r188 */
         let dayT = 0;
         let az = -0.42;
         let rad = 15.8;
@@ -346,6 +346,7 @@ export function HomeStage() {
         let firstFrame = true;
 
         const unsub = onFrame(() => {
+          clock.update();
           const { p, rect, vh } = pinProgress(track);
           if (rect.bottom < 0 || rect.top > vh) return;
 
@@ -452,8 +453,8 @@ export function HomeStage() {
           );
           camera.lookAt(lookX, focusY, 0);
 
-          maq.rotation.y = -Math.PI / 4 + Math.sin(clock.getElapsedTime() * 0.07) * 0.02 * anim;
-          maquette.update(clock.getElapsedTime(), dayT);
+          maq.rotation.y = -Math.PI / 4 + Math.sin(clock.getElapsed() * 0.07) * 0.02 * anim;
+          maquette.update(clock.getElapsed(), dayT);
           scene.background = maquette.sky;
           renderer.render(scene, camera);
           if (stageBg) stageBg.style.backgroundColor = `#${maquette.sky.getHexString()}`;

@@ -412,7 +412,7 @@ const fr = {
       contact: "Démarrer un projet",
     },
     rights: "Tous droits réservés.",
-    demoNote: "Démos front-end 100 % — données fictives.",
+    demoNote: "Maquettes de démonstration — coordonnées et prix fictifs.",
   },
   ui: {
     orContinue: "ou",
@@ -735,7 +735,7 @@ const en: typeof fr = {
       contact: "Start a project",
     },
     rights: "All rights reserved.",
-    demoNote: "100% front-end demos — fictional data.",
+    demoNote: "Demo maquettes — contact details and prices are fictional.",
   },
   ui: {
     orContinue: "or",

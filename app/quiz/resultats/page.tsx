@@ -111,7 +111,7 @@ export default function QuizResultsPage() {
                 {result.score}
               </span>
               <span className="mono-xs text-muted">
-                {c.scoreOf} · {Math.round(ratio * 100)} %
+                {lang === "fr" ? "sur" : "out of"} {result.max} · {Math.round(ratio * 100)} %
               </span>
             </div>
           </div>
