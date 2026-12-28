@@ -832,7 +832,13 @@ export function HomeStage() {
               </h2>
             </div>
             <div className="relative my-auto px-5 pb-8 sm:px-10 lg:px-16">
-              <div className="overflow-x-auto rounded-2xl bg-black/15 py-1 ring-1 ring-white/10">
+              {/* Mobile : le tableau défile à l'horizontale — indice de
+                  scroll + fondu à droite pour le faire comprendre. */}
+              <p className="mono-xs mb-2 text-[#8b96ab] md:hidden">
+                {lang === "fr" ? "Faites glisser le tableau →" : "Swipe the table →"}
+              </p>
+              <div className="relative md:static">
+                <div className="overflow-x-auto rounded-2xl bg-black/15 py-1 ring-1 ring-white/10">
                 <table className="w-full min-w-[640px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-white/20">
@@ -867,6 +873,12 @@ export function HomeStage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
+                {/* Fondu latéral mobile : la suite du tableau existe. */}
+                <div
+                  className="pointer-events-none absolute inset-y-0 right-0 w-10 rounded-r-2xl bg-gradient-to-l from-[#0b1120]/85 to-transparent md:hidden"
+                  aria-hidden="true"
+                />
               </div>
             </div>
           </div>

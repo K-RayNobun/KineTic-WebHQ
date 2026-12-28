@@ -1,4 +1,9 @@
-# KIND — Plan de correction v1 (post-audit)
+# KIND — Plan de correction v1 (post-audit) — TERMINÉ
+
+> **Statut : tous les lots (1–7) implémentés, vérifiés à l'écran
+> (VLM + DOM), committés et poussés.** Détail des commits sur
+> `origin/main` (7 commits de correction). Build production vert,
+> console sans warning.
 
 Source : audit deep (prescan + inspection 7 pages + 6 démos + flux quiz complet
 + mobile 390 px + build production + revue VLM croisée avec le code).
@@ -74,3 +79,26 @@ Les artefacts dev-only (badge Next.js, warnings Turbopack) sont exclus.
 
 Chaque lot est vérifié à l'écran (captures + VLM) avant commit. Les régressions
 connues (Tailwind v4 `text-base`, range contrôlé, etc.) restent sous veille.
+
+---
+
+## Journal de résolution (vérifié écran par écran)
+
+| Lot | Résultats des contrôles VLM |
+|-----|------------------------------|
+| 1 | Wipe navy au chargement : disparu (première peinture 4,5 % sombre vs 92 % avant). `/demos/:slug` → 307 vers index.html. 404 sur-mesure bilingue. CTA résultats visible au fold (« Réserver un appel découverte »). |
+| 2 | Ch. 03/05/07/09 : PASS lisibilité + zéro collision + composition équilibrée (re-contrôle VLM). Marquee boucle uniforme, masque 12/88. |
+| 3 | Étage ch.01 : maquette lisible comme pièce maîtresse. Ch.04 cartes + domaine. Ch.05 équilibré, raccord header. Header sombre adaptatif opérationnel. |
+| 4 | Quiz : panneau « ce que vous recevez » à droite — PASS. Contact : 3 cartes + note vie privée — PASS (labels en block après correctif). Portfolio : pastille compte — PASS. |
+| 5 | Studio Ini : 3 lignes de titre, boutons entiers — PASS. ImmoPlus : footer sombre continu (le CSS ciblait `.footer`, le HTML utilise `.site-footer`) — PASS. Kmer « 270 » badge — PASS. Marché Frais « é » entier — PASS. Lens : titre 3 lignes — PASS. Santéa : rythme + croix médicale — PASS. |
+| 6 | Console production : zéro warning (THREE.Timer, PCFShadowMap). Footer 3 colonnes remplies. Anneau de score : « 100 % » court + « 10 / 10 bonnes pratiques cochées » sous le titre — PASS. |
+| 7 | Gate finale desktop 12 écrans : 12/12 PASS. Gate mobile 9 écrans : 9/9 PASS après ajout de l'indice « Faites glisser le tableau » + fondu latéral (ch.07) et interligne Studio Ini (1.14). |
+
+## Limites connues restantes (hors périmètre de ce plan)
+
+- Les pages portfolio restent unilingues FR (structure de contenu riche,
+  server components) — bascule EN non câblée sur ces deux pages.
+- Deux règles ESLint préexistantes (`set-state-in-effect` dans CountUp et
+  la page résultats) : motif voulu (lecture localStorage), sans impact build.
+- L'erreur dev-only « instant-shell-url-data » (Turbopack, navigation
+  client vers /services/[id]) : absente du build production.

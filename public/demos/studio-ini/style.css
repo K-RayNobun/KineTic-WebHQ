@@ -102,7 +102,7 @@ h1, h2, h3, .display {
   color: var(--violet-deep);
 }
 .eyebrow::before { content: ""; width: 30px; height: 8px; background: var(--lime); border-radius: 2px; }
-.hero h1 { font-size: clamp(2.35rem, 5.6vw, 4.35rem); max-width: 16ch; margin-top: 20px; text-wrap: balance; line-height: 1.04; }
+.hero h1 { font-size: clamp(2.35rem, 5.6vw, 4.35rem); max-width: 16ch; margin-top: 20px; text-wrap: balance; line-height: 1.14; }
 .hero h1 em { font-style: normal; color: var(--violet); }
 .hero-sub { max-width: 46ch; margin-top: 18px; font-size: 1.02rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }

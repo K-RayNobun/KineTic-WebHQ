@@ -110,15 +110,17 @@ export default function QuizResultsPage() {
               <span className="font-display text-5xl font-extrabold tabnums tracking-tight">
                 {result.score}
               </span>
-              <span className="mono-xs text-muted">
-                {lang === "fr" ? "sur" : "out of"} {result.max} · {Math.round(ratio * 100)} %
-              </span>
+              <span className="mono-xs text-muted">{Math.round(ratio * 100)} %</span>
             </div>
           </div>
           <div>
             <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               {tier.kicker}
             </h1>
+            <p className="mono-xs mt-2 text-muted">
+              {result.score} / {result.max}{" "}
+              {lang === "fr" ? "bonnes pratiques cochées" : "best practices in place"}
+            </p>
             <p className="mt-4 max-w-xl leading-relaxed text-muted">
               {answers.identity.name
                 ? (lang === "fr" ? "Merci, " : "Thank you, ") + answers.identity.name.split(" ")[0] + ". "
