@@ -97,13 +97,16 @@ export function Marquee({
   return (
     <div
       className={`ch-marquee overflow-hidden whitespace-nowrap ${
-        light ? "text-white/45" : "text-muted"
+        light ? "text-white/60" : "text-muted"
       }`}
       aria-hidden="true"
     >
       <div className="animate-marquee inline-flex w-max font-mono text-[10px] uppercase tracking-[0.22em]">
-        <span className="pr-10">{row}   ·   </span>
-        <span className="pr-10">{row}   ·   </span>
+        {/* Deux spans strictement identiques : le séparateur final
+            fait partie du rythme — la boucle est parfaitement
+            régulière, sans sur-largeur au raccord. */}
+        <span>{row}   ·   </span>
+        <span>{row}   ·   </span>
       </div>
     </div>
   );

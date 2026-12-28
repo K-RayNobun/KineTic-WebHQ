@@ -95,14 +95,16 @@ const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /* Voiles translucides : après le hero, le bâtiment reste visible
    derrière chaque chapitre (même à 100 % d'opacité) — le texte
-   reste lisible grâce au voile + au léger flou d'arrière-plan. */
+   reste lisible grâce au voile + au léger flou d'arrière-plan.
+   Les chapitres sombres gardent un fond plus dense en bas, là où
+   le bâtiment éclairé passe derrière les lignes de texte. */
 const LIGHT_BG: CSSProperties = {
   background:
-    "linear-gradient(to bottom, color-mix(in srgb, var(--c-base) 86%, transparent) 0%, color-mix(in srgb, var(--c-base) 74%, transparent) 74%, color-mix(in srgb, var(--c-base) 60%, transparent) 100%)",
+    "linear-gradient(to bottom, color-mix(in srgb, var(--c-base) 88%, transparent) 0%, color-mix(in srgb, var(--c-base) 78%, transparent) 74%, color-mix(in srgb, var(--c-base) 68%, transparent) 100%)",
 };
 const DARK_BG: CSSProperties = {
   background:
-    "linear-gradient(to bottom, rgba(11, 17, 32, 0.82) 0%, rgba(11, 17, 32, 0.70) 74%, rgba(11, 17, 32, 0.56) 100%)",
+    "linear-gradient(to bottom, rgba(11, 17, 32, 0.90) 0%, rgba(11, 17, 32, 0.84) 70%, rgba(11, 17, 32, 0.78) 100%)",
 };
 
 /* ---------- Petits composants de chapitre ---------- */
@@ -491,9 +493,10 @@ export function HomeStage() {
               KIND
             </div>
             <div className="relative flex h-full flex-col justify-end px-5 pb-40 pt-28 sm:justify-center sm:px-10 sm:pb-16 lg:px-16">
-              {/* Voile clair : le texte reste lisible sur la place sombre */}
+              {/* Voile clair : le texte reste lisible sur la place sombre.
+                  Sur mobile le bâtiment est vif — le voile bas est dense. */}
               <div
-                className="absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-surface/95 via-surface/70 to-transparent sm:inset-y-0 sm:left-0 sm:w-[54%] sm:bg-gradient-to-r"
+                className="absolute inset-x-0 bottom-0 h-[74%] bg-gradient-to-t from-surface/97 via-surface/88 to-surface/20 sm:inset-y-0 sm:left-0 sm:w-[54%] sm:bg-gradient-to-r"
                 aria-hidden="true"
               />
               <div className="relative max-w-[46rem]">
@@ -547,7 +550,7 @@ export function HomeStage() {
             <div className="giant-num giant-num--faint" style={{ right: "0%", top: "42%", fontSize: "clamp(6rem,17vw,15rem)" }} aria-hidden="true">
               83%
             </div>
-            <div className="relative flex h-full flex-col px-5 pb-12 pt-24 sm:px-10 sm:pt-20 lg:px-16">
+            <div className="relative flex flex-col px-5 pb-12 pt-32 sm:px-10 sm:pt-20 lg:px-16">
               <ChapterHead i={i} s={s} />
               <h2 className="ch-parallax mt-8 max-w-4xl font-display text-[clamp(2.2rem,5.4vw,5.4rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
                 <MaskedWords text={s.title} base={120} step={50} />
@@ -575,7 +578,7 @@ export function HomeStage() {
       case "split":
         return (
           <div key="split" {...sectionProps} className={`absolute inset-0 flex flex-col overflow-hidden lg:flex-row ${cut}`}>
-            <div className="relative flex flex-col justify-between overflow-hidden bg-[#0d1526]/85 px-5 pb-7 pt-24 text-[#f4f6fb] backdrop-blur-[2px] sm:px-10 sm:pt-20 lg:w-[43%] lg:px-12">
+            <div className="relative flex flex-col justify-between overflow-hidden bg-[#0d1526]/85 px-5 pb-7 pt-32 text-[#f4f6fb] backdrop-blur-[2px] sm:px-10 sm:pt-20 lg:w-[43%] lg:px-12">
               <div
                 className="giant-num giant-num--light giant-num--faint"
                 style={{ right: "-8%", bottom: "-18%", fontSize: "clamp(6rem,16vw,14rem)" }}
@@ -594,6 +597,21 @@ export function HomeStage() {
                 >
                   {s.text}
                 </p>
+                {/* Trois repères de mesure : comblent le ventre du panneau
+                    sans le surcharger. */}
+                <dl className="mt-8 hidden gap-6 sm:flex" style={d(640)}>
+                  {s.bullets.map((b, k) => {
+                    const [label] = b.split(" — ");
+                    return (
+                      <div key={b} className="ch-rise border-t border-white/15 pt-2" style={d(640 + k * 90)}>
+                        <dt className="mono-xs text-white/40">0{k + 1}</dt>
+                        <dd className="mt-0.5 font-heading text-sm font-semibold text-[#e6eaf2]">
+                          {label}
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
               </div>
               <Link
                 href={s.cta.href}
@@ -603,7 +621,7 @@ export function HomeStage() {
                 {s.cta.label}
               </Link>
             </div>
-            <div className="relative flex flex-1 flex-col justify-center bg-base/78 px-5 py-6 backdrop-blur-[2px] sm:px-10 lg:px-12">
+            <div className="relative flex flex-1 flex-col justify-center bg-gradient-to-b from-base/95 via-base/92 to-base/85 px-5 py-6 backdrop-blur-[2px] sm:px-10 lg:px-12">
               <ul>
                 {s.bullets.map((b, k) => {
                   const [label, ...rest] = b.split(" — ");
@@ -626,6 +644,12 @@ export function HomeStage() {
                   );
                 })}
               </ul>
+              {/* Légende de mesure : ancre le bas de la colonne claire. */}
+              <p className="mono-xs mt-7 border-t border-fog/15 pt-3 text-muted">
+                {lang === "fr"
+                  ? "Chaque étage est noté sur sa clarté — le diagnostic montre où commencer."
+                  : "Each floor is scored for clarity — the diagnostic shows where to start."}
+              </p>
             </div>
           </div>
         );
@@ -641,7 +665,7 @@ export function HomeStage() {
             <div className="giant-num giant-num--faint" style={{ left: "-5%", top: "10%", fontSize: "clamp(7rem,20vw,18rem)" }} aria-hidden="true">
               04
             </div>
-            <div className="relative px-5 pt-24 sm:px-10 sm:pt-20 lg:px-16">
+            <div className="relative px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
               <ChapterHead i={i} s={s} />
               <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
                 <h2 className="max-w-2xl font-display text-[clamp(1.85rem,4.1vw,4.1rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
@@ -698,32 +722,22 @@ export function HomeStage() {
             className={`absolute inset-0 overflow-hidden text-[#f4f6fb] backdrop-blur-[2px] ${cut}`}
             style={DARK_BG}
           >
-            <div
-              className="giant-num giant-num--light giant-num--faint"
-              style={{ right: "0%", top: "34%", fontSize: "clamp(5rem,12vw,11rem)" }}
-              aria-hidden="true"
-            >
-              15:00
-            </div>
-            <div className="relative flex h-full flex-col px-5 pb-12 pt-24 sm:px-10 sm:pt-20 lg:px-16">
+            <div className="relative flex h-full flex-col px-5 pb-12 pt-32 sm:px-10 sm:pt-20 lg:px-16">
               <ChapterHead i={i} s={s} light />
               <h2 className="ch-parallax mt-6 max-w-4xl font-display text-[clamp(1.95rem,4.8vw,4.8rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
                 <MaskedWords text={s.title} base={110} step={55} />
               </h2>
-              <div className="mt-8 border-y border-white/10 py-3">
-                <Marquee light items={["Diagnostic", "Plan", "Construction", "Vie", "Croissance"]} />
-              </div>
               <div className="relative my-auto">
                 <div
                   className="ch-draw h-px w-full bg-gradient-to-r from-accent via-white/45 to-transparent"
                   style={d(400)}
                   aria-hidden="true"
                 />
-                <ol className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-5 sm:gap-4">
+                <ol className="grid grid-cols-2 gap-x-4 gap-y-7 pt-6 sm:grid-cols-5 sm:gap-4">
                   {s.steps.map((st, k) => (
-                    <li key={st.title} className="relative ch-rise pt-5" style={d(460 + k * 110)}>
+                    <li key={st.title} className="relative ch-rise" style={d(460 + k * 110)}>
                       <span
-                        className="absolute left-0 top-[-3px] size-1.5 rounded-full bg-accent"
+                        className="absolute left-0 top-[-24px] size-1.5 rounded-full bg-accent"
                         aria-hidden="true"
                       />
                       <span className="font-display text-[clamp(1.9rem,4.1vw,3.5rem)] font-extrabold leading-none text-accent">
@@ -735,6 +749,10 @@ export function HomeStage() {
                   ))}
                 </ol>
               </div>
+            </div>
+            {/* Bandeau en bas de chapitre, comme le hero et le CTA final. */}
+            <div className="absolute inset-x-0 bottom-0 border-t border-white/10 bg-black/20 py-3">
+              <Marquee light items={["Diagnostic", "Plan", "Construction", "Vie", "Croissance"]} />
             </div>
           </div>
         );
@@ -789,26 +807,26 @@ export function HomeStage() {
           >
             <div
               className="giant-num giant-num--light giant-num--faint"
-              style={{ right: "0%", top: "22%", fontSize: "clamp(5rem,12vw,11rem)" }}
+              style={{ right: "-3%", bottom: "-12%", fontSize: "clamp(6rem,14vw,13rem)" }}
               aria-hidden="true"
             >
-              18:40
+              07
             </div>
-            <div className="relative px-5 pt-24 sm:px-10 sm:pt-20 lg:px-16">
+            <div className="relative px-5 pt-32 sm:px-10 sm:pt-20 lg:px-16">
               <ChapterHead i={i} s={s} light />
               <h2 className="ch-parallax mt-6 max-w-4xl font-display text-[clamp(1.85rem,4.3vw,4.3rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
                 <MaskedWords text={s.title} base={110} step={50} />
               </h2>
             </div>
             <div className="relative my-auto px-5 pb-8 sm:px-10 lg:px-16">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-2xl bg-black/15 py-1 ring-1 ring-white/10">
                 <table className="w-full min-w-[640px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-white/20">
                       {s.columns.map((col, k) => (
                         <th
                           key={k}
-                          className={`px-3 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.16em] sm:px-4 sm:text-xs ${
+                          className={`px-3 py-4 font-mono text-[10px] font-bold uppercase tracking-[0.16em] sm:px-4 sm:text-xs ${
                             k === 3 ? "text-accent" : "text-[#a7b2c7]"
                           }`}
                         >
@@ -824,12 +842,12 @@ export function HomeStage() {
                         className="ch-rise border-b border-white/10 last:border-0"
                         style={d(320 + k * 75)}
                       >
-                        <th scope="row" className="px-3 py-4 text-xs font-semibold text-[#f4f6fb] sm:px-4 sm:text-sm">
+                        <th scope="row" className="px-3 py-5 text-xs font-semibold text-[#f4f6fb] sm:px-4 sm:text-sm">
                           {row[0]}
                         </th>
-                        <td className="px-3 py-4 text-xs text-[#a7b2c7] sm:px-4 sm:text-sm">{row[1]}</td>
-                        <td className="px-3 py-4 text-xs text-[#a7b2c7] sm:px-4 sm:text-sm">{row[2]}</td>
-                        <td className="bg-accent/10 px-3 py-4 text-xs font-semibold text-accent sm:px-4 sm:text-sm">
+                        <td className="px-3 py-5 text-xs text-[#b6c0d2] sm:px-4 sm:text-sm">{row[1]}</td>
+                        <td className="px-3 py-5 text-xs text-[#b6c0d2] sm:px-4 sm:text-sm">{row[2]}</td>
+                        <td className="bg-accent/10 px-3 py-5 text-xs font-semibold text-accent sm:px-4 sm:text-sm">
                           {row[3]}
                         </td>
                       </tr>
@@ -850,7 +868,7 @@ export function HomeStage() {
             style={DARK_BG}
           >
             <div className="grid h-full grid-cols-1 lg:grid-cols-[43%_57%]">
-              <div className="relative flex flex-col justify-between overflow-hidden px-5 pb-5 pt-24 sm:px-10 sm:pt-20 lg:px-12">
+              <div className="relative flex flex-col justify-between overflow-hidden px-5 pb-5 pt-32 sm:px-10 sm:pt-20 lg:px-12">
                 <div className="relative">
                   <ChapterHead i={i} s={s} light />
                   <h2 className="mt-5 font-display text-[clamp(1.95rem,4.3vw,4.3rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
@@ -944,7 +962,9 @@ export function HomeStage() {
               <p className="mono-xs ch-rise font-semibold text-accent" style={d(0)}>
                 {s.clock} — {s.kicker}
               </p>
-              <h2 className="mt-5 max-w-5xl font-display text-[clamp(2.3rem,6.8vw,6.8rem)] font-extrabold leading-[0.92] tracking-[-0.04em]">
+              <h2
+                className="mt-5 max-w-5xl font-display text-[clamp(2.3rem,6.8vw,6.8rem)] font-extrabold leading-[0.92] tracking-[-0.04em] [text-wrap:balance]"
+              >
                 <MaskedWords text={s.title} base={120} step={65} />
               </h2>
               <p
@@ -970,7 +990,7 @@ export function HomeStage() {
                     <path d="M3 10h13m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </Link>
-                {s.micro && <p className="mono-xs mt-4 text-[#8b96ab]">{s.micro}</p>}
+                {s.micro && <p className="mono-xs mt-4 text-[#a7b2c7]">{s.micro}</p>}
               </div>
             </div>
             <div className="absolute inset-x-0 bottom-0 border-t border-white/10 bg-black/20 py-3">
@@ -997,10 +1017,11 @@ export function HomeStage() {
         <div data-canvas className="absolute inset-0" aria-hidden="true" />
 
         {/* L'horloge de la journée — à gauche sur mobile, en haut à
-            droite sur grand écran */}
+            droite sur grand écran. Masquée sur le dernier chapitre :
+            le kicker y affiche déjà l'heure (pas de doublon). */}
         <div
           className={`absolute left-4 top-24 z-20 text-left transition-opacity duration-700 sm:left-auto sm:right-8 sm:top-20 sm:text-right ${
-            ready || failed ? "opacity-100" : "opacity-0"
+            ready && !failed && chapter < SECTION_COUNT - 1 ? "opacity-100" : "opacity-0"
           }`}
         >
           <span
