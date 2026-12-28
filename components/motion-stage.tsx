@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { onFrame, pinProgress } from "@/lib/scroll-engine";
 import { usePrefs } from "@/lib/prefs";
+import { motionAudio } from "@/lib/motion-audio";
 import { CONTENT, type Section } from "@/lib/content";
 
 /* =====================================================================
@@ -135,6 +136,68 @@ function BlurWords({ text, base = 160, step = 42 }: { text: string; base?: numbe
   );
 }
 
+/** Texte saisi au clavier, caractère par caractère — assez vite pour
+    suivre une lecture fluide, jamais au point de la devancer. La place
+    du paragraphe est réservée (copie invisible) : rien ne bouge en
+    dessous pendant la saisie. Repart de zéro à chaque plan. */
+function TypedText({
+  text,
+  active,
+  delay = 0,
+  speed = 1,
+  className = "",
+  caret = true,
+}: {
+  text: string;
+  active: boolean;
+  delay?: number;
+  speed?: number;
+  className?: string;
+  caret?: boolean;
+}) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!active) {
+      setN(0);
+      return;
+    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frozen = document.documentElement.getAttribute("data-anim") === "0";
+    if (reduced || frozen) {
+      setN(text.length);
+      return;
+    }
+    let i = 0;
+    let t: ReturnType<typeof setTimeout>;
+    const step = () => {
+      i += 1;
+      setN(i);
+      if (i % 3 === 0) motionAudio.sfx("tick");
+      if (i >= text.length) return;
+      const ch = text[i - 1];
+      let ms = (24 + Math.random() * 14) / speed;
+      if (",;:".includes(ch)) ms += 130 / speed;
+      else if (".!?…".includes(ch)) ms += 240 / speed;
+      else if (ch === "—" || ch === "»") ms += 160 / speed;
+      t = setTimeout(step, ms);
+    };
+    t = setTimeout(step, delay);
+    return () => clearTimeout(t);
+  }, [active, text, delay, speed]);
+  const done = n >= text.length;
+  return (
+    <p className={`relative ${className}`} aria-label={text}>
+      <span aria-hidden="true" className="invisible">
+        {text}
+      </span>
+      <span aria-hidden="true" className="absolute inset-0">
+        {text.slice(0, n)}
+        {caret && active && !done && <span className="mt-cursor" />}
+      </span>
+    </p>
+  );
+}
+
 function CountUp({ value, active }: { value: string; active: boolean }) {
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -243,6 +306,59 @@ function Backdrop({ tone }: { tone: "dark" | "light" }) {
 
 /* ===================================================================== */
 
+/** Bouton SON du HUD : démarre / coupe musique et SFX. Le son n'est
+    jamais auto-démarré — un geste explicite est requis (et la
+    préférence est retenue). */
+function SoundToggle() {
+  const { lang } = usePrefs();
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    setOn(motionAudio.enabled);
+    motionAudio.attach();
+    return () => motionAudio.detach();
+  }, []);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const next = !on;
+        setOn(next);
+        motionAudio.setEnabled(next);
+        if (next) motionAudio.sfx("pop");
+      }}
+      aria-pressed={on}
+      title={
+        on
+          ? lang === "fr"
+            ? "Couper le son de la page"
+            : "Mute the page"
+          : lang === "fr"
+            ? "Activer musique et effets sonores"
+            : "Play background music and sound effects"
+      }
+      className={`absolute bottom-5 left-5 z-40 inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] backdrop-blur-md transition-colors ${
+        on
+          ? "border-accent bg-accent/12 text-accent hover:bg-accent/20"
+          : "border-white/25 bg-black/35 text-[#c6cede] hover:border-accent/60 hover:text-accent"
+      }`}
+    >
+      {on ? (
+        <span className="mt-eq" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+      ) : (
+        <svg viewBox="0 0 20 20" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M3 8v4h3l4 3.5v-11L6 8H3z" strokeLinejoin="round" />
+          <path d="m13.5 8 4 4m0-4-4 4" strokeLinecap="round" />
+        </svg>
+      )}
+      {on ? (lang === "fr" ? "Son on" : "Sound on") : lang === "fr" ? "Son off" : "Sound off"}
+    </button>
+  );
+}
+
 export function MotionStage() {
   const { lang } = usePrefs();
   const sections = CONTENT[lang].landing.chapters;
@@ -273,6 +389,7 @@ export function MotionStage() {
     let lastIdx = -1;
     let lastTc = "";
     let lastCut = "";
+    let first = true;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const unsub = onFrame(() => {
@@ -283,6 +400,9 @@ export function MotionStage() {
       const idx = chapterIndex(progress);
       if (idx !== lastIdx) {
         lastIdx = idx;
+        if (!first) motionAudio.sfx("cut");
+        first = false;
+        motionAudio.setScene(DARK_CHAPTERS.includes(idx));
         setChapter((prev) => (prev === idx ? prev : idx));
         setWipe((w) => w + 1);
       }
@@ -355,12 +475,12 @@ export function MotionStage() {
                 <h1 className="mt-4 font-display text-[clamp(2.3rem,5.6vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.035em]">
                   <FlipWords text={s.title} base={140} step={65} />
                 </h1>
-                <p
-                  className="ch-rise mt-6 max-w-lg text-[0.98rem] leading-relaxed text-[#a7b2c7] sm:text-[1.05rem]"
-                  style={d(700)}
-                >
-                  {s.text}
-                </p>
+                <TypedText
+                  className="mt-6 max-w-lg text-[0.98rem] leading-relaxed text-[#a7b2c7] sm:text-[1.05rem]"
+                  text={s.text}
+                  active={active}
+                  delay={760}
+                />
                 <div className="mt-8 ch-rise" style={d(840)}>
                   <Link
                     href={s.cta.href}
@@ -412,9 +532,7 @@ export function MotionStage() {
               <h2 className="mt-6 max-w-4xl font-display text-[clamp(2rem,5vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
                 <FlipWords text={s.title} base={140} step={55} />
               </h2>
-              <p className="mono-xs ch-rise mt-4 text-muted" style={d(680)}>
-                {s.note}
-              </p>
+              <TypedText className="mono-xs mt-4 text-muted" text={s.note} active={active} delay={680} />
               <div className="mt-auto grid grid-cols-2 gap-x-5 gap-y-6 border-t border-fog/15 pt-5 lg:grid-cols-4 lg:gap-x-8">
                 {s.items.map((it, k) => (
                   <div key={it.value} className="ch-rise" style={d(760 + k * 110)}>
@@ -450,12 +568,12 @@ export function MotionStage() {
                 <h2 className="mt-5 font-display text-[clamp(1.9rem,4vw,4rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
                   <FlipWords text={s.title} base={180} step={65} />
                 </h2>
-                <p
-                  className="ch-rise mt-5 hidden max-w-md text-[0.95rem] leading-relaxed text-[#a7b2c7] sm:block"
-                  style={d(620)}
-                >
-                  {s.text}
-                </p>
+                <TypedText
+                  className="mt-5 hidden max-w-md text-[0.95rem] leading-relaxed text-[#a7b2c7] sm:block"
+                  text={s.text}
+                  active={active}
+                  delay={620}
+                />
                 <dl className="mt-8 hidden gap-6 sm:flex">
                   {s.bullets.map((b, k) => {
                     const [label] = b.split(" — ");
@@ -789,7 +907,10 @@ export function MotionStage() {
                     >
                       <button
                         type="button"
-                        onClick={() => setFaqOpen(open ? -1 : k)}
+                        onClick={() => {
+                          setFaqOpen(open ? -1 : k);
+                          motionAudio.sfx("pop");
+                        }}
                         aria-expanded={open}
                         className="flex w-full items-center justify-between gap-5 py-4 text-left sm:py-5"
                       >
@@ -817,7 +938,12 @@ export function MotionStage() {
                         style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
                       >
                         <div className="overflow-hidden">
-                          <p className="max-w-xl pb-5 text-sm leading-relaxed text-[#a7b2c7]">{item.a}</p>
+                          <TypedText
+                            className="max-w-xl pb-5 text-sm leading-relaxed text-[#a7b2c7]"
+                            text={item.a}
+                            active={open && active}
+                            speed={1.7}
+                          />
                         </div>
                       </div>
                     </div>
@@ -858,12 +984,12 @@ export function MotionStage() {
               <h2 className="mt-5 max-w-5xl font-display text-[clamp(2.2rem,6.4vw,6.4rem)] font-extrabold leading-[0.92] tracking-[-0.04em] [text-wrap:balance]">
                 <PopWords text={s.title} base={180} step={75} />
               </h2>
-              <p
-                className="mx-auto mt-6 max-w-xl ch-rise text-[0.98rem] leading-relaxed text-[#c6cede] sm:text-[1.05rem]"
-                style={d(920)}
-              >
-                {s.text}
-              </p>
+              <TypedText
+                className="mx-auto mt-6 max-w-xl text-[0.98rem] leading-relaxed text-[#c6cede] sm:text-[1.05rem]"
+                text={s.text}
+                active={active}
+                delay={980}
+              />
               <div className="mt-pop mt-9" style={d(1080)}>
                 <Link
                   href={s.cta.href}
@@ -926,6 +1052,8 @@ export function MotionStage() {
             <p className="mono-xs mt-0.5 hidden sm:block">KIND /MOTION</p>
           </div>
         </div>
+
+        <SoundToggle />
 
         {/* Rail des plans : numéroté, façon feuille de montage */}
         <div
