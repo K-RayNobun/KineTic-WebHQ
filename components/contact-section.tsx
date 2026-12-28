@@ -80,7 +80,7 @@ export function ContactSection() {
                 </svg>
               </span>
               <span>
-                <span className="mono-xs block text-muted">E-mail</span>
+                <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fog/80">E-mail</span>
                 <span className="font-semibold text-fog">{EMAIL_DISPLAY}</span>
               </span>
             </a>
@@ -96,10 +96,27 @@ export function ContactSection() {
                 </svg>
               </span>
               <span>
-                <span className="mono-xs block text-muted">{c.whatsapp}</span>
+                <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fog/80">{c.whatsapp}</span>
                 <span className="font-semibold text-fog tabnums">{WHATSAPP_DISPLAY}</span>
               </span>
             </a>
+            {/* Troisième carte : disponibilité — équilibre la colonne. */}
+            <div className="edge flex items-center gap-4 rounded-2xl p-5">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-dim text-accent">
+                <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7.5" />
+                  <path d="M10 5.5V10l3 2" />
+                </svg>
+              </span>
+              <span>
+                <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fog/80">
+                  {lang === "fr" ? "Atelier" : "Studio"}
+                </span>
+                <span className="font-semibold text-fog">
+                  {lang === "fr" ? "Douala · Lun – Sam · 8 h – 18 h" : "Douala · Mon – Sat · 8 am – 6 pm"}
+                </span>
+              </span>
+            </div>
           </div>
         </div>
 
@@ -118,7 +135,7 @@ export function ContactSection() {
               ] as const
             ).map(([k, label, type, ac, val, set]) => (
               <label key={k} className="block">
-                <span className="mono-xs text-muted">{label}</span>
+                <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fog/80">{label}</span>
                 <input
                   type={type}
                   value={val}
@@ -127,17 +144,17 @@ export function ContactSection() {
                     set(e.target.value);
                     setError("");
                   }}
-                  className="mt-2 w-full border border-line bg-surface px-4 py-3.5 text-fog outline-none transition-colors focus:border-accent"
+                  className="mt-2 w-full border border-line bg-surface px-4 py-3.5 text-fog outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
                 />
               </label>
             ))}
             <label className="block">
-              <span className="mono-xs text-muted">{c.message}</span>
+              <span className="block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fog/80">{c.message}</span>
               <textarea
                 rows={5}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="mt-2 w-full resize-none border border-line bg-surface px-4 py-3.5 text-fog outline-none transition-colors focus:border-accent"
+                className="mt-2 w-full resize-none border border-line bg-surface px-4 py-3.5 text-fog outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
               />
             </label>
           </div>
@@ -163,6 +180,12 @@ export function ContactSection() {
               {c.send}
             </button>
           )}
+          {/* Note de confidentialité, contrepoint de confiance. */}
+          <p className="mt-4 text-center text-xs leading-relaxed text-muted">
+            {lang === "fr"
+              ? "Vos coordonnées servent uniquement à vous répondre — jamais revendues, jamais partagées."
+              : "Your details are only used to reply to you — never sold, never shared."}
+          </p>
         </form>
       </div>
     </section>

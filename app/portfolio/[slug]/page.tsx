@@ -50,7 +50,9 @@ export default async function SitePresentationPage({ params }: Props) {
         </div>
       </div>
 
-      {/* BANDEAU PHOTO — photographie réelle, cadrée large */}
+      {/* BANDEAU PHOTO — photographie réelle, cadrée large.
+          Le badge domaine/ville est déjà sous le titre : la barre
+          légende doublait l'information. */}
       <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
         <div className="edge relative overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -60,11 +62,6 @@ export default async function SitePresentationPage({ params }: Props) {
             className="aspect-[21/9] w-full object-cover"
             loading="eager"
           />
-          <p
-            className="absolute bottom-0 left-0 border-r border-t border-line bg-base/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted backdrop-blur-sm"
-          >
-            {site.domain} · {site.location}
-          </p>
         </div>
       </div>
 
@@ -120,7 +117,7 @@ export default async function SitePresentationPage({ params }: Props) {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.3em] text-accent">
-              Catégorie de site — {String(idx + 1).padStart(2, "0")} / 06
+              Catégorie de site · {String(idx + 1).padStart(2, "0")} / 06
             </p>
             <h2 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
               {site.category.title}
@@ -132,7 +129,7 @@ export default async function SitePresentationPage({ params }: Props) {
 
           {/* TROIS BLOCS DESCRIPTIFS */}
           <div className="mt-14 grid gap-px border border-line bg-line md:grid-cols-3">
-            <article className="bg-surface p-7">
+            <article className="bg-surface p-7 sm:p-8">
               <div className="flex size-11 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
                 <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M3 6.5 10 3l7 3.5M3 6.5v7L10 17l7-3.5v-7M3 6.5 10 10m0 0 7-3.5M10 10v7" />
@@ -144,7 +141,7 @@ export default async function SitePresentationPage({ params }: Props) {
               <p className="mt-2.5 text-sm leading-relaxed text-muted">{site.audience}</p>
             </article>
 
-            <article className="bg-surface p-7">
+            <article className="bg-surface p-7 sm:p-8">
               <div className="flex size-11 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
                 <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <circle cx="10" cy="6" r="3" />
@@ -157,7 +154,7 @@ export default async function SitePresentationPage({ params }: Props) {
               <p className="mt-2.5 text-sm leading-relaxed text-muted">{site.activity}</p>
             </article>
 
-            <article className="bg-surface p-7">
+            <article className="bg-surface p-7 sm:p-8">
               <div className="flex size-11 items-center justify-center border border-accent/40 bg-accent/10 text-accent">
                 <svg viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M2.5 10S6 4 10 4s7.5 6 7.5 6-3.5 6-7.5 6-7.5-6-7.5-6Z" />
@@ -225,7 +222,7 @@ export default async function SitePresentationPage({ params }: Props) {
           </div>
 
           {/* CTA */}
-          <div className="mt-10 flex flex-col items-center justify-between gap-6 border border-accent/40 bg-gradient-to-br from-surface to-surface2 p-8 text-center sm:flex-row sm:text-left">
+          <div className="mt-10 flex flex-col items-center justify-between gap-6 border border-accent/40 bg-gradient-to-br from-surface to-surface2 p-8 text-center sm:flex-row sm:items-center sm:text-left">
             <div>
               <h3 className="font-display text-2xl font-bold tracking-tight">
                 Ce type de site vous correspond ?

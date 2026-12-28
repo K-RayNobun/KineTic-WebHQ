@@ -98,7 +98,7 @@ export default function QuizPage() {
   return (
     <div className="lamp-glow relative min-h-[calc(100svh-4rem)] border-b border-line">
       <div className="bg-grid absolute inset-0" aria-hidden="true" />
-      <div className="relative mx-auto max-w-3xl px-4 py-10 pb-24 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-4xl px-4 py-10 pb-24 sm:px-6 lg:px-8">
 
         {/* Rail de progression */}
         <div className="mb-8">
@@ -113,31 +113,66 @@ export default function QuizPage() {
 
         {/* ---------- Étape 0 : l'intro ---------- */}
         {step === 0 && (
-          <div className="animate-fade-up">
-            <p className="mono-xs font-semibold text-accent">{c.breadcrumb}</p>
-            <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-              {c.startTitle}
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">{c.startText}</p>
-            <ul className="mt-6 space-y-2.5">
-              {c.startPoints.map((p) => (
-                <li key={p} className="flex items-center gap-3 text-sm text-fog/90">
-                  <span className="flex size-5 items-center justify-center rounded-full bg-accent-dim text-accent">
-                    <svg viewBox="0 0 20 20" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                      <path d="M4 10.5 8 14.5 16 5.5" />
-                    </svg>
-                  </span>
-                  {p}
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="mt-9 inline-flex items-center gap-2 rounded-full bg-accent px-8 py-4 font-mono text-xs font-bold uppercase tracking-[0.12em] text-accent-ink transition-transform hover:-translate-y-0.5"
-            >
-              {c.startCta}
-            </button>
+          <div className="animate-fade-up lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+            <div>
+              <p className="mono-xs font-semibold text-accent">{c.breadcrumb}</p>
+              <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
+                {c.startTitle}
+              </h1>
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">{c.startText}</p>
+              <ul className="mt-6 space-y-2.5">
+                {c.startPoints.map((p) => (
+                  <li key={p} className="flex items-center gap-3 text-sm text-fog/90">
+                    <span className="flex size-5 items-center justify-center rounded-full bg-accent-dim text-accent">
+                      <svg viewBox="0 0 20 20" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                        <path d="M4 10.5 8 14.5 16 5.5" />
+                      </svg>
+                    </span>
+                    {p}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="mt-9 inline-flex items-center gap-2 rounded-full bg-accent px-8 py-4 font-mono text-xs font-bold uppercase tracking-[0.12em] text-accent-ink transition-transform hover:-translate-y-0.5"
+              >
+                {c.startCta}
+              </button>
+            </div>
+            {/* Panneau de confiance : comble la colonne droite et
+                rassure avant les 16 questions. */}
+            <aside className="edge mt-10 self-start rounded-3xl p-7 lg:mt-0">
+              <p className="mono-xs font-semibold text-accent">
+                {lang === "fr" ? "Ce que vous recevez" : "What you get"}
+              </p>
+              <ul className="mt-5 space-y-4">
+                {(lang === "fr"
+                  ? [
+                      ["16", "questions — 10 bonnes pratiques + 5 de situation"],
+                      ["04", "piliers notés : finances, ventes, réseaux, identité"],
+                      ["03", "priorités personnalisées, classées par impact"],
+                      ["01", "prochaine étape adaptée à votre profil"],
+                    ]
+                  : [
+                      ["16", "questions — 10 best practices + 5 situational"],
+                      ["04", "scored pillars: finance, sales, social, identity"],
+                      ["03", "personal priorities, ranked by impact"],
+                      ["01", "next step tailored to your profile"],
+                    ]
+                ).map(([num, label]) => (
+                  <li key={num} className="flex items-baseline gap-4 border-t border-line pt-4 first:border-t-0 first:pt-0">
+                    <span className="font-display text-2xl font-extrabold tabnums text-accent">{num}</span>
+                    <span className="text-sm leading-snug text-muted">{label}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mono-xs mt-6 text-muted">
+                {lang === "fr"
+                  ? "Réponses confidentielles — rien n'est publié."
+                  : "Confidential answers — nothing is published."}
+              </p>
+            </aside>
           </div>
         )}
 
@@ -157,13 +192,13 @@ export default function QuizPage() {
                 ] as const
               ).map(([k, label, type, ac]) => (
                 <label key={k} className="block">
-                  <span className="mono-xs text-muted">{label}</span>
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-fog/80">{label}</span>
                   <input
                     type={type}
                     value={a.identity[k]}
                     onChange={(e) => setIdentity(k, e.target.value)}
                     autoComplete={ac}
-                    className="mt-2 w-full border border-line bg-surface px-4 py-3.5 text-fog outline-none transition-colors focus:border-accent"
+                    className="mt-2 w-full border border-line bg-surface px-4 py-3.5 text-fog outline-none transition-colors focus:border-accent focus:ring-2 focus:ring-accent/20"
                   />
                 </label>
               ))}

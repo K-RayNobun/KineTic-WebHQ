@@ -20,7 +20,7 @@ export default function PortfolioPage() {
         <div className="bg-grid absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 md:pt-20 lg:px-8">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.3em] text-accent">
-            Portfolio — six démos réelles
+            Portfolio · six démos réelles
           </p>
           <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
             Six sites complets,
@@ -78,8 +78,8 @@ export default function PortfolioPage() {
                 </h2>
                 <p className="mt-3 leading-relaxed text-muted">{cat.description}</p>
               </div>
-              <p className="shrink-0 text-sm text-muted">
-                {cat.sites.length} sites présentés
+              <p className="shrink-0 rounded-full border border-line bg-surface px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+                {cat.sites.length} {cat.sites.length > 1 ? "sites" : "site"}
               </p>
             </div>
 
