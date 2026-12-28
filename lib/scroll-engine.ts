@@ -98,3 +98,10 @@ export function scrollToTarget(hashOrY: string | number) {
     window.scrollTo({ top: target });
   else (target as Element).scrollIntoView();
 }
+
+/** Scroll piloté image par image (visite guidée) : passe par Lenis
+    quand il est actif pour ne pas se faire contrer par son lissage. */
+export function scrollToY(y: number) {
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+  else window.scrollTo(0, y);
+}

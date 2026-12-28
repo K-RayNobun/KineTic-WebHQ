@@ -929,7 +929,10 @@ html.js .io-rise.inview {
 [data-anim="0"] .mt-type,
 [data-anim="0"] .mt-spinin,
 [data-anim="0"] .mt-scan,
-[data-anim="0"] .mt-wipe {
+[data-anim="0"] .mt-wipe,
+[data-anim="0"] .mt-domino,
+[data-anim="0"] .mt-clap,
+[data-anim="0"] .mt-rowwipe {
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;
@@ -943,8 +946,12 @@ html.js .io-rise.inview {
 [data-anim="0"] .mt-nudge,
 [data-anim="0"] .mt-dropline,
 [data-anim="0"] .mt-breathe,
-[data-anim="0"] .mt-eq > span {
+[data-anim="0"] .mt-eq > span,
+[data-anim="0"] .mt-director::after {
   animation: none !important;
+}
+[data-anim="0"] .mt-cta {
+  transform: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -960,7 +967,10 @@ html.js .io-rise.inview {
   .mt-type,
   .mt-spinin,
   .mt-scan,
-  .mt-wipe {
+  .mt-wipe,
+  .mt-domino,
+  .mt-clap,
+  .mt-rowwipe {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -975,7 +985,222 @@ html.js .io-rise.inview {
   .mt-nudge,
   .mt-dropline,
   .mt-breathe,
-  .mt-eq > span {
+  .mt-eq > span,
+  .mt-director::after {
     animation: none !important;
   }
+  .mt-cta {
+    transform: none !important;
+  }
 }
+
+/* =====================================================================
+   /MOTION v2 — laboratoire.
+
+   Trois modes de présentation sur #motion[data-mode] :
+   • book        : défilement naturel, tout se lit, aucune animation ;
+   • motion-less : motion design, sans le matériel technique de fond ;
+   • motion-full : motion design + tout le matériel technique.
+   Les fonctionnalités du labo sont posées en data-f-*="1" sur #motion.
+   ===================================================================== */
+
+/* ---------- Mode Book : un vrai site, pas un montage ---------- */
+#motion[data-mode="book"] {
+  height: auto !important;
+}
+#motion[data-mode="book"] > .stage__pin {
+  position: relative;
+  height: auto;
+  overflow: visible;
+}
+#motion[data-mode="book"] :is(.mt-flip, .mt-flipy, .mt-blur, .mt-pop, .mt-drop, .mt-slide-l, .mt-slide-r, .mt-clip, .mt-bar, .mt-type, .mt-spinin, .mt-scan, .mt-wipe, .mt-domino, .mt-clap, .mt-rowwipe) {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+  filter: none !important;
+}
+#motion[data-mode="book"] :is(.mt-grid, .mt-stripes, .mt-rotate, .mt-blinkdot, .mt-cursor, .mt-nudge, .mt-dropline, .mt-breathe, .mt-eq > span, .mt-director::after, .animate-marquee) {
+  animation: none !important;
+}
+#motion[data-mode="book"] .mt-director,
+#motion[data-mode="book"] .mt-spot {
+  display: none !important;
+}
+
+/* ---------- Mode Motion Less : le décor technique se retire ---------- */
+#motion[data-mode="motion-less"] :is(.mt-grid, .giant-num, .mt-cross, .mt-scan, .mt-stripes) {
+  display: none !important;
+}
+
+/* =====================================================================
+   Axe 1 — entrées des composants interactifs
+   ===================================================================== */
+
+/* Questions FAQ : chute en dominos, avec un léger rebond de verrouillage */
+.mt-domino {
+  transform-origin: top center;
+  animation: mt-domino 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+  will-change: transform, opacity;
+}
+@keyframes mt-domino {
+  0% { opacity: 0; transform: perspective(900px) rotateX(-48deg) translateY(-16px); }
+  70% { opacity: 1; transform: perspective(900px) rotateX(6deg) translateY(0); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Cartes : clap de cinéma */
+.mt-clap {
+  transform-origin: left center;
+  animation: mt-clap 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+  will-change: transform, opacity;
+}
+@keyframes mt-clap {
+  0% { opacity: 0; transform: perspective(1200px) rotateY(-72deg) scale(0.97); }
+  55% { opacity: 1; transform: perspective(1200px) rotateY(7deg) scale(1.005); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Lignes de tableau : balayage de gauche à droite */
+.mt-rowwipe {
+  animation: mt-rowwipe 0.9s cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes mt-rowwipe {
+  from { clip-path: inset(0 100% 0 0); opacity: 0.15; }
+  to { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+/* Boutons vivants : remplissage jauge + magnétisme (variables posées en JS) */
+.mt-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transform: translate(var(--mx, 0px), var(--my, 0px));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s;
+  will-change: transform;
+}
+.mt-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-fog, #101a30);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.mt-cta:hover::before { transform: scaleX(1); }
+.mt-cta:hover { color: var(--c-accent, #ff8a2a); }
+.mt-cta:active { transform: translate(var(--mx, 0px), var(--my, 0px)) scale(0.97); }
+
+/* Onde de clic */
+.mt-ripple {
+  position: fixed;
+  z-index: 60;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 999px;
+  border: 2px solid var(--c-accent, #ff8a2a);
+  pointer-events: none;
+  animation: mt-ripple 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes mt-ripple {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(26); }
+}
+
+/* Micro-scènes de survol : l'élément survolé avance, ses voisins reculent */
+.mt-cards:hover .mt-card:not(:hover) { opacity: 0.45; transform: scale(0.985); }
+.mt-rows:hover .mt-row:not(:hover) { opacity: 0.4; }
+.mt-faqs:hover .mt-faq:not(:hover) { opacity: 0.45; }
+.mt-card,
+.mt-row,
+.mt-faq {
+  transition: opacity 0.35s ease, transform 0.35s ease, background-color 0.35s ease;
+}
+.mt-card:hover { background: color-mix(in srgb, var(--c-accent) 6%, transparent); }
+.mt-row:hover { background: color-mix(in srgb, var(--c-accent) 9%, transparent); }
+.mt-faq:hover { background: color-mix(in srgb, var(--c-accent) 5%, transparent); }
+
+/* =====================================================================
+   Axe 2 — orchestration de l'attention
+   ===================================================================== */
+
+/* Un acteur à la fois : le plan porteur de data-now garde allumés les
+   éléments dont l'étape (data-step) est déjà passée, estompe les suivants. */
+#motion[data-f-dimming="1"] .mt-seq[data-now] [data-step] { opacity: 0.3; }
+#motion[data-f-dimming="1"] [data-step] { transition: opacity 0.55s ease; }
+#motion[data-f-dimming="1"] .mt-seq[data-now="0"] [data-step="0"],
+#motion[data-f-dimming="1"] .mt-seq[data-now="1"] :is([data-step="0"], [data-step="1"]),
+#motion[data-f-dimming="1"] .mt-seq[data-now="2"] :is([data-step="0"], [data-step="1"], [data-step="2"]),
+#motion[data-f-dimming="1"] .mt-seq[data-now="3"] :is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]),
+#motion[data-f-dimming="1"] .mt-seq[data-now="4"] [data-step] {
+  opacity: 1;
+}
+
+/* Pointeur du réalisateur */
+.mt-director {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 35;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 999px;
+  border: 2px solid var(--c-accent, #ff8a2a);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--c-accent) 18%, transparent), 0 0 26px color-mix(in srgb, var(--c-accent) 45%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+.mt-director::after {
+  content: "";
+  position: absolute;
+  inset: 15px;
+  border-radius: 999px;
+  background: var(--c-accent, #ff8a2a);
+  animation: mt-blinkdot 1.2s ease-in-out infinite;
+}
+.mt-director.is-on { opacity: 1; }
+
+/* Spotlight : pénombre partout sauf autour de l'élément actif */
+.mt-spot {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  background: radial-gradient(
+    circle 340px at var(--sx, 50%) var(--sy, 50%),
+    transparent 0%,
+    transparent 42%,
+    rgba(4, 8, 18, 0.62) 100%
+  );
+}
+.mt-spot.is-on { opacity: 1; }
+
+/* =====================================================================
+   Axe 3 — présentation
+   ===================================================================== */
+
+/* Mémoire des plans vus : version express des entrées */
+#motion[data-f-seen="1"] .mt-express :is(.mt-flip, .mt-pop, .mt-blur, .mt-clap, .mt-domino, .mt-drop, .mt-slide-l, .mt-slide-r, .mt-clip, .mt-bar, .mt-rowwipe, .mt-spinin) {
+  animation-duration: 0.4s !important;
+  animation-delay: calc(var(--d, 0ms) * 0.2) !important;
+}
+
+/* Décor à étages : le fond technique prend de la profondeur */
+#motion .mt-backdrop,
+#motion .giant-num,
+#motion .mt-cross {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#motion[data-f-depth="1"] .mt-backdrop { transform: translate3d(calc(var(--px, 0) * 16px), calc(var(--py, 0) * 16px), 0); }
+#motion[data-f-depth="1"] .giant-num { transform: translate3d(calc(var(--px, 0) * -28px), calc(var(--py, 0) * -28px), 0); }
+#motion[data-f-depth="1"] .mt-cross { transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 10px), 0); }

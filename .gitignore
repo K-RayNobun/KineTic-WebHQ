@@ -18,3 +18,4 @@ agent-ctx/
 tool-results/
 *.tsbuildinfo
 .clawhub/
+.parts/
