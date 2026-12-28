@@ -38,6 +38,7 @@
     "download",
     "agent-ctx",
     "tool-results",
-    "public/demos"
+    "public/demos",
+    "kinetic"
   ]
 }

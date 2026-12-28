@@ -76,7 +76,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setLang(lang === "fr" ? "en" : "fr")}
-            className="h-line ml-2 border border-line px-3 py-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+            className="h-mut h-line ml-2 border border-line px-3 py-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
             aria-label={lang === "fr" ? "Switch to English" : "Passer en français"}
           >
             {c.langSwitch}

@@ -612,3 +612,345 @@ html.js .io-rise.inview {
     animation: none !important;
   }
 }
+
+/* =====================================================================
+   /MOTION — l'accueil coupée au montage.
+   Chaque section devient un écran de motion design à lui seul :
+   typo cinétique (flips 3D, blur, pops), jauges qui se remplissent,
+   timecode, scanlines, grilles qui dérivent, store diagonal au cut.
+   Namespace .mt-* ; mêmes gardes que le système .ch-* (data-anim,
+   prefers-reduced-motion).
+   ===================================================================== */
+
+/* Perspective pour les mots qui basculent en 3D */
+.mt-persp {
+  display: inline-block;
+  perspective: 900px;
+}
+
+/* Mot qui bascule autour de X (typo cinétique) */
+.mt-flip {
+  display: inline-block;
+  animation: mt-flip 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+  will-change: transform, opacity;
+}
+@keyframes mt-flip {
+  from { opacity: 0; transform: translate3d(0, calc(30px * var(--anim)), 0) rotateX(-68deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Panneau qui bascule autour de Y (cartes) */
+.mt-flipy {
+  animation: mt-flipy 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+@keyframes mt-flipy {
+  from { opacity: 0; transform: perspective(1100px) rotateY(-24deg) translate3d(calc(-40px * var(--anim)), 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Mot qui se révèle en sortant du flou (citation) */
+.mt-blur {
+  display: inline-block;
+  animation: mt-blur 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes mt-blur {
+  from { opacity: 0; filter: blur(12px); transform: translate3d(0, calc(10px * var(--anim)), 0); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+
+/* Pop avec dépassement (titres finaux, légendes) */
+.mt-pop {
+  display: inline-block;
+  animation: mt-pop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes mt-pop {
+  from { opacity: 0; transform: scale(0.7) translate3d(0, calc(16px * var(--anim)), 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Chute depuis le haut (têtes de tableau) */
+.mt-drop {
+  animation: mt-drop 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes mt-drop {
+  from { opacity: 0; transform: translate3d(0, calc(-34px * var(--anim)), 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Glissées latérales */
+.mt-slide-l,
+.mt-slide-r {
+  animation: mt-slide-l 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.mt-slide-r { animation-name: mt-slide-r; }
+@keyframes mt-slide-l {
+  from { opacity: 0; transform: translate3d(calc(-72px * var(--anim)), 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mt-slide-r {
+  from { opacity: 0; transform: translate3d(calc(72px * var(--anim)), 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Révélation par rideau (panneau du chapitre split) */
+.mt-clip {
+  clip-path: inset(0 100% 0 0);
+  animation: mt-clip 1.05s cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes mt-clip { to { clip-path: inset(0 0 0 0); } }
+
+/* Jauge / trait qui se dessine vers la droite */
+.mt-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: mt-bar 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+  will-change: transform;
+}
+@keyframes mt-bar { to { transform: scaleX(1); } }
+
+/* Machine à écrire (kicker d'ouverture) */
+.mt-type {
+  clip-path: inset(0 100% 0 0);
+  animation: mt-type 1s steps(30, end) 0.2s both;
+}
+@keyframes mt-type { to { clip-path: inset(0 0 0 0); } }
+
+/* Curseur de saisie qui clignote */
+.mt-cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 0.18em;
+  vertical-align: -0.1em;
+  background: var(--c-accent);
+  animation: mt-blink 1.05s steps(1) infinite;
+}
+@keyframes mt-blink { 50% { opacity: 0; } }
+
+/* Point qui pulse (pastilles de frise, témoin REC) */
+.mt-blinkdot { animation: mt-blinkdot 1.6s ease-in-out infinite; }
+@keyframes mt-blinkdot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+/* Balayage lumineux qui traverse l'écran */
+.mt-scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -30%;
+  width: 26%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--c-accent) 14%, transparent) 45%,
+    color-mix(in srgb, var(--c-accent) 32%, transparent) 50%,
+    transparent
+  );
+  animation: mt-scan 1.7s cubic-bezier(0.3, 0, 0.2, 1) 0.35s both;
+}
+@keyframes mt-scan { to { left: 115%; } }
+
+/* Grille technique qui dérive en fond d'écran */
+.mt-grid {
+  position: absolute;
+  inset: -64px;
+  pointer-events: none;
+  animation: mt-grid 16s linear infinite;
+  will-change: transform;
+}
+.mt-grid--dark {
+  background-image:
+    linear-gradient(to right, rgba(244, 246, 251, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 246, 251, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.mt-grid--light {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--c-fog) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--c-fog) 5%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+@keyframes mt-grid { to { transform: translate3d(64px, 64px, 0); } }
+
+/* Bande de hachures diagonales qui avance (chapitres ouverture/frise/cta) */
+.mt-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--c-accent) 55%, transparent) 0 9px,
+    transparent 9px 18px
+  );
+  animation: mt-stripes 0.9s linear infinite;
+}
+@keyframes mt-stripes { to { background-position: 25.46px 0; } }
+
+/* Halo qui respire (citation, CTA) */
+.mt-breathe { animation: mt-breathe 5.5s ease-in-out infinite; }
+@keyframes mt-breathe {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.05); }
+}
+
+/* Rotation lente (anneaux, astérisques) */
+.mt-rotate { animation: mt-rotate 18s linear infinite; }
+@keyframes mt-rotate { to { transform: rotate(360deg); } }
+.mt-dashring {
+  border: 1px dashed color-mix(in srgb, var(--c-accent) 40%, transparent);
+  border-radius: 999px;
+}
+
+/* Entrée en pivotant (guillemet géant) */
+.mt-spinin {
+  display: inline-block;
+  animation: mt-spinin 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes mt-spinin {
+  from { opacity: 0; transform: rotate(-140deg) scale(0.55); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Flèche qui relance en boucle (boutons) */
+.mt-nudge { animation: mt-nudge 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes mt-nudge {
+  0%, 100% { transform: translateX(0); }
+  55% { transform: translateX(5px); }
+}
+
+/* Ligne de scroll qui tombe puis se résorbe */
+.mt-dropline {
+  transform-origin: top center;
+  animation: mt-dropline 1.9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes mt-dropline {
+  0% { transform: scaleY(0); transform-origin: top center; }
+  45% { transform: scaleY(1); transform-origin: top center; }
+  55% { transform: scaleY(1); transform-origin: bottom center; }
+  100% { transform: scaleY(0); transform-origin: bottom center; }
+}
+
+/* Croix de repérage (marks de montage) */
+.mt-cross {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  color: currentColor;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.mt-cross::before,
+.mt-cross::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+.mt-cross::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+.mt-cross::after { top: 50%; left: 0; right: 0; height: 1px; }
+
+/* Transition de plan : lattes diagonales qui se lèvent */
+.mt-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  transform: skewX(-7deg) scaleX(1.12);
+  pointer-events: none;
+  overflow: hidden;
+}
+.mt-wipe > span {
+  position: relative;
+  flex: 1 1 0;
+  background: var(--wipe, #0b0f1a);
+  animation: mt-wipe 0.75s cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation-delay: calc(var(--i, 0) * 52ms);
+  will-change: transform;
+}
+.mt-wipe > span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--c-accent);
+}
+@keyframes mt-wipe {
+  0% { transform: translateY(0); }
+  38% { transform: translateY(0); }
+  100% { transform: translateY(-114%); }
+}
+
+/* ---------- Gardes : data-anim=0 et prefers-reduced-motion ---------- */
+[data-anim="0"] .mt-flip,
+[data-anim="0"] .mt-flipy,
+[data-anim="0"] .mt-blur,
+[data-anim="0"] .mt-pop,
+[data-anim="0"] .mt-drop,
+[data-anim="0"] .mt-slide-l,
+[data-anim="0"] .mt-slide-r,
+[data-anim="0"] .mt-clip,
+[data-anim="0"] .mt-bar,
+[data-anim="0"] .mt-type,
+[data-anim="0"] .mt-spinin,
+[data-anim="0"] .mt-scan,
+[data-anim="0"] .mt-wipe {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+[data-anim="0"] .mt-grid,
+[data-anim="0"] .mt-stripes,
+[data-anim="0"] .mt-rotate,
+[data-anim="0"] .mt-blinkdot,
+[data-anim="0"] .mt-cursor,
+[data-anim="0"] .mt-nudge,
+[data-anim="0"] .mt-dropline,
+[data-anim="0"] .mt-breathe {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-flip,
+  .mt-flipy,
+  .mt-blur,
+  .mt-pop,
+  .mt-drop,
+  .mt-slide-l,
+  .mt-slide-r,
+  .mt-clip,
+  .mt-bar,
+  .mt-type,
+  .mt-spinin,
+  .mt-scan,
+  .mt-wipe {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+  .mt-grid,
+  .mt-stripes,
+  .mt-rotate,
+  .mt-blinkdot,
+  .mt-cursor,
+  .mt-nudge,
+  .mt-dropline,
+  .mt-breathe {
+    animation: none !important;
+  }
+}
