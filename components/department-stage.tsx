@@ -6,6 +6,7 @@ import { onFrame, pinProgress } from "@/lib/scroll-engine";
 import { usePrefs, sceneAnim } from "@/lib/prefs";
 import type { Department } from "@/lib/services";
 import { SERVICES_UI } from "@/lib/services";
+import { getSite } from "@/lib/sites";
 import { ChapterBar, GhostNum, Marquee, Words, d } from "@/components/k-parts";
 
 /* =====================================================================
@@ -77,6 +78,17 @@ export function DepartmentStage({
   const [wipe, setWipe] = useState(0);
   const [ready, setReady] = useState(false);
   const floor = dept.floor;
+
+  /* Peau du header : le bandeau clair ne claque plus sur le chapitre
+     sombre (calendrier) — le header s'assombrit avec lui. */
+  useEffect(() => {
+    const root = document.documentElement;
+    if (chapter === 2) root.dataset.headerSkin = "dark";
+    else root.dataset.headerSkin = "light";
+    return () => {
+      root.dataset.headerSkin = "light";
+    };
+  }, [chapter]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -280,9 +292,10 @@ export function DepartmentStage({
             >
               {dept.num}
             </div>
-            {/* Voile : le texte reste lisible sur la maquette */}
+            {/* Voile : le texte reste lisible à gauche, la maquette
+                respire à droite — l'étage reste le héros du chapitre. */}
             <div
-              className="absolute inset-0 bg-gradient-to-t from-base/97 via-base/72 to-base/10 backdrop-blur-[2px] sm:bg-gradient-to-r sm:from-base/95 sm:via-base/70 sm:to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-base/97 via-base/55 to-base/5 backdrop-blur-[2px] sm:bg-gradient-to-r sm:from-base/95 sm:via-base/48 sm:to-transparent"
               aria-hidden="true"
             />
             <div className="relative flex h-full flex-col justify-end px-5 pb-28 pt-24 sm:px-10 lg:justify-center lg:px-16 lg:pb-16">
@@ -319,7 +332,7 @@ export function DepartmentStage({
               </div>
             </div>
             {/* Indication de scroll */}
-            <div className="absolute bottom-16 left-1/2 z-10 hidden -translate-x-1/2 sm:block" aria-hidden="true">
+            <div className="absolute bottom-24 left-1/2 z-10 hidden -translate-x-1/2 sm:block" aria-hidden="true">
               <div className="flex flex-col items-center gap-1.5">
                 <span className="mono-xs text-fog/70">
                   {lang === "fr" ? "Faites défiler — l'étage tourne" : "Scroll — the floor rotates"}
@@ -437,32 +450,44 @@ export function DepartmentStage({
                 </Link>
               </div>
               <div className="no-scrollbar relative mt-8 flex flex-1 snap-x snap-mandatory gap-0 overflow-x-auto border-t border-fog/15 pb-4 md:grid md:grid-cols-3 md:overflow-visible">
-                {dept.demos.map((demo, k) => (
-                  <Link
-                    key={demo.slug}
-                    href={`/portfolio/${demo.slug}`}
-                    className="group ch-clip relative flex min-w-[78vw] snap-start flex-col justify-between border-b border-fog/15 px-5 py-6 last:border-b-0 md:min-w-0 md:border-b-0 md:border-r md:px-8 md:py-9 md:last:border-r-0"
-                    style={d(360 + k * 130)}
-                  >
-                    <div className="flex items-start justify-between">
-                      <span className="font-display text-[clamp(3rem,6vw,6rem)] font-extrabold leading-none text-fog/12 transition-colors group-hover:text-accent">
-                        0{k + 1}
-                      </span>
-                      <span className="mono-xs text-accent">{dept.kicker}</span>
-                    </div>
-                    <div>
-                      <h3 className="font-display text-[clamp(1.4rem,2.6vw,2.4rem)] font-extrabold leading-none tracking-[-0.02em]">
-                        {demo.name}
-                      </h3>
-                      <span className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-fog/55 transition-colors group-hover:text-accent">
-                        {lang === "fr" ? "Visiter" : "Visit"}
-                        <svg viewBox="0 0 20 20" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                          <path d="M3 10h13m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
-                    </div>
-                  </Link>
-                ))}
+                {dept.demos.map((demo, k) => {
+                  const site = getSite(demo.slug);
+                  return (
+                    <Link
+                      key={demo.slug}
+                      href={`/portfolio/${demo.slug}`}
+                      className="group ch-clip relative flex min-w-[78vw] snap-start flex-col justify-between border-b border-fog/15 px-5 py-6 last:border-b-0 md:min-w-0 md:border-b-0 md:border-r md:px-8 md:py-9 md:last:border-r-0"
+                      style={d(360 + k * 130)}
+                    >
+                      <div className="flex items-start justify-between">
+                        <span className="font-display text-[clamp(3rem,6vw,6rem)] font-extrabold leading-none text-fog/12 transition-colors group-hover:text-accent">
+                          0{k + 1}
+                        </span>
+                        {site && (
+                          <span className="mono-xs rounded-full border border-line bg-surface px-2.5 py-1 text-fog/70">
+                            {site.domain}
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <h3 className="font-display text-[clamp(1.4rem,2.6vw,2.4rem)] font-extrabold leading-none tracking-[-0.02em]">
+                          {demo.name}
+                        </h3>
+                        {site && (
+                          <p className="mt-2 max-w-xs text-xs leading-relaxed text-muted sm:text-sm">
+                            {site.tagline}
+                          </p>
+                        )}
+                        <span className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-fog/55 transition-colors group-hover:text-accent">
+                          {lang === "fr" ? "Visiter" : "Visit"}
+                          <svg viewBox="0 0 20 20" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                            <path d="M3 10h13m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -472,8 +497,9 @@ export function DepartmentStage({
             ref={(el) => { sectionRefs.current[4] = el; }}
             className={`absolute inset-0 flex flex-col overflow-hidden lg:flex-row ${active(4)}`}
           >
-            {/* Monter d'un étage — voile : le texte reste lisible sur la maquette */}
-            <div className="relative flex flex-1 flex-col justify-center overflow-hidden bg-base/85 px-5 py-14 backdrop-blur-[2px] sm:px-10 lg:px-16">
+            {/* Monter d'un étage — voile dégradé : la maquette reste
+                lisible côté cœur d'écran, le texte reste net à gauche. */}
+            <div className="relative flex flex-1 flex-col justify-center overflow-hidden bg-gradient-to-r from-base/92 via-base/80 to-base/50 px-5 py-14 backdrop-blur-[2px] sm:px-10 lg:px-16">
               <GhostNum faint style={{ left: "-8%", bottom: "-14%", fontSize: "clamp(7rem,17vw,15rem)" }}>
                 {next.num}
               </GhostNum>
@@ -482,13 +508,13 @@ export function DepartmentStage({
                   {ui.nextKicker}
                 </p>
                 <Link href={`/services/${next.id}`} className="group mt-4 block">
-                  <h2 className="max-w-md font-display text-[clamp(1.8rem,3.8vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.03em] transition-colors group-hover:text-accent">
+                  <h2 className="max-w-lg font-display text-[clamp(1.65rem,3.5vw,3.2rem)] font-extrabold leading-[1.02] tracking-[-0.03em] [text-wrap:balance] transition-colors group-hover:text-accent">
                     <Words text={next.title} base={140} step={60} />
                   </h2>
                   <p className="ch-rise mt-4 max-w-md leading-relaxed text-muted" style={d(420)}>
                     {next.lead}
                   </p>
-                  <p className="ch-rise mt-6 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-muted transition-colors group-hover:text-accent" style={d(560)}>
+                  <p className="ch-rise mt-6 inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-fog/80 transition-colors group-hover:text-accent" style={d(560)}>
                     {ui.nextCta(nextFloor)}
                     <svg viewBox="0 0 20 20" className="size-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                       <path d="M4 10h12m0 0-5-5m5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
@@ -499,6 +525,11 @@ export function DepartmentStage({
             </div>
             {/* Parler du projet */}
             <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-[#070c16] px-5 py-14 text-center text-[#f4f6fb] sm:px-10 lg:px-16">
+              {/* Fondu de raccord avec le header clair au-dessus. */}
+              <div
+                className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0d1526] to-transparent opacity-60"
+                aria-hidden="true"
+              />
               <div
                 className="absolute inset-0"
                 style={{

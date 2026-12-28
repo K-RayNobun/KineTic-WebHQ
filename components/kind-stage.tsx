@@ -239,6 +239,18 @@ export function HomeStage() {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  /* Peau du header : les chapitres sombres (méthode, citation,
+     tableau, FAQ, CTA) entraînent le bandeau au charbon — plus de
+     bande blanc qui claque sur les scènes de nuit. */
+  useEffect(() => {
+    const root = document.documentElement;
+    const dark = chapter >= 4;
+    root.dataset.headerSkin = dark ? "dark" : "light";
+    return () => {
+      root.dataset.headerSkin = "light";
+    };
+  }, [chapter]);
+
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;

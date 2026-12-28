@@ -14,7 +14,7 @@ export function Logo({ className = "" }: { className?: string }) {
       className={`group inline-flex items-baseline gap-1.5 font-display font-extrabold tracking-tight ${className}`}
       aria-label="KIND — Accueil"
     >
-      <span className="text-xl tracking-[0.02em] text-fog md:text-2xl">
+      <span className="h-ink text-xl tracking-[0.02em] text-fog md:text-2xl">
         KIND
       </span>
       <span
@@ -37,12 +37,15 @@ export function SiteHeader() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+  /* Peau adaptative : les scènes épinglées sombres (accueil, étages)
+     posent data-header-skin="dark" sur <html> — le bandeau passe au
+     charbon au lieu de clasher en blanc. */
   return (
-    <header className="sticky top-0 z-50 border-b border-line/80 bg-base/85 backdrop-blur-md">
+    <header className="site-header sticky top-0 z-50 border-b border-line/80 bg-base/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-5">
           <Logo />
-          <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-muted lg:inline" aria-hidden="true">
+          <span className="h-mut hidden font-mono text-[10px] uppercase tracking-[0.25em] text-muted lg:inline" aria-hidden="true">
             {c.location}
           </span>
         </div>
@@ -56,7 +59,7 @@ export function SiteHeader() {
               className={`px-4 py-2 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
                 isActive(item.href)
                   ? "text-accent"
-                  : "text-muted hover:text-fog"
+                  : "h-mut text-muted hover:text-fog"
               }`}
             >
               {item.label}
@@ -73,7 +76,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setLang(lang === "fr" ? "en" : "fr")}
-            className="ml-2 border border-line px-3 py-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
+            className="h-line ml-2 border border-line px-3 py-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-muted transition-colors hover:border-accent hover:text-accent"
             aria-label={lang === "fr" ? "Switch to English" : "Passer en français"}
           >
             {c.langSwitch}
@@ -84,23 +87,23 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="flex size-10 items-center justify-center border border-line text-fog"
+            className="h-line flex size-10 items-center justify-center border border-line text-fog"
             aria-expanded={open}
             aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
           >
             <span className="relative block h-4 w-5">
               <span
-                className={`absolute left-0 top-0 h-0.5 w-5 bg-fog transition-all duration-300 ${
+                className={`h-bar absolute left-0 top-0 h-0.5 w-5 bg-fog transition-all duration-300 ${
                   open ? "top-1.5 rotate-45" : ""
                 }`}
               />
               <span
-                className={`absolute left-0 top-1.5 h-0.5 w-5 bg-fog transition-all duration-300 ${
+                className={`h-bar absolute left-0 top-1.5 h-0.5 w-5 bg-fog transition-all duration-300 ${
                   open ? "opacity-0" : ""
                 }`}
               />
               <span
-                className={`absolute left-0 top-3 h-0.5 w-5 bg-fog transition-all duration-300 ${
+                className={`h-bar absolute left-0 top-3 h-0.5 w-5 bg-fog transition-all duration-300 ${
                   open ? "top-1.5 -rotate-45" : ""
                 }`}
               />

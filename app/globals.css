@@ -202,6 +202,22 @@ body {
   height: 100svh;
   overflow: hidden;
 }
+
+/* ---------- Peau sombre du header ----------
+   Les scènes épinglées posent data-header-skin="dark" sur <html>
+   quand le chapitre actif est sombre : le bandeau suit au lieu de
+   claquer en blanc. */
+[data-header-skin="dark"] .site-header {
+  background: rgba(7, 12, 22, 0.72);
+  border-bottom-color: rgba(244, 246, 251, 0.12);
+}
+[data-header-skin="dark"] .site-header .h-ink { color: #f4f6fb; }
+[data-header-skin="dark"] .site-header .h-mut { color: #a7b2c7; }
+[data-header-skin="dark"] .site-header .h-mut:hover { color: #f4f6fb; }
+[data-header-skin="dark"] .site-header .h-bar { background: #f4f6fb; }
+[data-header-skin="dark"] .site-header .h-line {
+  border-color: rgba(244, 246, 251, 0.16);
+}
 html, body {
   overflow-x: clip;
 }
