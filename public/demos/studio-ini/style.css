@@ -94,7 +94,7 @@ h1, h2, h3, .display {
   color: transparent; -webkit-text-stroke: 1.5px rgba(20, 19, 26, 0.09);
   pointer-events: none; line-height: 0.8; letter-spacing: -0.02em;
 }
-.hero-grid { position: relative; display: grid; padding: clamp(52px, 8vw, 110px) 0 clamp(40px, 6vw, 80px); gap: 36px; align-items: center; }
+.hero-grid { position: relative; display: grid; padding: clamp(44px, 6vw, 84px) 0 clamp(36px, 5vw, 64px); gap: 36px; align-items: center; }
 .hero-copy { position: relative; z-index: 1; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 10px;
@@ -102,11 +102,11 @@ h1, h2, h3, .display {
   color: var(--violet-deep);
 }
 .eyebrow::before { content: ""; width: 30px; height: 8px; background: var(--lime); border-radius: 2px; }
-.hero h1 { font-size: clamp(2.6rem, 7vw, 5.4rem); max-width: 12ch; margin-top: 22px; }
+.hero h1 { font-size: clamp(2.35rem, 5.6vw, 4.35rem); max-width: 16ch; margin-top: 20px; text-wrap: balance; line-height: 1.04; }
 .hero h1 em { font-style: normal; color: var(--violet); }
-.hero-sub { max-width: 46ch; margin-top: 22px; font-size: 1.04rem; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+.hero-sub { max-width: 46ch; margin-top: 18px; font-size: 1.02rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .hero-badges span {
   padding: 7px 14px; border: 1.5px solid var(--line-2); border-radius: 99px;
   font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2);

@@ -141,7 +141,7 @@ a { color: var(--teal); text-decoration: none; }
     radial-gradient(900px 420px at 88% -8%, rgba(255, 138, 102, 0.16), transparent 62%),
     radial-gradient(760px 480px at -10% 108%, rgba(14, 124, 123, 0.14), transparent 60%),
     linear-gradient(180deg, #F6FBFB, #FFFFFF);
-  padding: 78px 20px 84px;
+  padding: 78px 20px 104px;
 }
 
 .hero-inner {
